@@ -1,0 +1,8 @@
+{
+	"private": true,
+	"name": "emvr",
+	"workspaces": [
+		"packages/*"
+	],
+	"scripts": {}
+}
