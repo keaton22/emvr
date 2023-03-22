@@ -12,7 +12,7 @@
 			"type": "node-terminal",
 			"name": "EMVR Server",
 			"request": "launch",
-			"command": "yarn run server-dev",
+			"command": "yarn run server",
 			"cwd": "${workspaceFolder}"
 		}
 	]

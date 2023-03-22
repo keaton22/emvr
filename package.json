@@ -5,6 +5,6 @@
 		"packages/*"
 	],
 	"scripts": {
-		"server-dev": "yarn --cwd ./packages/server dev"
+		"server": "yarn --cwd ./packages/server dev",
 	}
 }
