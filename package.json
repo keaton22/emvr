@@ -4,5 +4,9 @@
 	"workspaces": [
 		"packages/*"
 	],
-	"scripts": {}
+	"scripts": {
+		"client": "yarn --cwd ./packages/client dev",
+		"server": "yarn --cwd ./packages/server dev",
+		"definitions": "yarn --cwd ./packages/definitions dev"
+	}
 }
