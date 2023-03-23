@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Socket } from 'socket.io-client'
 import HapticControlPanel from './HapticControlPanel'
+import VisualControlPanel from './VisualControlPanel'
 
 interface Props {
 	webSocket: Socket | null
@@ -14,6 +15,10 @@ export default function Home(props: Props) {
 			<h2 className="text-center">Pilot Controls</h2>
 
 			<HapticControlPanel
+				isInitialRender={isInitialRender}
+				webSocket={props.webSocket}
+			/>
+			<VisualControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
