@@ -4,12 +4,14 @@ import { StimuliDefinition } from './_stimuli'
 export const VisualDefinitionKey = 'VISUAL'
 export interface VisualDefinition extends StimuliDefinition {
 	speed: number
-	color: string
+	color: ColorOptionsDefinition
 }
+export type ColorOptionsDefinition = 'FF0000' | '00FF00' | '0000FF' | 'FFFF00' | 'A020F0'
 
 // DEFAULTS
 export const defaultVisualDefinition: VisualDefinition = {
 	isEnabled: false,
 	speed: 0.5,
-	color: '#ffffff',
+	color: 'FF0000',
 }
+export const defaultVisualColorOptions: ColorOptionsDefinition[] = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'A020F0']
