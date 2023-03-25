@@ -6,6 +6,7 @@ import { Server as websocketServer } from 'socket.io'
 import { VisualDefinitionKey } from '../../definitions/src/stimuli/visual'
 import { HapticDefinitionKey } from '../../definitions/src/stimuli/haptic'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
+import { SpeedDefinitionKey } from '../../definitions/src/stimuli/speed'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -89,6 +90,33 @@ io.on('connection', (socket) => {
 				break
 		}
 		io.emit(VisualDefinitionKey, nextMessage)
+	})
+
+	socket.on(SpeedDefinitionKey, (message: MessageDefinition) => {
+		let nextMessage: MessageDefinition | undefined
+
+		switch (message.action) {
+			case 'REQUEST':
+				nextMessage = {
+					sender: 'SERVER',
+					recipient: 'PASSENGER',
+					action: 'REQUEST',
+					payload: message.payload
+				}
+				break
+			case 'RESPOND':
+				nextMessage = {
+					sender: 'SERVER',
+					recipient: 'PILOT',
+					action: 'RESPOND',
+					payload: message.payload
+				}
+				break
+			default:
+				console.error("The 'verb' sent in the websocket message isn't valid")
+				break
+		}
+		io.emit(SpeedDefinitionKey, nextMessage)
 	})
 })
 
