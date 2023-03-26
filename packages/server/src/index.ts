@@ -3,9 +3,8 @@ dotenv.config()
 import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
-import { VisualDefinitionKey } from '../../definitions/src/stimuli/visual'
-import { HapticDefinitionKey } from '../../definitions/src/stimuli/haptic'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
+import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -17,6 +16,39 @@ const io = new websocketServer(server, {
 	},
 })
 
+// construct a websockets message based on a particular stimuli type
+function createMessage(incomingMessage: MessageDefinition): MessageDefinition | undefined {
+	let outgoingMessage: MessageDefinition | undefined
+
+	// determine whether this is a 'request' or a 'response'
+	switch (incomingMessage.action) {
+		// if the last message was a 'request', then forward that 'request' to the 'passenger'
+		case 'REQUEST':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: 'PASSENGER',
+				action: 'REQUEST',
+				payload: incomingMessage.payload,
+			}
+			break
+		// if the last message was a 'response', then forward that 'response' to the 'pilot'
+		case 'RESPOND':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: 'PILOT',
+				action: 'RESPOND',
+				payload: incomingMessage.payload,
+			}
+			break
+		// if the last message didn't use a valid action, then throw an error
+		default:
+			console.error("The 'action' sent in the websocket message isn't valid")
+			break
+	}
+	// return the message
+	return outgoingMessage
+}
+
 app.get('/', (request, response) => {
 	response.send('<h1>Hello WebSockets!</h1>')
 })
@@ -25,70 +57,20 @@ app.get('/', (request, response) => {
 io.on('connection', (socket) => {
 	console.log('client connected!')
 
-	// when a message is received relating to 'haptic' stimuli
-	socket.on(HapticDefinitionKey, (message: MessageDefinition) => {
-		let nextMessage: MessageDefinition | undefined
-
-		// determine what kind of message to send next
-		switch (message.action) {
-			// if the last message was a 'request', then forward that 'request' to the 'passenger'
-			case 'REQUEST':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PASSENGER',
-					action: 'REQUEST',
-					payload: message.payload,
-				}
-				break
-
-			// if the last message was a 'response', then forward that 'response' to the 'pilot'
-			case 'RESPOND':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PILOT',
-					action: 'RESPOND',
-					payload: message.payload,
-				}
-				break
-
-			// if the last message didn't use a valid verb, then throw an error
-			default:
-				console.error("The 'verb' sent in the websocket message isn't valid")
-				break
+	// listen for incoming websockets messages
+	socket.onAny((event: StimuliDefinitionKey, incomingMessage: MessageDefinition) => {
+		// if the stimuli type of the incoming message isn't a valid stimuli type, throw an error
+		if (!defaultStimuliDefinitionKeyOptions.includes(event)) {
+			console.error("The websockets message 'event' parameter is not a valid StimuliDefinitionKey type")
 		}
-
-		// send the appropriate websockets message
-		io.emit(HapticDefinitionKey, nextMessage)
-	})
-
-	socket.on(VisualDefinitionKey, (message: MessageDefinition) => {
-		let nextMessage: MessageDefinition | undefined
-
-		switch (message.action) {
-			// if the last message was a 'request', then forward that 'request' to the 'passenger'
-			case 'REQUEST':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PASSENGER',
-					action: 'REQUEST',
-					payload: message.payload,
-				}
-				break
-			// if the last message was a 'response', then forward that 'response' to the 'pilot'
-			case 'RESPOND':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PILOT',
-					action: 'RESPOND',
-					payload: message.payload,
-				}
-				break
-			// if the last message didn't use a valid verb, throw an error
-			default:
-				console.error("The 'verb' sent in the websocket message isn't valid")
-				break
+		// if the stimuli type is valid
+		else {
+			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
+			const outgoingMessage = createMessage(incomingMessage)
+			// send the constructed websockets message to the intended 'recipient' using the same stimuli type 'key' ('event')
+			io.emit(event, outgoingMessage)
+			console.log(event, outgoingMessage)
 		}
-		io.emit(VisualDefinitionKey, nextMessage)
 	})
 })
 
