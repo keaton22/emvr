@@ -12,6 +12,7 @@ import { PositionPoint } from '@react-three/drei'
 interface Props {
 	webSocket: Socket | null
 	position: SpringValue<THREE.Vector3> | null
+	speedState: number
 }
 
 interface ColorOptionsArrayDefinition extends VisualDefinition {

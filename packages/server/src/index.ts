@@ -73,33 +73,6 @@ io.on('connection', (socket) => {
 			console.log(event, outgoingMessage)
 		}
 	})
-
-	socket.on(SpeedDefinitionKey, (message: MessageDefinition) => {
-		let nextMessage: MessageDefinition | undefined
-
-		switch (message.action) {
-			case 'REQUEST':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PASSENGER',
-					action: 'REQUEST',
-					payload: message.payload
-				}
-				break
-			case 'RESPOND':
-				nextMessage = {
-					sender: 'SERVER',
-					recipient: 'PILOT',
-					action: 'RESPOND',
-					payload: message.payload
-				}
-				break
-			default:
-				console.error("The 'verb' sent in the websocket message isn't valid")
-				break
-		}
-		io.emit(SpeedDefinitionKey, nextMessage)
-	})
 })
 
 server.listen(port, () => {

@@ -10,7 +10,7 @@ interface Props {
 export default function getSpeed(props: Props) {
 	let isInitialRender = useRef(true)
 
-	const [speed, setSpeed] = useState<number | null>(defaultSpeedDefinition.speed)
+	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition | null>(null)
 
 	props.webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
