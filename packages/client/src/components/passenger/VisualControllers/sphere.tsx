@@ -1,11 +1,10 @@
-import { animated, SpringValue } from '@react-spring/three'
-import { Socket } from 'socket.io-client'
-import { Euler, Vector3, Color } from 'three'
+import { animated, SpringValue, SpringConfig } from '@react-spring/three'
+import { Vector3 } from 'three'
 
 interface Props {
 	position: SpringValue<THREE.Vector3> | null
-    selectedVisualColor: string | Color 
-    selectedVisualSpeed: number | null
+    selectedVisualColor: string | number 
+	config?: SpringConfig
 }
 
 export default function Sphere(props: Props) {

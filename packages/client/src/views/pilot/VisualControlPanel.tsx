@@ -8,7 +8,6 @@ import {
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { ChangeEvent, useEffect, useRef, useState, MutableRefObject } from 'react'
 import ControlPanel from '~/components/pilot/ControlPanel'
-import SmoothSlider from '~/components/pilot/SmoothSlider'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { Socket } from 'socket.io-client'
 
@@ -21,16 +20,10 @@ export default function VisualControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
 
 	const [isVisualToggled, setIsVisualToggled] = useState<boolean>(false)
-	const [visualSpeed, setVisualSpeed] = useState<number>(defaultVisualDefinition.speed)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualColorOptions[2])
 
 	function handleVisualIsToggledChange(event: ChangeEvent<HTMLInputElement>) {
 		setIsVisualToggled(event.target.checked)
-	}
-
-	function handleVisualSpeedChange(event: ChangeEvent<HTMLInputElement>) {
-		const visualSpeedAsNumber = Number(event.target.value)
-		setVisualSpeed(visualSpeedAsNumber)
 	}
 
 	function handleVisualColorChange(event: ChangeEvent<HTMLInputElement>) {
@@ -38,13 +31,6 @@ export default function VisualControlPanel(props: Props) {
 	}
 
 	const visualSettings: JSX.Element[] = [
-		<SmoothSlider
-			key="speed"
-			name="speed"
-			isEnabled={isVisualToggled}
-			onChange={handleVisualSpeedChange}
-			value={visualSpeed}
-		/>,
 		<SteppedSlider
 			key="color"
 			name="color"
@@ -55,7 +41,6 @@ export default function VisualControlPanel(props: Props) {
 		/>,
 	]
 
-	// when visual settings are changed
 	useEffect(() => {
 		if (!isInitialRender.current) {
 			const visualWebSocketMessage: MessageDefinition = {
@@ -65,7 +50,6 @@ export default function VisualControlPanel(props: Props) {
 				payload: {
 					...defaultVisualDefinition,
 					isEnabled: isVisualToggled,
-					speed: visualSpeed,
 					color: visualColor,
 				} as VisualDefinition,
 			}
@@ -74,7 +58,7 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualToggled, visualSpeed, visualColor])
+	}, [isVisualToggled, visualColor])
 
 	return (
 		<ControlPanel
