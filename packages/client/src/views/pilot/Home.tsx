@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { Socket } from 'socket.io-client'
 import HapticControlPanel from './HapticControlPanel'
-import VisualControlPanel from './VisualControlPanel'
 import MasterSpeedSlider from './MasterSpeedSlider'
 
 interface Props {
@@ -19,10 +18,6 @@ export default function Home(props: Props) {
 				webSocket={props.webSocket}
 			/>
 			<HapticControlPanel
-				isInitialRender={isInitialRender}
-				webSocket={props.webSocket}
-			/>
-			<VisualControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
