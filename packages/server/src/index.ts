@@ -4,6 +4,7 @@ import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
+import { SpeedDefinitionKey } from '../../definitions/src/stimuli/speed'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
 
 const app: Application = express()
