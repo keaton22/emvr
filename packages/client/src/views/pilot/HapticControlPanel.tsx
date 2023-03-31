@@ -44,16 +44,15 @@ export default function HapticControlPanel(props: Props) {
 	}, [isHapticsToggled, hapticsSpeed, hapticsIntensity])
 
 	// handle toggled (on/off)
-	function handleHapticsIsToggledChange(event: ChangeEvent<HTMLInputElement>) {
-		setIsHapticsToggled(event.target.checked)
+	function handleHapticsIsToggledChange(isSelected: boolean) {
+		setIsHapticsToggled(!isSelected)
 	}
 
 	// handle speed
-	function handleHapticsSpeedChange(event: ChangeEvent<HTMLInputElement>) {
-		// convert speed from a string to a number
-		const hapticsSpeedAsNumber = Number(event.target.value)
-		setHapticsSpeed(hapticsSpeedAsNumber)
-	}
+	// function handleHapticsSpeedChange(value: number | number[]) {
+	// 	// convert speed from a string to a number
+	// 	setHapticsSpeed(value)
+	// }
 
 	// handle intensity
 	function handleHapticsIntensityChange(event: ChangeEvent<HTMLInputElement>) {
@@ -66,23 +65,25 @@ export default function HapticControlPanel(props: Props) {
 				name={HapticDefinitionKey}
 				isToggled={isHapticsToggled}
 				onIsToggledChanged={handleHapticsIsToggledChange}
-				settings={[
-					<SmoothSlider
-						key="speed"
-						name="speed"
-						isEnabled={isHapticsToggled}
-						onChange={handleHapticsSpeedChange}
-						value={hapticsSpeed}
-					/>,
-					<SteppedSlider
-						key="intensity"
-						name="intensity"
-						isEnabled={isHapticsToggled}
-						onChange={handleHapticsIntensityChange}
-						value={hapticsIntensity}
-						options={defaultHapticIntensityOptions}
-					/>,
-				]}
+				settings={
+					[
+						// <SmoothSlider
+						// 	key="speed"
+						// 	name="speed"
+						// 	isEnabled={isHapticsToggled}
+						// 	onChange={handleHapticsSpeedChange}
+						// 	value={hapticsSpeed}
+						// />,
+						// <SteppedSlider
+						// 	key="intensity"
+						// 	name="intensity"
+						// 	isEnabled={isHapticsToggled}
+						// 	onChange={handleHapticsIntensityChange}
+						// 	value={hapticsIntensity}
+						// 	options={defaultHapticIntensityOptions}
+						// />,
+					]
+				}
 			/>
 		</div>
 	)

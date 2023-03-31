@@ -4,6 +4,6 @@ import { ChangeEvent } from 'react'
 export interface ControlPanelDefinition {
 	name: string
 	isToggled: boolean
-	onIsToggledChanged: (event: ChangeEvent<HTMLInputElement>) => void
+	onIsToggledChanged: (isSelected: boolean) => void
 	settings: JSX.Element[]
 }

@@ -6,12 +6,14 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 		<>
 			<div className="grid grid-cols-6">
 				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					<span className="normal-case">{props.name}</span>
+					{/* <span className="normal-case">{props.name}</span> */}
 					<Toggle
 						name={props.name}
 						value={props.isToggled}
 						onChange={props.onIsToggledChanged}
-					/>
+					>
+						{props.name}
+					</Toggle>
 				</div>
 
 				<div className="col-span-4 flex flex-col items-center gap-5">
