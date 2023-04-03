@@ -83,6 +83,14 @@ export default function MotionControllers(props: Props) {
 		}
 	}, [hapticOptions])
 
+	// when the speed state has been changed
+	useEffect(() => {
+		if (props.speedState !== null) {
+			setSelectedSpeed(Number(props.speedState))
+		}
+	}, [props.speedState])
+
+
 	// alternate between which controller is "selected"
 	function alternateBetweenXrControllers(
 		leftXrController: XRController | undefined,
@@ -119,7 +127,7 @@ export default function MotionControllers(props: Props) {
 
 		const xrControllerHapticActuator = xrController?.inputSource.gamepad
 			?.hapticActuators[0] as gamepadHapticActuator
-		const hapticDuration = calculateDuration(currentHapticOptions.speed)
+		const hapticDuration = calculateDuration(selectedSpeed)
 
 		if (currentHapticOptions.isEnabled) {
 			xrControllerHapticActuator.playEffect('dual-rumble', {
