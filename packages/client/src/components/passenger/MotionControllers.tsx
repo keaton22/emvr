@@ -6,6 +6,7 @@ import { HapticDefinition, HapticDefinitionKey, HapticIntensityOptionsDefinition
 
 interface Props {
 	webSocket: Socket | null
+	speedState: number
 }
 
 interface gamepadHapticActuatorParams {
@@ -26,6 +27,7 @@ export default function MotionControllers(props: Props) {
 	const rightXrController = useController('right')
 	const xrControllerHapticIntervalRef = useRef<NodeJS.Timer | null>(null)
 	const [hapticOptions, setHapticOptions] = useState<HapticDefinition | null>(null)
+	const [selectedSpeed, setSelectedSpeed] = useState<number>(props.speedState)
 	const hapticMaxDuration = 3000
 	const hapticDefaultIntensity = 0
 	const hapticLowIntensity = 0.3
@@ -87,7 +89,7 @@ export default function MotionControllers(props: Props) {
 		rightXrController: XRController | undefined,
 		hapticOptions: HapticDefinition
 	) {
-		const alternationDuration = calculateDuration(hapticOptions.speed)
+		const alternationDuration = calculateDuration(selectedSpeed)
 		let isLeftHandSelected = true
 
 		// stop any existing timer (otherwise the new hapticOptions will just be played "over top" of the old ones)

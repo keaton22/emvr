@@ -52,7 +52,7 @@ export default function Home(props: Props) {
 						speed={0}
 						fade={false}
 					/>
-					<MotionControllers webSocket={props.webSocket} />
+					<MotionControllers webSocket={props.webSocket} speedState={speed}/>
 					<ambientLight />
 				</XR>
 			</Canvas>
