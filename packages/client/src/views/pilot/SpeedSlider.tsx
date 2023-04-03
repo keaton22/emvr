@@ -10,7 +10,7 @@ interface Props {
 	webSocket: Socket | null
 }
 
-export default function MasterSpeedSlider(props: Props) {
+export default function SpeedSlider(props: Props) {
 	let isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 
@@ -31,7 +31,6 @@ export default function MasterSpeedSlider(props: Props) {
 				} as SpeedDefinition,
 			}
 			props.webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
-			console.log('speed state changed!')
 		} else {
 			isInitialRender.current = false
 		}
