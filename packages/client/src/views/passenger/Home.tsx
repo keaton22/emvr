@@ -4,6 +4,7 @@ import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import MotionControllers from '~/components/passenger/MotionControllers'
+import VisualControllers from '~/components/passenger/VisualControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 
@@ -53,6 +54,7 @@ export default function Home(props: Props) {
 						fade={false}
 					/>
 					<MotionControllers webSocket={props.webSocket} />
+					<VisualControllers webSocket={props.webSocket} position={null} speedState={speed}/>
 					<ambientLight />
 				</XR>
 			</Canvas>

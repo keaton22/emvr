@@ -1,7 +1,8 @@
-import { animated, SpringValue, SpringConfig } from '@react-spring/three'
+import { animated, SpringValue, SpringConfig, SpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
 
 interface Props {
+	ref: React.MutableRefObject<THREE.Mesh>
 	position: SpringValue<THREE.Vector3> | null
     selectedVisualColor: string | number 
 	config?: SpringConfig
