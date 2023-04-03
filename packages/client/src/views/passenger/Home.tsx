@@ -4,8 +4,10 @@ import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import MotionControllers from '~/components/passenger/MotionControllers'
+import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import * as THREE from 'three'
 
 interface Props {
 	webSocket: Socket | null
@@ -14,6 +16,7 @@ interface Props {
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
 
+	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition | null>(null)
 
@@ -33,9 +36,13 @@ export default function Home(props: Props) {
 		}
 	}, [speedOptions])
 
+	useEffect(() => {
+		console.log('audio loaded!')
+	}, [isImmersionStarted])
+
 	return (
 		<>
-			<VRButton />
+			<VRButton onClick={() => setIsImmersionStarted(true)} />
 			<Canvas>
 				<XR foveation={0}>
 					<Environment
@@ -53,6 +60,12 @@ export default function Home(props: Props) {
 						fade={false}
 					/>
 					<MotionControllers webSocket={props.webSocket} />
+					{isImmersionStarted && (
+						<VirtualHeadphones
+							webSocket={props.webSocket}
+							isImmersionStarted={isImmersionStarted}
+						/>
+					)}
 					<ambientLight />
 				</XR>
 			</Canvas>

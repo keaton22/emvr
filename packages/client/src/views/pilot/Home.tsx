@@ -18,11 +18,11 @@ export default function Home(props: Props) {
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
-			<SpeedSlider
+			<HapticControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
-			<HapticControlPanel
+			<SpeedSlider
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
