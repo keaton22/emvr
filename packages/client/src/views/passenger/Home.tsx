@@ -59,7 +59,10 @@ export default function Home(props: Props) {
 						speed={0}
 						fade={false}
 					/>
-					<MotionControllers webSocket={props.webSocket} />
+					<MotionControllers
+						webSocket={props.webSocket}
+						speed={speed}
+					/>
 					{isImmersionStarted && (
 						<VirtualHeadphones
 							webSocket={props.webSocket}
