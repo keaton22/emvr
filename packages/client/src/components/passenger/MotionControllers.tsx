@@ -6,7 +6,7 @@ import { HapticDefinition, HapticDefinitionKey, HapticIntensityOptionsDefinition
 
 interface Props {
 	webSocket: Socket | null
-	speedState: number
+	speed: number
 }
 
 interface gamepadHapticActuatorParams {
@@ -27,7 +27,6 @@ export default function MotionControllers(props: Props) {
 	const rightXrController = useController('right')
 	const xrControllerHapticIntervalRef = useRef<NodeJS.Timer | null>(null)
 	const [hapticOptions, setHapticOptions] = useState<HapticDefinition | null>(null)
-	const [selectedSpeed, setSelectedSpeed] = useState<number>(props.speedState)
 	const hapticMaxDuration = 3000
 	const hapticDefaultIntensity = 0
 	const hapticLowIntensity = 0.3
@@ -81,15 +80,7 @@ export default function MotionControllers(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [hapticOptions])
-
-	// when the speed state has been changed
-	useEffect(() => {
-		if (props.speedState !== null) {
-			setSelectedSpeed(Number(props.speedState))
-		}
-	}, [props.speedState])
-
+	}, [hapticOptions, props.speed])
 
 	// alternate between which controller is "selected"
 	function alternateBetweenXrControllers(
@@ -97,7 +88,7 @@ export default function MotionControllers(props: Props) {
 		rightXrController: XRController | undefined,
 		hapticOptions: HapticDefinition
 	) {
-		const alternationDuration = calculateDuration(selectedSpeed)
+		const alternationDuration = calculateDuration(props.speed)
 		let isLeftHandSelected = true
 
 		// stop any existing timer (otherwise the new hapticOptions will just be played "over top" of the old ones)
@@ -127,7 +118,7 @@ export default function MotionControllers(props: Props) {
 
 		const xrControllerHapticActuator = xrController?.inputSource.gamepad
 			?.hapticActuators[0] as gamepadHapticActuator
-		const hapticDuration = calculateDuration(selectedSpeed)
+		const hapticDuration = calculateDuration(props.speed)
 
 		if (currentHapticOptions.isEnabled) {
 			xrControllerHapticActuator.playEffect('dual-rumble', {
