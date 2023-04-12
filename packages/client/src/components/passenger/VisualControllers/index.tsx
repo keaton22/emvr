@@ -1,30 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import { VisualDefinition, VisualDefinitionKey, defaultVisualDefinition } from '@definitions/stimuli/visual'
-import { defaultSpeedDefinition } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { useSpring, SpringValue, easings, config, useChain, useSpringRef } from '@react-spring/three'
+import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
 import Sphere from '~/components/passenger/VisualControllers/sphere'
+import { appendFile } from 'fs/promises'
 
 interface Props {
 	webSocket: Socket | null
 	position: SpringValue<THREE.Vector3> | null
-	speedState: number
+	speed: number
 }
 
 export default function VisualControllers(props: Props) {
 	let isInitialRender = useRef(true)
-	const el = useRef<THREE.Mesh>(null!)
-
-	let currentSpeed = props.speedState
-	const visualMaxDuration = 2000
-
 	const [active, setActive] = useState(false)
+	const [isPaused, setIsPaused] = useState(false)
 	const [visualOptions, setVisualOptions] = useState<VisualDefinition | null>(null)
-	const [selectedVisualColor, setSelectedVisualColor] = useState<number | string>(defaultVisualDefinition.color)
-	const [selectedSpeed, setSelectedSpeed] = useState<number>(1000)
+	const [color, setcolor] = useState<number | string>(defaultVisualDefinition.color)
 	const [vector3] = useState(() => new Vector3())
+
+	const visualMaxDuration = 2000
+	const middlePosition = makeVector3(0, 0, -30)
+	const leftPosition = makeVector3(-8, 0, -30)
+	const rightPosition = makeVector3(8, 0, -30)
 
 	function makeVector3(x: number, y: number, z: number): Vector3 {
 		return [x, y, z] as any as Vector3
@@ -34,30 +34,50 @@ export default function VisualControllers(props: Props) {
 	const [spring] = useSpring(
 		() => ({
 			ref: springApi,
+			position: middlePosition,
+			to: [{ position: rightPosition }, { position: leftPosition }],
+			onChange: ({ value }) => {
+				vector3.set(value.position[0], value.position[1], value.position[2])
+				handleLeftRight(value)
+			},
 			loop: {
 				reverse: true,
 			},
-			from: {
-				position: makeVector3(-8, 0, -15),
-			},
-			to: {
-				position: makeVector3(8, 0, -15),
-			},
 			config: {
-				precision: 0.0001,
+				precision: 0.001,
 			},
 		}),
 		[]
 	)
 
+	springApi.start()
+
+	function handleLeftRight(value: any) {
+		let currentPosition = value.position[0]
+		switch (currentPosition) {
+			case 8:
+				console.log('right side hit')
+			case -8:
+				console.log('left side hit')
+			default:
+				null
+		}
+	}
+
 	function handleVisualToggle() {
 		if (visualOptions?.isEnabled) {
-			setSelectedVisualColor(Number('0x' + visualOptions.color))
 			setActive(true)
-			springApi.start()
+			setcolor(Number('0x' + visualOptions.color))
+			setIsPaused(false)
 		} else {
-			setActive(false)
+			setIsPaused(true)
 		}
+	}
+
+	function calculateDuration(speed: number) {
+		const speedReciprocal = 1 / (speed + 0.01)
+		const speedInverse = speedReciprocal / 10
+		return speedInverse * visualMaxDuration
 	}
 
 	props.webSocket?.on(VisualDefinitionKey, (message: MessageDefinition) => {
@@ -76,29 +96,22 @@ export default function VisualControllers(props: Props) {
 		}
 	}, [visualOptions])
 
-	function calculateDuration(speed: number) {
-		const speedReciprocal = 1 / speed
-		const speedInverse = speedReciprocal / 10
-		return speedInverse * visualMaxDuration
-	}
-
 	useEffect(() => {
-		if (props.speedState !== null) {
-			let inverseNumber = calculateDuration(currentSpeed)
-			setSelectedSpeed(Number(inverseNumber))
+		if (props.speed !== null) {
+			let inverseSpeed = calculateDuration(props.speed)
 			springApi.start({
 				config: {
-					duration: selectedSpeed ? selectedSpeed : inverseNumber,
+					duration: inverseSpeed,
 				},
 			})
 		}
-	}, [props.speedState])
+	}, [props.speed])
 
 	return active ? (
 		<Sphere
-			ref={el}
+			color={color}
 			position={spring.position}
-			selectedVisualColor={selectedVisualColor}
+			isPaused={isPaused}
 		/>
 	) : null
 }

@@ -2,22 +2,28 @@ import { animated, SpringValue, SpringConfig, SpringRef } from '@react-spring/th
 import { Vector3 } from 'three'
 
 interface Props {
-	ref: React.MutableRefObject<THREE.Mesh>
 	position: SpringValue<THREE.Vector3> | null
-    selectedVisualColor: string | number 
-	config?: SpringConfig
+	color: string | number
+	isPaused: boolean
 }
 
 export default function Sphere(props: Props) {
+	const { isPaused, position, color } = props
+
 	return (
 		<animated.mesh
 			castShadow
-			position={props.position as any as Vector3}
+			position={position as any as Vector3}
+			scale={isPaused ? 0.000001 : 1}
 		>
-			<sphereGeometry attach="geometry" />
+			<sphereGeometry
+				attach="geometry"
+				args={[1, 16, 16]}
+			/>
+
 			<meshStandardMaterial
 				attach="material"
-				color={props.selectedVisualColor}
+				color={color}
 				roughness={0.7}
 				metalness={0.7}
 			/>

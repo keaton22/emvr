@@ -7,6 +7,7 @@ import MotionControllers from '~/components/passenger/MotionControllers'
 import VisualControllers from '~/components/passenger/VisualControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { PointLight } from 'three'
 
 interface Props {
 	webSocket: Socket | null
@@ -53,8 +54,9 @@ export default function Home(props: Props) {
 						speed={0}
 						fade={false}
 					/>
+					<pointLight position={[15, 15, 15]}/>
 					<MotionControllers webSocket={props.webSocket} speed={speed}/>
-					<VisualControllers webSocket={props.webSocket} position={null} speedState={speed}/>
+					<VisualControllers webSocket={props.webSocket} position={null} speed={speed}/>
 					<ambientLight />
 				</XR>
 			</Canvas>
