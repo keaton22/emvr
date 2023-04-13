@@ -1,10 +1,9 @@
 import { useRef } from 'react'
 import { useToggleState } from 'react-stately'
-import { AriaSwitchProps, useFocusRing, useSwitch, VisuallyHidden } from 'react-aria'
+import { useFocusRing, useSwitch, VisuallyHidden } from 'react-aria'
+import { ToggleDefintion } from '@definitions/controls/toggle'
 
-interface Props extends AriaSwitchProps {}
-
-export default function Toggle(props: Props) {
+export default function Toggle(props: ToggleDefintion) {
 	const { value, ...switchProps } = props
 	const state = useToggleState(switchProps)
 	const ref = useRef(null)
@@ -43,9 +42,11 @@ export default function Toggle(props: Props) {
 					></div>
 					{/* end Thumb */}
 
+					{/* start Focus Ring */}
 					{isFocusVisible && (
 						<div className="absolute top-0 h-full w-full rounded-full ring ring-yellow-600 ring-offset-2"></div>
 					)}
+					{/* end Focus Ring */}
 				</div>
 				{/* end Group */}
 			</label>
