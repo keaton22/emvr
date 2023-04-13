@@ -9,8 +9,7 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 					{/* <span className="normal-case">{props.name}</span> */}
 					<Toggle
 						name={props.name}
-						value={props.isToggled}
-						onChange={props.onIsToggledChanged}
+						onChange={(isSelected) => props.onIsToggledChanged(isSelected)}
 					>
 						{props.name}
 					</Toggle>
