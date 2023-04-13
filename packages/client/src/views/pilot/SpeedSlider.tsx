@@ -24,7 +24,7 @@ export default function SpeedSlider(props: Props) {
 				recipient: 'SERVER',
 				action: 'REQUEST',
 				payload: {
-					isEnabled: true,
+					isDisabled: true,
 					speed: speed,
 				} as SpeedDefinition,
 			}
@@ -36,9 +36,10 @@ export default function SpeedSlider(props: Props) {
 
 	return (
 		<SmoothSlider
+			name="Speed"
+			aria-label="Speed"
 			value={speed}
 			onChange={(value) => handleSpeedChange(value)}
-			aria-label="Speed"
 		/>
 	)
 }
