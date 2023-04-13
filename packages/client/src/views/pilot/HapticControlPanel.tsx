@@ -9,7 +9,8 @@ import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
-import SteppedSlider, { getOptionFromIndex, OptionIndex } from '~/components/pilot/SteppedSlider'
+import { defaultPublicSteppedSliderDefinition } from '@definitions/controls/steppedSlider'
+import SteppedSlider from '~/components/pilot/SteppedSlider'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -17,12 +18,11 @@ interface Props {
 }
 
 export default function HapticControlPanel(props: Props) {
-	const defaultHapticsIntensityOptionIndex = 0
-	const [isHapticsToggled, setIsHapticsToggled] = useState<boolean>(false)
-	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<OptionIndex>(
-		defaultHapticsIntensityOptionIndex
+	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
+	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<number>(
+		defaultPublicSteppedSliderDefinition.value
 	)
-	const [hapticsIntensityOption, setHapticsIntensityOption] = useState<HapticIntensityOptionsDefinition>('MEDIUM')
+	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>('MEDIUM')
 
 	// when haptics settings are changed
 	useEffect(() => {
@@ -34,41 +34,42 @@ export default function HapticControlPanel(props: Props) {
 				action: 'REQUEST',
 				payload: {
 					...defaultHapticDefinition,
-					isEnabled: isHapticsToggled,
-					intensity: hapticsIntensityOption,
+					isDisabled: isHapticsDisabled,
+					intensity: hapticsIntensity,
 				} as HapticDefinition,
 			}
 			props.webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isHapticsToggled, hapticsIntensityOption])
+	}, [isHapticsDisabled, hapticsIntensity])
 
 	// handle toggled (on/off)
 	function handleHapticsIsToggledChange(isSelected: boolean) {
-		setIsHapticsToggled(!isSelected)
+		setIsHapticsDisabled(!isSelected)
 	}
 
 	// handle intensity
-	function handleHapticsIntensityChange(value: OptionIndex) {
+	function handleHapticsIntensityChange(options: HapticIntensityOptionsDefinition[], value: number) {
 		setHapticsIntensityOptionIndex(value)
-		const newHapticIntensityOption = getOptionFromIndex(defaultHapticIntensityOptions, value)
-		setHapticsIntensityOption(newHapticIntensityOption as HapticIntensityOptionsDefinition)
+		const newHapticIntensityOption = options[value]
+		setHapticsIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
 	}
 
 	return (
 		<div className="w-80">
 			<ControlPanel
 				name={HapticDefinitionKey}
-				isToggled={isHapticsToggled}
+				isToggleSelected={!isHapticsDisabled}
 				onIsToggledChanged={handleHapticsIsToggledChange}
 				settings={[
 					<SteppedSlider
-						value={hapticsIntensityOptionIndex}
-						onChange={(value) => handleHapticsIntensityChange(value)}
-						options={defaultHapticIntensityOptions}
+						name="Haptic Intensity"
 						aria-label="Haptic Intensity"
-						isDisabled={isHapticsToggled}
+						value={hapticsIntensityOptionIndex}
+						options={defaultHapticIntensityOptions}
+						onChange={(value) => handleHapticsIntensityChange(defaultHapticIntensityOptions, value)}
+						isDisabled={isHapticsDisabled}
 					/>,
 				]}
 			/>
