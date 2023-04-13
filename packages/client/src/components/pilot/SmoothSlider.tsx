@@ -1,41 +1,19 @@
 import { useSliderState } from 'react-stately'
-import {
-	AriaSliderProps,
-	mergeProps,
-	useFocusRing,
-	useNumberFormatter,
-	useSlider,
-	useSliderThumb,
-	VisuallyHidden,
-} from 'react-aria'
+import { mergeProps, useFocusRing, useNumberFormatter, useSlider, useSliderThumb, VisuallyHidden } from 'react-aria'
 import { useRef } from 'react'
+import {
+	defaultPrivateSmoothSliderDefinition,
+	PrivateSmoothSliderDefinition,
+	PublicSmoothSliderDefinition,
+} from '@definitions/controls/smoothSlider'
 
-// create a union type for all the properties that should be omitted from the "public" SmoothSlider interface
-type OmitTheseAriaSliderPropValues = 'minValue' | 'maxValue' | 'step'
-
-// provide a "public" interface to use for anywhere the SmoothSlider component is instantiated
-// this "public" interface omits certain properties to prevent devs from being able
-// to set them externally (those properties should only be editable from within this component)
-interface PublicProps<T> extends Omit<AriaSliderProps<T>, OmitTheseAriaSliderPropValues> {}
-
-// provide a "private" interface for use internally in this component
-// (and make the formerly-omitted properties available)
-interface PrivateProps<T> extends PublicProps<T> {
-	minValue: number
-	maxValue: number
-	step: number
-}
-
-export default function SmoothSlider(publicProps: PublicProps<number>) {
-	const minValue = 0
-	const maxValue = 1
-	const step = 0.01
-	// create privateProps from the publicProps
-	const privateProps: PrivateProps<number> = {
+export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) {
+	// create "private props" to add additonal, pre-defined properties to the existing props
+	const privateProps: PrivateSmoothSliderDefinition = {
 		...publicProps,
-		minValue: minValue,
-		maxValue: maxValue,
-		step: step,
+		minValue: defaultPrivateSmoothSliderDefinition.minValue,
+		maxValue: defaultPrivateSmoothSliderDefinition.maxValue,
+		step: defaultPrivateSmoothSliderDefinition.step,
 	}
 	const trackRef = useRef(null)
 	const numberFormatter = useNumberFormatter()
