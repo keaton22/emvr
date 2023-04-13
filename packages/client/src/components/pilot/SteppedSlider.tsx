@@ -1,52 +1,20 @@
 import { useSliderState } from 'react-stately'
-import {
-	AriaSliderProps,
-	mergeProps,
-	useFocusRing,
-	useNumberFormatter,
-	useSlider,
-	useSliderThumb,
-	VisuallyHidden,
-} from 'react-aria'
+import { mergeProps, useFocusRing, useNumberFormatter, useSlider, useSliderThumb, VisuallyHidden } from 'react-aria'
 import { useRef } from 'react'
+import {
+	defaultPrivateSteppedSliderDefinition,
+	PrivateSteppedSliderDefinition,
+	PublicSteppedSliderDefinition,
+} from '@definitions/controls/steppedSlider'
 
-// provide a utility function (for use anywhere where SteppedSlider is instantiated)
-// to get the correct 'option' for a corresponding 'option index' (as represented by a given tick mark)
-export function getOptionFromIndex(options: SteppedSliderValueDefinition[], index: OptionIndex) {
-	return options[index] as SteppedSliderValueDefinition
-}
-
-export type OptionIndex = number
-export type SteppedSliderValueDefinition = string
-
-// create a union type for all the properties that should be omitted from the "public" SteppedSlider interface
-type OmitTheseAriaSliderPropValues = 'minValue' | 'maxValue' | 'step'
-
-// provide a "public" interface to use for anywhere the SteppedSlider component is instantiated
-// this "public" interface omits certain properties to prevent devs from being able
-// to set them externally (those properties should only be editable from within this component)
-interface PublicProps<T> extends Omit<AriaSliderProps<T>, OmitTheseAriaSliderPropValues> {
-	options: SteppedSliderValueDefinition[]
-}
-
-// provide a "private" interface for use internally in this component
-// (and make the formerly-omitted properties available)
-interface PrivateProps<T> extends PublicProps<T> {
-	minValue: number
-	maxValue: number
-	step: number
-}
-
-export default function SteppedSlider(publicProps: PublicProps<OptionIndex>) {
-	const optionMinIndex = 0
+export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition) {
 	const optionMaxIndex = publicProps.options.length - 1
-	const step = 1
 	// create privateProps from the publicProps
-	const privateProps: PrivateProps<OptionIndex> = {
+	const privateProps: PrivateSteppedSliderDefinition = {
 		...publicProps,
-		minValue: optionMinIndex,
+		minValue: defaultPrivateSteppedSliderDefinition.minValue,
 		maxValue: optionMaxIndex,
-		step: step,
+		step: defaultPrivateSteppedSliderDefinition.step,
 	}
 	const trackRef = useRef(null)
 	const numberFormatter = useNumberFormatter()
