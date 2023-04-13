@@ -1,91 +1,145 @@
-import { SteppedSliderDefinition } from '@definitions/controls/steppedSlider'
-import { ChangeEvent, useEffect, useRef, useState } from 'react'
+import { useSliderState } from 'react-stately'
+import {
+	AriaSliderProps,
+	mergeProps,
+	useFocusRing,
+	useNumberFormatter,
+	useSlider,
+	useSliderThumb,
+	VisuallyHidden,
+} from 'react-aria'
+import { useRef } from 'react'
 
-export default function SteppedSlider(props: SteppedSliderDefinition) {
-	const id = crypto.randomUUID()
-	const optionMaxIndex = props.options.length - 1
-	const [optionIndex, setOptionIndex] = useState<number>(0)
-	const progressRef = useRef<HTMLDivElement>(null!)
+// provide a utility function (for use anywhere where SteppedSlider is instantiated)
+// to get the correct 'option' for a corresponding 'option index' (as represented by a given tick mark)
+export function getOptionFromIndex(options: SteppedSliderValueDefinition[], index: OptionIndex) {
+	return options[index] as SteppedSliderValueDefinition
+}
 
-	// anytime the slider option changes, update the optionIndex to use that option's index
-	useEffect(() => {
-		const newOptionIndex = props.options.indexOf(props.value)
-		setOptionIndex(newOptionIndex)
-	}, [props.value])
+export type OptionIndex = number
+export type SteppedSliderValueDefinition = string
 
-	// update the position of the progress bar
-	useEffect(() => {
-		const progressPercent = (optionIndex * 100) / optionMaxIndex
-		progressRef.current.style.width = `${progressPercent}%`
-	}, [optionIndex])
+// create a union type for all the properties that should be omitted from the "public" SteppedSlider interface
+type OmitTheseAriaSliderPropValues = 'minValue' | 'maxValue' | 'step'
 
-	// anytime the slider value changes, convert that value from a number to a string, then pass the value forward to 'props.onChange'
-	function handleOptionChange(event: ChangeEvent<HTMLInputElement>) {
-		// if there's a valid 'onChange' method, then proceed as usual
-		if (props.onChange !== undefined) {
-			// get the corresponding slider 'option' (string) for the (numeric) value of the slider's current position
-			const newOptionIndex = parseInt(event.target.value)
-			const newOption = props.options[newOptionIndex] as string
-			// create a new 'ChangeEvent' (replacing the numeric version of the 'option' with a string version)
-			const newEvent: ChangeEvent<HTMLInputElement> = {
-				...event,
-				target: {
-					...event.target,
-					value: newOption,
-				},
-			}
-			// pass the newEvent forward to the 'props.onChange' method
-			props.onChange(newEvent)
-		}
-		// if there's not a valid 'onChange' method, then we can't do anything
-		else {
-			console.error("The 'onChange' method for the 'SteppedSlider' component must not be undefined")
-		}
+// provide a "public" interface to use for anywhere the SteppedSlider component is instantiated
+// this "public" interface omits certain properties to prevent devs from being able
+// to set them externally (those properties should only be editable from within this component)
+interface PublicProps<T> extends Omit<AriaSliderProps<T>, OmitTheseAriaSliderPropValues> {
+	options: SteppedSliderValueDefinition[]
+}
+
+// provide a "private" interface for use internally in this component
+// (and make the formerly-omitted properties available)
+interface PrivateProps<T> extends PublicProps<T> {
+	minValue: number
+	maxValue: number
+	step: number
+}
+
+export default function SteppedSlider(publicProps: PublicProps<OptionIndex>) {
+	const optionMinIndex = 0
+	const optionMaxIndex = publicProps.options.length - 1
+	const step = 1
+	// create privateProps from the publicProps
+	const privateProps: PrivateProps<OptionIndex> = {
+		...publicProps,
+		minValue: optionMinIndex,
+		maxValue: optionMaxIndex,
+		step: step,
 	}
+	const trackRef = useRef(null)
+	const numberFormatter = useNumberFormatter()
+	const state = useSliderState({ ...privateProps, numberFormatter })
+	const { groupProps, trackProps, labelProps, outputProps } = useSlider(privateProps, state, trackRef)
+	const thumbIndex = 0
+	const inputRef = useRef(null)
+	const { thumbProps, inputProps, isDragging } = useSliderThumb(
+		{
+			index: thumbIndex,
+			trackRef: trackRef,
+			inputRef: inputRef,
+		},
+		state
+	)
+	const { focusProps, isFocusVisible } = useFocusRing()
+	const tickMarksId = `${privateProps['aria-label']}-${thumbIndex}-tick-marks`
 
 	return (
-		<div className="relative flex h-2 w-48">
-			{/* tick marks */}
-			<datalist
-				id={id}
-				className="absolute left-4 right-4 mt-7 flex h-2 w-40 flex-row flex-nowrap justify-between"
+		<>
+			{/* start Group */}
+			<div
+				{...groupProps}
+				className={`slider relative flex h-4 w-48 justify-center rounded-full bg-slate-300 ${state.orientation}`}
 			>
-				{props.options.map((option, index) => (
-					<option
-						key={`${props.name}:tick${index}`}
-						value={index}
-						className="block h-full min-h-full w-[.125rem] rounded-full bg-gray-300 p-0"
-					/>
-				))}
-			</datalist>
+				{/* start Label / Output Container */}
+				{privateProps.label && (
+					<div className="label-container">
+						<label {...labelProps}>{privateProps.label}</label>
+						<output {...outputProps}>{state.getThumbValueLabel(0)}</output>
+					</div>
+				)}
+				{/* end Label / Output Container */}
 
-			{/* progress bar */}
-			<div className="relative h-4 w-full">
-				{/* empty progress bar container */}
-				<div className="shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300"></div>
-				{/* main progress bar */}
+				{/* start Tick Marks */}
+				<datalist
+					id={tickMarksId}
+					className="absolute left-0 right-0 mt-7 flex h-2 flex-row flex-nowrap justify-between"
+				>
+					{/* start Tick Mark */}
+					{privateProps.options.map((option, index) => (
+						<option
+							key={`${privateProps['aria-label']}-tick${index}`}
+							value={index}
+							className="block h-full min-h-full w-[.125rem] rounded-full bg-gray-300 p-0"
+						/>
+					))}
+					{/* end Tick Mark */}
+				</datalist>
+				{/* end Tick Marks */}
+
+				{/* start Track */}
 				<div
-					ref={progressRef}
-					className={`absolute h-4 rounded-full transition-colors duration-200 ${
-						props.isEnabled
-							? 'bg-primary-green-active shadow-progress-active'
-							: 'shadow-progress-inactive bg-gray-400'
+					{...trackProps}
+					ref={trackRef}
+					className={`track shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300 ${
+						state.isDisabled ? 'disabled' : ''
 					}`}
-				></div>
-			</div>
+				>
+					{/* start Progress Bar */}
+					<div
+						className={`h-full rounded-full ${
+							state.isDisabled
+								? 'shadow-progress-inactive bg-gray-400'
+								: 'bg-primary-green-active shadow-progress-active'
+						}`}
+						style={{ width: `${thumbProps.style?.left}` }}
+					></div>
+					{/* end Progress Bar */}
 
-			{/* range input */}
-			<input
-				list={id}
-				name={props.name}
-				type="range"
-				value={optionIndex}
-				min={0}
-				max={props.options.length - 1}
-				step={1}
-				onChange={handleOptionChange}
-				className="absolute -top-2 w-full appearance-none bg-transparent"
-			/>
-		</div>
+					{/* start Thumb */}
+					<div className="absolute top-1/2 h-full w-full">
+						<div
+							{...thumbProps}
+							className={`thumb h-9 w-9 rounded-full ${isFocusVisible ? 'focus' : ''} ${
+								isDragging ? 'dragging' : ''
+							} ${
+								state.isDisabled ? '' : 'cursor-pointer'
+							} bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300 shadow-md hover:shadow-lg focus:shadow-lg`}
+						>
+							<VisuallyHidden>
+								<input
+									ref={inputRef}
+									{...mergeProps(inputProps, focusProps)}
+								/>
+							</VisuallyHidden>
+						</div>
+					</div>
+					{/* end Thumb */}
+				</div>
+				{/* end Track */}
+			</div>
+			{/* end Group */}
+		</>
 	)
 }
