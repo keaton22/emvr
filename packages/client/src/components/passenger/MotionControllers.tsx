@@ -3,6 +3,7 @@ import { Controllers, useController, XRController } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { HapticDefinition, HapticDefinitionKey, HapticIntensityOptionsDefinition } from '@definitions/stimuli/haptic'
+import { calculateDuration } from '~/utils/index'
 
 interface Props {
 	webSocket: Socket | null
@@ -51,14 +52,6 @@ export default function MotionControllers(props: Props) {
 		}
 	}
 
-	// convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
-	// so that the "duration" value is smaller as the "speed" value increases
-	function calculateDuration(speed: number) {
-		const speedReciprocal = 1 / speed
-		const speedInverse = speedReciprocal / 10
-		return speedInverse * hapticMaxDuration
-	}
-
 	// listen for new 'haptic' websocket messages
 	props.webSocket?.on(HapticDefinitionKey, (message: MessageDefinition) => {
 		// update the enabled or disabled state of the haptic
@@ -88,7 +81,7 @@ export default function MotionControllers(props: Props) {
 		rightXrController: XRController | undefined,
 		hapticOptions: HapticDefinition
 	) {
-		const alternationDuration = calculateDuration(props.speed)
+		const alternationDuration = calculateDuration(props.speed, hapticMaxDuration)
 		let isLeftHandSelected = true
 
 		// stop any existing timer (otherwise the new hapticOptions will just be played "over top" of the old ones)
@@ -118,7 +111,7 @@ export default function MotionControllers(props: Props) {
 
 		const xrControllerHapticActuator = xrController?.inputSource.gamepad
 			?.hapticActuators[0] as gamepadHapticActuator
-		const hapticDuration = calculateDuration(props.speed)
+		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
 
 		if (currentHapticOptions.isEnabled) {
 			xrControllerHapticActuator.playEffect('dual-rumble', {
