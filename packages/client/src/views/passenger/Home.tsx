@@ -56,7 +56,7 @@ export default function Home(props: Props) {
 					/>
 					<pointLight position={[15, 15, 15]}/>
 					<MotionControllers webSocket={props.webSocket} speed={speed}/>
-					<VisualControllers webSocket={props.webSocket} position={null} speed={speed}/>
+					<VisualControllers webSocket={props.webSocket} position={null} speed={speed} isInitialRender={isInitialRender}/>
 					<ambientLight />
 				</XR>
 			</Canvas>
