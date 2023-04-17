@@ -60,6 +60,7 @@ app.get('/', (request, response) => {
 io.on('connection', (socket) => {
 	console.log('client connected!')
 
+    // ! This message needs to be emitted by room
 	// listen for incoming websockets messages
 	socket.onAny((event: StimuliDefinitionKey, incomingMessage: MessageDefinition) => {
 		// if the stimuli type of the incoming message isn't a valid stimuli type, throw an error
@@ -75,13 +76,13 @@ io.on('connection', (socket) => {
 			console.log(event, outgoingMessage)
 		}
 	})
-	// Incoming message has to be a different type than MessageDefinition to be able to retrieve `incomingMessage.payload.room`
-	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
-        // If the incoming message doesn't include the right parameter type
-		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
-			console.error("The websockets message parameter is not a valid RoomDefinitionKey type")
+
+	function joinRoom(incomingMessage: RoomRequestDefinition) {
+		// If the message doesn't contain data
+		if (!incomingMessage) {
+			console.error('The websocket message is null')
 		} else {
-            // Join the room that was requested in the incomingMessage and send back a confirmation message to the client
+			// Join the room that was requested in the incomingMessage and send back a confirmation message to the client
 			switch (incomingMessage.payload.room) {
 				case 1:
 					socket.join('room 1')
@@ -103,29 +104,27 @@ io.on('connection', (socket) => {
 					console.error("The 'action' sent in the websocket message isn't valid")
 					break
 			}
-            // * TODO: Add a RESPONSE case & double check error handling then refactor
+		}
+	}
+
+	// Incoming message has to be a different type than MessageDefinition to be able to retrieve `incomingMessage.payload.room`
+	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
+		// If the incoming message doesn't include the right parameter type
+		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
+			console.error('The websockets message parameter is not a valid RoomDefinitionKey type')
+		} else {
+			switch (incomingMessage.action) {
+				case 'REQUEST':
+					joinRoom(incomingMessage)
+					break
+				case 'RESPOND':
+                    
+				default:
+			}
+
+			// * TODO: Add a RESPONSE case & double check error handling then refactor
 		}
 	})
-
-	// // listen for room join events
-	// socket.on('join room', (roomName, cb) => {
-	// 	socket.join(roomName)
-	// 	cb([roomName])
-	// 	socket.emit('room joined', [roomName])
-	// })
-
-	// // listen for incoming webocket message targetted by the room
-	// socket.onAny((event: RoomDefinitionKeyType, incomingMessage: MessageDefinition) => {
-	// 	// if the incoming message isn't a valid request to join a room, throw an error
-	// 	if(!RoomDefinitionKey.includes(event)) {
-	// 		console.error("The websockets message 'event' parameter is not a valid RoomDefinitionKey type")
-	// 	} else {
-	// 		socket.join('room 1')
-	// 		socket.to('room 1').emit('room joined')
-	// 		console.log(event)
-	//         console.log(incomingMessage)
-	// 	}
-	// })
 })
 
 server.listen(port, () => {
