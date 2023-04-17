@@ -1,3 +1,4 @@
+import { RoomRequestDefinition } from './../../definitions/src/webSocketsApi/message'
 import * as dotenv from 'dotenv'
 dotenv.config()
 import express, { Application } from 'express'
@@ -6,6 +7,7 @@ import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { SpeedDefinitionKey } from '../../definitions/src/stimuli/speed'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
+import { RoomDefinitionKey, defaultRoomDefinition, RoomDefinitionKeyType } from '../../definitions/src/rooms/room'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -73,6 +75,57 @@ io.on('connection', (socket) => {
 			console.log(event, outgoingMessage)
 		}
 	})
+	// Incoming message has to be a different type than MessageDefinition to be able to retrieve `incomingMessage.payload.room`
+	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
+        // If the incoming message doesn't include the right parameter type
+		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
+			console.error("The websockets message parameter is not a valid RoomDefinitionKey type")
+		} else {
+            // Join the room that was requested in the incomingMessage and send back a confirmation message to the client
+			switch (incomingMessage.payload.room) {
+				case 1:
+					socket.join('room 1')
+					io.to('room 1').emit('message', 'Room 1 joined successfully!')
+					break
+				case 2:
+					socket.join('room 2')
+					io.to('room 2').emit('message', 'Room 2 joined successfully!')
+					break
+				case 3:
+					socket.join('room 3')
+					io.to('room 3').emit('message', 'Room 3 joined successfully!')
+					break
+				case 4:
+					socket.join('room 4')
+					io.to('room 4').emit('message', 'Room 4 joined successfully!')
+					break
+				default:
+					console.error("The 'action' sent in the websocket message isn't valid")
+					break
+			}
+            // * TODO: Add a RESPONSE case & double check error handling then refactor
+		}
+	})
+
+	// // listen for room join events
+	// socket.on('join room', (roomName, cb) => {
+	// 	socket.join(roomName)
+	// 	cb([roomName])
+	// 	socket.emit('room joined', [roomName])
+	// })
+
+	// // listen for incoming webocket message targetted by the room
+	// socket.onAny((event: RoomDefinitionKeyType, incomingMessage: MessageDefinition) => {
+	// 	// if the incoming message isn't a valid request to join a room, throw an error
+	// 	if(!RoomDefinitionKey.includes(event)) {
+	// 		console.error("The websockets message 'event' parameter is not a valid RoomDefinitionKey type")
+	// 	} else {
+	// 		socket.join('room 1')
+	// 		socket.to('room 1').emit('room joined')
+	// 		console.log(event)
+	//         console.log(incomingMessage)
+	// 	}
+	// })
 })
 
 server.listen(port, () => {

@@ -1,5 +1,6 @@
 import './App.css'
 import Redirect from '~/views/common/Redirect'
+import RoomPage from './views/common/RoomPageTest'
 import { useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 
@@ -18,7 +19,8 @@ export default function App() {
 
 	return (
 		<div className="App">
-			<Redirect webSocket={webSocket} />
+			<RoomPage webSocket={webSocket} />
+			{/* <Redirect webSocket={webSocket} /> */}
 		</div>
 	)
 }
