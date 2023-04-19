@@ -57,7 +57,7 @@ export default function HapticControlPanel(props: Props) {
 	}
 
 	return (
-		<div className="w-80">
+		<div>
 			<ControlPanel
 				name={HapticDefinitionKey}
 				isToggleSelected={!isHapticsDisabled}

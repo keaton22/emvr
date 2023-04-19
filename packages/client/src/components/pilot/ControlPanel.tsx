@@ -12,7 +12,7 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 
 	return (
 		<>
-			<div className="grid grid-cols-6">
+			<div className="grid w-80 grid-cols-6">
 				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
 					{/* <span className="normal-case">{props.name}</span> */}
 					<Toggle
