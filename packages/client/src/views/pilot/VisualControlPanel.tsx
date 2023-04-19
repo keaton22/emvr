@@ -35,17 +35,6 @@ export default function VisualControlPanel(props: Props) {
 		setVisualColor(newVisualColorOption as ColorOptionsDefinition)
 	}
 
-	const visualSettings: JSX.Element[] = [
-		<SteppedSlider
-			key="color"
-			name="color"
-			isEnabled={isVisualToggled}
-			onChange={handleVisualColorChange}
-			value={visualColor}
-			options={defaultVisualColorOptions}
-		/>,
-	]
-
 	useEffect(() => {
 		if (!isInitialRender.current) {
 			const visualWebSocketMessage: MessageDefinition = {
@@ -70,7 +59,16 @@ export default function VisualControlPanel(props: Props) {
 			name={VisualDefinitionKey}
 			isToggleSelected={!isVisualDisabled}
 			onIsToggledChanged={handleVisualIsToggledChange}
-			settings={visualSettings}
+			settings={[
+				<SteppedSlider
+					name="Haptic Intensity"
+					aria-label="Haptic Intensity"
+					value={visualColorOptionIndex}
+					options={defaultVisualColorOptions}
+					onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
+					isDisabled={isVisualDisabled}
+				/>,
+			]}
 		/>
 	)
 }
