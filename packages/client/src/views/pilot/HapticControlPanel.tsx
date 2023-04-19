@@ -9,7 +9,6 @@ import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
-import { defaultPublicSteppedSliderDefinition } from '@definitions/controls/steppedSlider'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 
 interface Props {
@@ -18,11 +17,28 @@ interface Props {
 }
 
 export default function HapticControlPanel(props: Props) {
+	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
+	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
+	// make a state variable to track the index of the selected intensity (we will need this when working with the SteppedSlider)
 	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<number>(
-		defaultPublicSteppedSliderDefinition.value
+		defaultHapticsIntensityOptionIndex
 	)
-	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>('MEDIUM')
+	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>(
+		defaultHapticDefinition.intensity
+	)
+
+	// handle toggled (on/off)
+	function handleHapticsIsToggledChange(isSelected: boolean) {
+		setIsHapticsDisabled(!isSelected)
+	}
+
+	// handle intensity
+	function handleHapticsIntensityChange(options: HapticIntensityOptionsDefinition[], value: number) {
+		setHapticsIntensityOptionIndex(value)
+		const newHapticIntensityOption = options[value]
+		setHapticsIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
+	}
 
 	// when haptics settings are changed
 	useEffect(() => {
@@ -43,18 +59,6 @@ export default function HapticControlPanel(props: Props) {
 			props.isInitialRender.current = false
 		}
 	}, [isHapticsDisabled, hapticsIntensity])
-
-	// handle toggled (on/off)
-	function handleHapticsIsToggledChange(isSelected: boolean) {
-		setIsHapticsDisabled(!isSelected)
-	}
-
-	// handle intensity
-	function handleHapticsIntensityChange(options: HapticIntensityOptionsDefinition[], value: number) {
-		setHapticsIntensityOptionIndex(value)
-		const newHapticIntensityOption = options[value]
-		setHapticsIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
-	}
 
 	return (
 		<div>
