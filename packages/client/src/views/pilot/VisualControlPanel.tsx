@@ -54,7 +54,7 @@ export default function VisualControlPanel(props: Props) {
 				action: 'REQUEST',
 				payload: {
 					...defaultVisualDefinition,
-					isEnabled: isVisualToggled,
+					isDisabled: isVisualDisabled,
 					color: visualColor,
 				} as VisualDefinition,
 			}
@@ -63,12 +63,12 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualToggled, visualColor])
+	}, [isVisualDisabled, visualColor])
 
 	return (
 		<ControlPanel
 			name={VisualDefinitionKey}
-			isToggled={isVisualToggled}
+			isToggleSelected={!isVisualDisabled}
 			onIsToggledChanged={handleVisualIsToggledChange}
 			settings={visualSettings}
 		/>

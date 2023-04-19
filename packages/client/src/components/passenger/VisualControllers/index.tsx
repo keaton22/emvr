@@ -48,13 +48,13 @@ export default function VisualControllers(props: Props) {
 
 	springApi.start()
 
-		if (visualOptions?.isEnabled) {
 	function handleVisualToggle() {
+		if (visualOptions?.isDisabled) {
+			setIsPaused(true)
+		} else {
 			setIsActive(true)
 			setColor(Number('0x' + visualOptions?.color))
 			setIsPaused(false)
-		} else {
-			setIsPaused(true)
 		}
 	}
 
