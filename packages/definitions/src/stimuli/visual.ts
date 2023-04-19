@@ -10,6 +10,6 @@ export type ColorOptionsDefinition = 'FF0000' | '00FF00' | '0000FF' | 'FFFF00' |
 // DEFAULTS
 export const defaultVisualDefinition: VisualDefinition = {
 	isDisabled: false,
-	color: 'FF0000',
+	color: '0000FF',
 }
 export const defaultVisualColorOptions: ColorOptionsDefinition[] = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'A020F0']
