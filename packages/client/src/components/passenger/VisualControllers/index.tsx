@@ -51,7 +51,7 @@ export default function VisualControllers(props: Props) {
 		if (visualOptions?.isEnabled) {
 	function handleVisualToggle() {
 			setIsActive(true)
-			setColor(Number('0x' + visualOptions.color))
+			setColor(Number('0x' + visualOptions?.color))
 			setIsPaused(false)
 		} else {
 			setIsPaused(true)
