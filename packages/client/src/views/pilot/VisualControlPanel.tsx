@@ -6,7 +6,7 @@ import {
 	defaultVisualColorOptions,
 } from '@definitions/stimuli/visual'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { ChangeEvent, useEffect, useRef, useState, MutableRefObject } from 'react'
+import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { Socket } from 'socket.io-client'
