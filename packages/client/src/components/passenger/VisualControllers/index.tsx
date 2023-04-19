@@ -4,7 +4,7 @@ import { VisualDefinition, VisualDefinitionKey, defaultVisualDefinition } from '
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
-import { calculateDuration, makeVector3 } from '~/utils/index'
+import { calculateDuration, makeVector3 } from '~/utils'
 import Sphere from '~/components/passenger/VisualControllers/sphere'
 interface Props {
 	webSocket: Socket | null
