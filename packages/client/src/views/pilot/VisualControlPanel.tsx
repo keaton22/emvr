@@ -61,8 +61,8 @@ export default function VisualControlPanel(props: Props) {
 			onIsToggledChanged={handleVisualIsToggledChange}
 			settings={[
 				<SteppedSlider
-					name="Haptic Intensity"
-					aria-label="Haptic Intensity"
+					name="Visual Color"
+					aria-label="Visual Color"
 					value={visualColorOptionIndex}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
