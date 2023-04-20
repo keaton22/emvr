@@ -14,29 +14,32 @@ import SteppedSlider from '~/components/pilot/SteppedSlider'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+	room: number | null
 }
 
 export default function HapticControlPanel(props: Props) {
+	const { isInitialRender, webSocket, room } = props
 	const [isHapticsToggled, setIsHapticsToggled] = useState<boolean>(false)
 	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>('MEDIUM')
 
 	// when haptics settings are changed
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
-		if (!props.isInitialRender.current) {
+		if (!isInitialRender.current) {
 			const hapticWebSocketMessage: MessageDefinition = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+                room: room,
 				payload: {
 					...defaultHapticDefinition,
 					isEnabled: isHapticsToggled,
 					intensity: hapticsIntensity,
 				} as HapticDefinition,
 			}
-			props.webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
+			webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
 		} else {
-			props.isInitialRender.current = false
+			isInitialRender.current = false
 		}
 	}, [isHapticsToggled, hapticsIntensity])
 

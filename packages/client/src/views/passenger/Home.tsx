@@ -11,15 +11,18 @@ import { PointLight } from 'three'
 
 interface Props {
 	webSocket: Socket | null
+    room: number | null
 }
 
 export default function Home(props: Props) {
+    const { webSocket, room } = props
+
 	let isInitialRender = useRef(true)
 
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition | null>(null)
 
-	props.webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
+	webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
 		setSpeedOptions(message.payload as SpeedDefinition)
 	})
 
@@ -55,8 +58,8 @@ export default function Home(props: Props) {
 						fade={false}
 					/>
 					<pointLight position={[15, 15, 15]}/>
-					<MotionControllers webSocket={props.webSocket} speed={speed}/>
-					<VisualControllers webSocket={props.webSocket} position={null} speed={speed} isInitialRender={isInitialRender}/>
+					<MotionControllers webSocket={webSocket} speed={speed}/>
+					<VisualControllers webSocket={webSocket} position={null} speed={speed} isInitialRender={isInitialRender}/>
 					<ambientLight />
 				</XR>
 			</Canvas>

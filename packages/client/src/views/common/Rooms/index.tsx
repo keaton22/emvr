@@ -9,6 +9,7 @@ interface Props {
 }
 
 export default function RoomHomePage(props: Props) {
+    const { webSocket } = props
 	let isInitialRender = useRef(true)
 
 	function handleClick(roomNumber: number) {
@@ -23,16 +24,12 @@ export default function RoomHomePage(props: Props) {
 				room: currentRoomNumber,
 			} as RoomDefinition,
 		}
-		props.webSocket?.emit(RoomDefinitionKey, roomWebSocketMessage)
+		webSocket?.emit(RoomDefinitionKey, roomWebSocketMessage)
 		console.log(`Requested to join Room ${currentRoomNumber}`)
 	}
 
 	useEffect(() => {})
 
-	props.webSocket?.on('message', (message: string) => {
-		console.log(`Received socket message: ${message}`)
-		// On this message, find which room was joined and deactivate that room
-	})
 
 	// * Do we want to send them to a hard-coded room or a dynamic setup?
 	return (
@@ -40,28 +37,28 @@ export default function RoomHomePage(props: Props) {
 			<h1>Hi, I am your room page! ⭐</h1>
 			{/* on click, send a websocket message to request to join a room */}
 			<button
-				onClick={(event: MouseEvent<HTMLButtonElement>) => handleClick(defaultRoomOptions[0])}
+				onClick={() => handleClick(defaultRoomOptions[0])}
 				value={defaultRoomOptions[0]}
 			>
 				<Link to="/room_one">Click me to join room 1!</Link>
 			</button>
 			<button
-				onClick={(event: MouseEvent<HTMLButtonElement>) => handleClick(defaultRoomOptions[1])}
+				onClick={() => handleClick(defaultRoomOptions[1])}
 				value={defaultRoomOptions[1]}
 			>
-				<Link to="/room_one">Click me to join room 2!</Link>
+				<Link to="/room_two">Click me to join room 2!</Link>
 			</button>
 			<button
-				onClick={(event: MouseEvent<HTMLButtonElement>) => handleClick(defaultRoomOptions[2])}
+				onClick={() => handleClick(defaultRoomOptions[2])}
 				value={defaultRoomOptions[2]}
 			>
-				<Link to="/room_one">Click me to join room 3!</Link>
+				<Link to="/room_three">Click me to join room 3!</Link>
 			</button>
 			<button
-				onClick={(event: MouseEvent<HTMLButtonElement>) => handleClick(defaultRoomOptions[3])}
+				onClick={() => handleClick(defaultRoomOptions[3])}
 				value={defaultRoomOptions[3]}
 			>
-				<Link to="/room_one">Click me to join room 4!</Link>
+				<Link to="/room_four">Click me to join room 4!</Link>
 			</button>
 
 			{/* {isClicked ? <Redirect webSocket={props.webSocket} /> : null} */}

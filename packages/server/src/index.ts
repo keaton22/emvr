@@ -31,6 +31,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
+                room: incomingMessage.room,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -40,6 +41,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
+                room: incomingMessage.room,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -86,19 +88,19 @@ io.on('connection', (socket) => {
 			switch (incomingMessage.payload.room) {
 				case 1:
 					socket.join('room 1')
-					io.to('room 1').emit('message', 'Room 1 joined successfully!')
+					io.to('room 1').emit('message', 1)
 					break
 				case 2:
 					socket.join('room 2')
-					io.to('room 2').emit('message', 'Room 2 joined successfully!')
+					io.to('room 2').emit('message', 2)
 					break
 				case 3:
 					socket.join('room 3')
-					io.to('room 3').emit('message', 'Room 3 joined successfully!')
+					io.to('room 3').emit('message', 3)
 					break
 				case 4:
 					socket.join('room 4')
-					io.to('room 4').emit('message', 'Room 4 joined successfully!')
+					io.to('room 4').emit('message', 4)
 					break
 				default:
 					console.error("The 'action' sent in the websocket message isn't valid")

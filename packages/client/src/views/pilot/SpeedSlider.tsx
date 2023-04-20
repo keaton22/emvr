@@ -8,10 +8,12 @@ import SmoothSlider from '~/components/pilot/SmoothSlider'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+	room: number | null
 }
 
 export default function SpeedSlider(props: Props) {
-	let isInitialRender = useRef(true)
+	const { isInitialRender, webSocket, room } = props
+
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 
 	function handleSpeedChange(event: ChangeEvent<HTMLInputElement>) {
@@ -25,12 +27,13 @@ export default function SpeedSlider(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+                room: room,
 				payload: {
 					isEnabled: true,
 					speed: speed,
 				} as SpeedDefinition,
 			}
-			props.webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
+			webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
 		} else {
 			isInitialRender.current = false
 		}

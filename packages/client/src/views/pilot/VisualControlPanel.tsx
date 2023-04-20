@@ -14,10 +14,11 @@ import { Socket } from 'socket.io-client'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+    room: number | null
 }
 
 export default function VisualControlPanel(props: Props) {
-	let isInitialRender = useRef(true)
+	const { isInitialRender, webSocket, room } = props
 
 	const [isVisualToggled, setIsVisualToggled] = useState<boolean>(false)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualColorOptions[2])
@@ -47,13 +48,14 @@ export default function VisualControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+                room: room,
 				payload: {
 					...defaultVisualDefinition,
 					isEnabled: isVisualToggled,
 					color: visualColor,
 				} as VisualDefinition,
 			}
-			props.webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
+			webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
 			console.log('visual state changed!')
 		} else {
 			isInitialRender.current = false
