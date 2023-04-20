@@ -1,6 +1,5 @@
 // CONTROLS
 export * from './controls/toggle'
-export * from './controls/radioGroup'
 export * from './controls/smoothSlider'
 export * from './controls/steppedSlider'
 

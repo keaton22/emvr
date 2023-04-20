@@ -7,7 +7,7 @@ import MotionControllers from '~/components/passenger/MotionControllers'
 import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import * as THREE from 'three'
+import VisualControllers from '~/components/passenger/VisualControllers'
 
 interface Props {
 	webSocket: Socket | null
@@ -59,16 +59,24 @@ export default function Home(props: Props) {
 						speed={0}
 						fade={false}
 					/>
-					<MotionControllers
-						webSocket={props.webSocket}
-						speed={speed}
-					/>
+
 					{isImmersionStarted && (
 						<VirtualHeadphones
 							webSocket={props.webSocket}
 							isImmersionStarted={isImmersionStarted}
 						/>
 					)}
+					<VisualControllers
+						webSocket={props.webSocket}
+						position={null}
+						speed={speed}
+						isInitialRender={isInitialRender}
+					/>
+					<MotionControllers
+						webSocket={props.webSocket}
+						speed={speed}
+					/>
+					<pointLight position={[15, 15, 15]} />
 					<ambientLight />
 				</XR>
 			</Canvas>
