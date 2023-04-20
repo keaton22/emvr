@@ -9,7 +9,7 @@ export type HapticIntensityOptionsDefinition = 'LOW' | 'MEDIUM' | 'HIGH'
 
 // DEFAULTS
 export const defaultHapticDefinition: HapticDefinition = {
-	isDisabled: false,
+	isDisabled: true,
 	intensity: 'MEDIUM',
 }
 export const defaultHapticIntensityOptions: HapticIntensityOptionsDefinition[] = ['LOW', 'MEDIUM', 'HIGH']
