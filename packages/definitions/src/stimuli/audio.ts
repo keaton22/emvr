@@ -9,7 +9,7 @@ export interface AudioDefinition extends StimuliDefinition {
 
 // DEFAULTS
 export const defaultAudioDefinition: AudioDefinition = {
-	isDisabled: false,
+	isDisabled: true,
 	volume: 0.5,
 	sound: 'default',
 }

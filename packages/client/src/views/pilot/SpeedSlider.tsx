@@ -26,7 +26,7 @@ export default function SpeedSlider(props: Props) {
 				recipient: 'SERVER',
 				action: 'REQUEST',
 				payload: {
-					isDisabled: true,
+					isDisabled: defaultSpeedDefinition.isDisabled,
 					speed: debouncedSpeed,
 				} as SpeedDefinition,
 			}
