@@ -7,6 +7,6 @@ export interface SpeedDefinition extends StimuliDefinition {
 
 // DEFAULTS
 export const defaultSpeedDefinition: SpeedDefinition = {
-	isDisabled: true,
+	isDisabled: false,
 	speed: 0.5,
 }
