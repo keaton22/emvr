@@ -4,17 +4,17 @@ import { VisualDefinition, VisualDefinitionKey, defaultVisualDefinition } from '
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
-import { calculateDuration, makeVector3 } from '~/utils/index'
+import { calculateDuration, makeVector3 } from '~/utils'
 import Sphere from '~/components/passenger/VisualControllers/sphere'
 interface Props {
 	webSocket: Socket | null
-    isInitialRender: MutableRefObject<boolean>
+	isInitialRender: MutableRefObject<boolean>
 	position: SpringValue<THREE.Vector3> | null
 	speed: number
 }
 
 export default function VisualControllers(props: Props) {
-    const { webSocket, isInitialRender, position, speed } = props
+	const { webSocket, isInitialRender, position, speed } = props
 
 	const [isActive, setIsActive] = useState(false)
 	const [isPaused, setIsPaused] = useState(false)
@@ -48,13 +48,13 @@ export default function VisualControllers(props: Props) {
 
 	springApi.start()
 
-    function handleVisualToggle() {
-		if (visualOptions?.isEnabled) {
-			setIsActive(true)
-			setColor(Number('0x' + visualOptions.color))
-			setIsPaused(false)
-		} else {
+	function handleVisualToggle() {
+		if (visualOptions?.isDisabled) {
 			setIsPaused(true)
+		} else {
+			setIsActive(true)
+			setColor(Number('0x' + visualOptions?.color))
+			setIsPaused(false)
 		}
 	}
 
@@ -74,8 +74,8 @@ export default function VisualControllers(props: Props) {
 		}
 	}, [visualOptions])
 
-    // Update the duration of time it will take for the sphere to reach the left and right spring position
-    // dependant on the state of the speed variable, causing the sphere to speed up and slow down upon speed change
+	// Update the duration of time it will take for the sphere to reach the left and right spring position
+	// dependant on the state of the speed variable, causing the sphere to speed up and slow down upon speed change
 	useEffect(() => {
 		if (speed !== null) {
 			let inverseSpeed = calculateDuration(speed, visualMaxDuration)

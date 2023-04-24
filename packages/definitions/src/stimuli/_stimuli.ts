@@ -5,7 +5,7 @@ import { SpeedDefinitionKey } from './speed'
 
 // TYPES
 export interface StimuliDefinition {
-	isEnabled: boolean
+	isDisabled: boolean
 }
 export type StimuliDefinitionKey =
 	| typeof AudioDefinitionKey
