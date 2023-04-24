@@ -10,6 +10,7 @@ import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
+import { useDebounce } from 'use-debounce'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -29,6 +30,7 @@ export default function HapticControlPanel(props: Props) {
 	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>(
 		defaultHapticDefinition.intensity
 	)
+	const [debouncedHapticsIntensity] = useDebounce(hapticsIntensity, 400)
 
 	// handle toggled (on/off)
 	function handleHapticsIsToggledChange(isSelected: boolean) {
@@ -54,14 +56,14 @@ export default function HapticControlPanel(props: Props) {
 				payload: {
 					...defaultHapticDefinition,
 					isDisabled: isHapticsDisabled,
-					intensity: hapticsIntensity,
+					intensity: debouncedHapticsIntensity,
 				} as HapticDefinition,
 			}
 			webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isHapticsDisabled, hapticsIntensity])
+	}, [isHapticsDisabled, debouncedHapticsIntensity])
 
     return (
 		<div>
