@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, ChangeEvent, MutableRefObject } from 'react'
+import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { Socket } from 'socket.io-client'
-import { StimuliDefinition } from '@definitions/stimuli/_stimuli'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { SpeedDefinitionKey, SpeedDefinition, defaultSpeedDefinition } from '@definitions/stimuli/speed'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
@@ -16,9 +15,8 @@ export default function SpeedSlider(props: Props) {
 
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 
-	function handleSpeedChange(event: ChangeEvent<HTMLInputElement>) {
-		const speedAsNumber = Number(event.target.value)
-		setSpeed(speedAsNumber)
+	function handleSpeedChange(value: number) {
+		setSpeed(value)
 	}
 
 	useEffect(() => {
@@ -29,7 +27,7 @@ export default function SpeedSlider(props: Props) {
 				action: 'REQUEST',
                 room: room,
 				payload: {
-					isEnabled: true,
+					isDisabled: defaultSpeedDefinition.isDisabled,
 					speed: speed,
 				} as SpeedDefinition,
 			}
@@ -41,10 +39,10 @@ export default function SpeedSlider(props: Props) {
 
 	return (
 		<SmoothSlider
-			key="speed"
-			name="speed"
+			name="Speed"
+			aria-label="Speed"
 			value={speed}
-			onChange={handleSpeedChange}
+			onChange={(value) => handleSpeedChange(value)}
 		/>
 	)
 }

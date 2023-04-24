@@ -1,45 +1,94 @@
-import { SmoothSliderDefinition } from '@definitions/controls/smoothSlider'
-import { useEffect, useRef } from 'react'
+import { useSliderState } from 'react-stately'
+import { mergeProps, useFocusRing, useNumberFormatter, useSlider, useSliderThumb, VisuallyHidden } from 'react-aria'
+import { useRef } from 'react'
+import {
+	defaultPrivateSmoothSliderDefinition,
+	PrivateSmoothSliderDefinition,
+	PublicSmoothSliderDefinition,
+} from '@definitions/controls/smoothSlider'
 
-export default function SmoothSlider(props: SmoothSliderDefinition) {
-	const progressRef = useRef<HTMLDivElement>(null!)
-	const defaultMax = 1
-	const defaultStep = 0.01
-
-	// update the position of the progress bar
-	useEffect(() => {
-		const progressPercent = (props.value * 100) / defaultMax
-		progressRef.current.style.width = `${progressPercent}%`
-	}, [props.value])
+export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) {
+	// create "private props" to add additonal, pre-defined properties to the existing props
+	const privateProps: PrivateSmoothSliderDefinition = {
+		...publicProps,
+		minValue: defaultPrivateSmoothSliderDefinition.minValue,
+		maxValue: defaultPrivateSmoothSliderDefinition.maxValue,
+		step: defaultPrivateSmoothSliderDefinition.step,
+	}
+	const trackRef = useRef(null)
+	const numberFormatter = useNumberFormatter()
+	const state = useSliderState({ ...privateProps, numberFormatter })
+	const { groupProps, trackProps, labelProps, outputProps } = useSlider(privateProps, state, trackRef)
+	const thumbIndex = 0
+	const inputRef = useRef(null)
+	const { thumbProps, inputProps, isDragging } = useSliderThumb(
+		{
+			index: thumbIndex,
+			trackRef: trackRef,
+			inputRef: inputRef,
+		},
+		state
+	)
+	const { focusProps, isFocusVisible } = useFocusRing()
 
 	return (
-		<div className="relative flex h-2 w-48">
-			{/* progress bar */}
-			<div className="relative h-4 w-full">
-				{/* empty progress bar container */}
-				<div className="shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300"></div>
-				{/* main progress bar */}
-				<div
-					ref={progressRef}
-					className={`absolute h-4 rounded-full transition-colors duration-200 ${
-						props.isEnabled
-							? 'bg-primary-green-active shadow-progress-active'
-							: 'shadow-progress-inactive bg-gray-400'
-					}`}
-				></div>
-			</div>
+		<>
+			{/* start Group */}
+			<div
+				{...groupProps}
+				className={`slider flex h-4 w-64 justify-center rounded-full bg-slate-300 ${state.orientation}`}
+			>
+				{/* start Label / Output Container */}
+				{privateProps.label && (
+					<div className="label-container">
+						<label {...labelProps}>{privateProps.label}</label>
+						<output {...outputProps}>{state.getThumbValueLabel(0)}</output>
+					</div>
+				)}
+				{/* end Label / Output Container */}
 
-			{/* range input */}
-			<input
-				name={props.name}
-				type="range"
-				value={props.value}
-				min={0}
-				max={defaultMax}
-				step={defaultStep}
-				onChange={props.onChange}
-				className="absolute -top-2 w-full appearance-none bg-transparent"
-			/>
-		</div>
+				{/* start Track */}
+				<div
+					{...trackProps}
+					ref={trackRef}
+					className={`track shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300 ${
+						state.isDisabled ? 'disabled' : ''
+					}`}
+				>
+					{/* start Progress Bar */}
+					<div
+						className={`h-full rounded-full ${
+							state.isDisabled
+								? 'shadow-progress-inactive bg-gray-400'
+								: 'bg-primary-green-active shadow-progress-active'
+						}`}
+						style={{ width: `${thumbProps.style?.left}` }}
+					></div>
+					{/* end Progress Bar */}
+
+					{/* start Thumb */}
+					<div className="absolute top-1/2 h-full w-full">
+						<div
+							{...thumbProps}
+							className={`thumb h-9 w-9 rounded-full ${isFocusVisible ? 'focus' : ''} ${
+								isDragging ? 'dragging' : ''
+							} ${
+								state.isDisabled ? '' : 'cursor-pointer'
+							} bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300 shadow-md hover:shadow-lg focus:shadow-lg`}
+						>
+							<VisuallyHidden>
+								<input
+									ref={inputRef}
+									{...mergeProps(inputProps, focusProps)}
+								/>
+							</VisuallyHidden>
+						</div>
+					</div>
+					{/* end Thumb */}
+				</div>
+				{/* end Track */}
+			</div>
+			{/* end Group */}
+		</>
 	)
 }
