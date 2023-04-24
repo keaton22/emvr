@@ -31,7 +31,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-                room: incomingMessage.room,
+				room: incomingMessage.room,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -41,7 +41,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-                room: incomingMessage.room,
+				room: incomingMessage.room,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -62,7 +62,6 @@ app.get('/', (request, response) => {
 io.on('connection', (socket) => {
 	console.log('client connected!')
 
-    // ! This message needs to be emitted by room
 	// listen for incoming websockets messages
 	socket.onAny((event: StimuliDefinitionKey, incomingMessage: MessageDefinition) => {
 		// if the stimuli type of the incoming message isn't a valid stimuli type, throw an error
@@ -73,8 +72,10 @@ io.on('connection', (socket) => {
 		else {
 			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
 			const outgoingMessage = createMessage(incomingMessage)
-			// send the constructed websockets message to the intended 'recipient' using the same stimuli type 'key' ('event')
-			io.emit(event, outgoingMessage)
+			let room = String(incomingMessage.room)
+			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
+			io.to(`${room}`).emit(event, outgoingMessage)
+			// io.emit(event, outgoingMessage)
 			console.log(event, outgoingMessage)
 		}
 	})
@@ -84,28 +85,10 @@ io.on('connection', (socket) => {
 		if (!incomingMessage) {
 			console.error('The websocket message is null')
 		} else {
-			// Join the room that was requested in the incomingMessage and send back a confirmation message to the client
-			switch (incomingMessage.payload.room) {
-				case 1:
-					socket.join('room 1')
-					io.to('room 1').emit('message', 1)
-					break
-				case 2:
-					socket.join('room 2')
-					io.to('room 2').emit('message', 2)
-					break
-				case 3:
-					socket.join('room 3')
-					io.to('room 3').emit('message', 3)
-					break
-				case 4:
-					socket.join('room 4')
-					io.to('room 4').emit('message', 4)
-					break
-				default:
-					console.error("The 'action' sent in the websocket message isn't valid")
-					break
-			}
+			// Join the room linked to the client's incoming message
+			// Then send back a confirmation message to the client to confirm the room join
+			socket.join(`${incomingMessage.payload.room}`)
+			io.to(`${incomingMessage.payload.room}`).emit('message', Number(`${incomingMessage.payload.room}`))
 		}
 	}
 
@@ -120,7 +103,7 @@ io.on('connection', (socket) => {
 					joinRoom(incomingMessage)
 					break
 				case 'RESPOND':
-                    
+
 				default:
 			}
 

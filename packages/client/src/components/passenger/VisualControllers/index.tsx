@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function VisualControllers(props: Props) {
-	const { webSocket, isInitialRender, position, speed } = props
+	const { webSocket, isInitialRender, speed } = props
 
 	const [isActive, setIsActive] = useState(false)
 	const [isPaused, setIsPaused] = useState(false)

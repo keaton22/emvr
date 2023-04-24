@@ -12,8 +12,7 @@ export default function RoomHomePage(props: Props) {
     const { webSocket } = props
 	let isInitialRender = useRef(true)
 
-	function handleClick(roomNumber: number) {
-		let currentRoomNumber = Number(roomNumber)
+	function handleClick(roomId: number) {
 		const roomWebSocketMessage: RoomRequestDefinition = {
 			sender: 'USER',
 			recipient: 'SERVER',
@@ -21,17 +20,15 @@ export default function RoomHomePage(props: Props) {
 			payload: {
 				...defaultRoomDefinition,
 				isConnected: true,
-				room: currentRoomNumber,
+				room: roomId,
 			} as RoomDefinition,
 		}
 		webSocket?.emit(RoomDefinitionKey, roomWebSocketMessage)
-		console.log(`Requested to join Room ${currentRoomNumber}`)
+		console.log(`Requested to join Room ${roomId}`)
 	}
 
-	useEffect(() => {})
+	// useEffect(() => {})
 
-
-	// * Do we want to send them to a hard-coded room or a dynamic setup?
 	return (
 		<div>
 			<h1>Hi, I am your room page! ⭐</h1>

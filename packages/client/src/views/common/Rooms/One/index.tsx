@@ -14,14 +14,13 @@ export default function RoomOne(props: Props) {
 
     const [currentRoom, setCurrentRoom] = useState<number | null>(null)
 
-    webSocket?.on('message', (roomNumber: number) => {
-		console.log(`Received socket message: Room ${roomNumber} joined!`)
-        setCurrentRoom(roomNumber)
+    webSocket?.on('message', (roomId: number) => {
+		console.log(`Received socket message: Joined Room ${roomId}`)
+        setCurrentRoom(roomId)
 		// On this message, find which room was joined and deactivate that room
 	})
 
   return (
     <Redirect webSocket={webSocket} room={currentRoom} /> 
-    // <div>hello room {currentRoom}</div>
   )
 }
