@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { Socket } from 'socket.io-client'
+import { useDebounce } from 'use-debounce'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -24,6 +25,7 @@ export default function VisualControlPanel(props: Props) {
 	// make a state variable to track the index of the selected color (we will need this when working with the SteppedSlider)
 	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
+	const [debouncedVisualColor] = useDebounce(visualColor, 400)
 
 	function handleVisualIsToggledChange(isSelected: boolean) {
 		setIsVisualDisabled(!isSelected)
@@ -44,7 +46,7 @@ export default function VisualControlPanel(props: Props) {
 				payload: {
 					...defaultVisualDefinition,
 					isDisabled: isVisualDisabled,
-					color: visualColor,
+					color: debouncedVisualColor,
 				} as VisualDefinition,
 			}
 			props.webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
@@ -52,7 +54,7 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualDisabled, visualColor])
+	}, [isVisualDisabled, debouncedVisualColor])
 
 	return (
 		<ControlPanel
