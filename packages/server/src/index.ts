@@ -75,7 +75,6 @@ io.on('connection', (socket) => {
 			let room = String(incomingMessage.room)
 			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
 			io.to(`${room}`).emit(event, outgoingMessage)
-			// io.emit(event, outgoingMessage)
 			console.log(event, outgoingMessage)
 		}
 	})
@@ -85,10 +84,12 @@ io.on('connection', (socket) => {
 		if (!incomingMessage) {
 			console.error('The websocket message is null')
 		} else {
+			let currentRoom = incomingMessage.payload.room
 			// Join the room linked to the client's incoming message
-			// Then send back a confirmation message to the client to confirm the room join
-			socket.join(`${incomingMessage.payload.room}`)
-			io.to(`${incomingMessage.payload.room}`).emit('message', Number(`${incomingMessage.payload.room}`))
+			socket.join(`${currentRoom}`)
+			// Send back a confirmation message to that specific room that the client has joined for testing
+            // * On this event, we can set up an listener to notify that someone has joined the room
+			io.to(`${currentRoom}`).emit('message', `${currentRoom}`)
 		}
 	}
 

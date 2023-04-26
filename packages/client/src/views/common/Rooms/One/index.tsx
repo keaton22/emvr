@@ -1,8 +1,8 @@
 import { Socket } from 'socket.io-client'
 import { useState } from 'react'
-import { Outlet, Link } from "react-router-dom";
+import { defaultRoomDefinition, RoomDefinition, RoomDefinitionKey } from '@definitions/rooms/room'
+import { RoomRequestDefinition } from '@definitions/webSocketsApi/message'
 import Redirect from '~/views/common/Redirect'
-
 
 
 interface Props {
@@ -12,13 +12,30 @@ interface Props {
 export default function RoomOne(props: Props) {
     const { webSocket } = props
 
-    const [currentRoom, setCurrentRoom] = useState<number | null>(null)
+    const [currentRoom, setCurrentRoom] = useState<string | null>('1')
 
-    webSocket?.on('message', (roomId: number) => {
+    webSocket?.on('message', (roomId: string) => {
 		console.log(`Received socket message: Joined Room ${roomId}`)
         setCurrentRoom(roomId)
-		// On this message, find which room was joined and deactivate that room
 	})
+
+    function handleReload() {
+        const roomWebSocketMessage: RoomRequestDefinition = {
+			sender: 'USER',
+			recipient: 'SERVER',
+			action: 'REQUEST',
+			payload: {
+				...defaultRoomDefinition,
+				isConnected: true,
+				room: currentRoom,
+			} as RoomDefinition,
+		}
+		webSocket?.emit(RoomDefinitionKey, roomWebSocketMessage)
+		console.log(`Requested to join Room ${currentRoom}`)
+    }
+
+    handleReload()
+
 
   return (
     <Redirect webSocket={webSocket} room={currentRoom} /> 
