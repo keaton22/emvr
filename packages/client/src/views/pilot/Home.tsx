@@ -6,7 +6,7 @@ import SpeedSlider from './SpeedSlider'
 
 interface Props {
 	webSocket: Socket | null
-	room: number | null
+	room: string | null
 }
 
 export default function Home(props: Props) {

@@ -15,7 +15,7 @@ import { useDebounce } from 'use-debounce'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    room: number | null
+    room: string | null
 }
 
 export default function VisualControlPanel(props: Props) {

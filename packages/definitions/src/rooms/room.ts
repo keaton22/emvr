@@ -7,11 +7,11 @@ export interface RoomDefinition {
 	room: RoomOptionsDefinition
 }
 
-export type RoomOptionsDefinition = 1 | 2 | 3 | 4
+export type RoomOptionsDefinition = '1' | '2' | '3' | '4'
 
 export const defaultRoomDefinition: RoomDefinition = {
 	isConnected: false,
-	room: 1,
+	room: '1',
 }
 
-export const defaultRoomOptions: RoomOptionsDefinition[] = [1, 2, 3, 4]
+export const defaultRoomOptions: RoomOptionsDefinition[] = ['1', '2', '3', '4']

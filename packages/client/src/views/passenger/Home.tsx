@@ -11,7 +11,7 @@ import { PointLight } from 'three'
 
 interface Props {
 	webSocket: Socket | null
-    room: number | null
+    room: string | null
 }
 
 export default function Home(props: Props) {

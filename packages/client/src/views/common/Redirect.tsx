@@ -5,7 +5,7 @@ import { Socket } from 'socket.io-client'
 
 interface Props {
 	webSocket: Socket | null
-    room: number | null
+    room: string | null
 }
 
 export default function Redirect(props: Props) {
