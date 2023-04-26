@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, ChangeEvent, MutableRefObject } from 'react'
+import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { Socket } from 'socket.io-client'
-import { StimuliDefinition } from '@definitions/stimuli/_stimuli'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { SpeedDefinitionKey, SpeedDefinition, defaultSpeedDefinition } from '@definitions/stimuli/speed'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
+import { useDebounce } from 'use-debounce'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -13,10 +13,10 @@ interface Props {
 export default function SpeedSlider(props: Props) {
 	let isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
+	const [debouncedSpeed] = useDebounce<number>(speed, 200)
 
-	function handleSpeedChange(event: ChangeEvent<HTMLInputElement>) {
-		const speedAsNumber = Number(event.target.value)
-		setSpeed(speedAsNumber)
+	function handleSpeedChange(value: number) {
+		setSpeed(value)
 	}
 
 	useEffect(() => {
@@ -26,22 +26,22 @@ export default function SpeedSlider(props: Props) {
 				recipient: 'SERVER',
 				action: 'REQUEST',
 				payload: {
-					isEnabled: true,
-					speed: speed,
+					isDisabled: defaultSpeedDefinition.isDisabled,
+					speed: debouncedSpeed,
 				} as SpeedDefinition,
 			}
 			props.webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
 		} else {
 			isInitialRender.current = false
 		}
-	}, [speed])
+	}, [debouncedSpeed])
 
 	return (
 		<SmoothSlider
-			key="speed"
-			name="speed"
+			name="Speed"
+			aria-label="Speed"
 			value={speed}
-			onChange={handleSpeedChange}
+			onChange={(value) => handleSpeedChange(value)}
 		/>
 	)
 }

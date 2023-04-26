@@ -13,9 +13,12 @@
 		"@react-three/fiber": "^8.8.2",
 		"@react-three/xr": "^5.0.0",
 		"react": "^18.2.0",
+		"react-aria": "^3.23.1",
 		"react-dom": "^18.2.0",
+		"react-stately": "^3.21.0",
 		"socket.io-client": "^4.5.2",
-		"three": "^0.144.0"
+		"three": "^0.144.0",
+		"use-debounce": "^9.0.4"
 	},
 	"devDependencies": {
 		"@types/gamepad": "^1.5.0",

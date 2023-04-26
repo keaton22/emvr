@@ -113,7 +113,7 @@ export default function MotionControllers(props: Props) {
 			?.hapticActuators[0] as gamepadHapticActuator
 		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
 
-		if (currentHapticOptions.isEnabled) {
+		if (!currentHapticOptions.isDisabled) {
 			xrControllerHapticActuator.playEffect('dual-rumble', {
 				startDelay: 0,
 				duration: hapticDuration,
