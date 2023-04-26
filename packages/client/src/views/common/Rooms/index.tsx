@@ -9,10 +9,10 @@ interface Props {
 }
 
 export default function RoomHomePage(props: Props) {
-    const { webSocket } = props
-	let isInitialRender = useRef(true)
+	const { webSocket } = props
 
 	function handleClick(roomId: string) {
+        // send a socket request to join the specified room
 		const roomWebSocketMessage: RoomRequestDefinition = {
 			sender: 'USER',
 			recipient: 'SERVER',
@@ -27,34 +27,17 @@ export default function RoomHomePage(props: Props) {
 		console.log(`Requested to join Room ${roomId}`)
 	}
 
-	// useEffect(() => {})
-
 	return (
 		<div>
 			<h1>Hi, I am your room page! ⭐</h1>
-			{/* on click, send a websocket message to request to join a room */}
-			<button
-				onClick={() => handleClick(defaultRoomOptions[0])}
-			>
-				<Link to="/room_one">Click me to join room 1!</Link>
-			</button>
-			<button
-				onClick={() => handleClick(defaultRoomOptions[1])}
-			>
-				<Link to="/room_two">Click me to join room 2!</Link>
-			</button>
-			<button
-				onClick={() => handleClick(defaultRoomOptions[2])}
-			>
-				<Link to="/room_three">Click me to join room 3!</Link>
-			</button>
-			<button
-				onClick={() => handleClick(defaultRoomOptions[3])}
-			>
-				<Link to="/room_four">Click me to join room 4!</Link>
-			</button>
-
-			{/* {isClicked ? <Redirect webSocket={props.webSocket} /> : null} */}
+			{/* map through room options and display each as a button that onClick will trigger the handleClick function */}
+			{defaultRoomOptions.map((roomId) => {
+				return (
+					<Link to={roomId}>
+						<button onClick={() => handleClick(roomId)}>Click me to join room {roomId}!</button>
+					</Link>
+				)
+			})}
 		</div>
 	)
 }

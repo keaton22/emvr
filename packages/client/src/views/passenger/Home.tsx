@@ -11,11 +11,10 @@ import { PointLight } from 'three'
 
 interface Props {
 	webSocket: Socket | null
-    room: string | null
 }
 
 export default function Home(props: Props) {
-    const { webSocket, room } = props
+    const { webSocket } = props
 
 	let isInitialRender = useRef(true)
 

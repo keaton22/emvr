@@ -37,19 +37,19 @@ export default function App() {
 						element={<RoomHomePage webSocket={webSocket} />}
 					/>
 					<Route
-						path="room_one"
+						path="rooms/1"
 						element={<RoomOne webSocket={webSocket} />}
 					/>
 					<Route
-						path="room_two"
+						path="rooms/2"
 						element={<RoomTwo webSocket={webSocket} />}
 					/>
 					<Route
-						path="room_three"
+						path="rooms/3"
 						element={<RoomThree webSocket={webSocket} />}
 					/>
 					<Route
-						path="room_four"
+						path="rooms/4"
 						element={<RoomFour webSocket={webSocket} />}
 					/>
 				</Routes>

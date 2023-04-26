@@ -5,9 +5,8 @@ import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
-import { SpeedDefinitionKey } from '../../definitions/src/stimuli/speed'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-import { RoomDefinitionKey, defaultRoomDefinition, RoomDefinitionKeyType } from '../../definitions/src/rooms/room'
+import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -72,28 +71,26 @@ io.on('connection', (socket) => {
 		else {
 			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
 			const outgoingMessage = createMessage(incomingMessage)
-			let room = String(incomingMessage.room)
 			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
-			io.to(`${room}`).emit(event, outgoingMessage)
+			io.to(`${incomingMessage.room}`).emit(event, outgoingMessage)
 			console.log(event, outgoingMessage)
 		}
 	})
 
 	function joinRoom(incomingMessage: RoomRequestDefinition) {
 		// If the message doesn't contain data
-		if (!incomingMessage) {
-			console.error('The websocket message is null')
+		if (!incomingMessage.payload.room) {
+			console.error('The websocket message does not contain a room')
 		} else {
 			let currentRoom = incomingMessage.payload.room
 			// Join the room linked to the client's incoming message
 			socket.join(`${currentRoom}`)
-			// Send back a confirmation message to that specific room that the client has joined for testing
-            // * On this event, we can set up an listener to notify that someone has joined the room
+			// Send back a message to the 'room' to confirm the join  & set the current room state on the client side
 			io.to(`${currentRoom}`).emit('message', `${currentRoom}`)
 		}
 	}
 
-	// Incoming message has to be a different type than MessageDefinition to be able to retrieve `incomingMessage.payload.room`
+    // listen for incoming websocket messages including the RoomDefinitionKey
 	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
 		// If the incoming message doesn't include the right parameter type
 		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
@@ -103,12 +100,13 @@ io.on('connection', (socket) => {
 				case 'REQUEST':
 					joinRoom(incomingMessage)
 					break
+                // Is there a response in this case?
 				case 'RESPOND':
-
+                    console.error("The 'action' sent in the websocket message isn't valid for this type of request")
 				default:
+                    console.error("The 'action' sent in the websocket message isn't valid")
+                    break        
 			}
-
-			// * TODO: Add a RESPONSE case & double check error handling then refactor
 		}
 	})
 })

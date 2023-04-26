@@ -31,7 +31,7 @@ export default function Redirect(props: Props) {
 
 	// if the user is a "passenger"
 	if (isXrDevice) {
-		return <PassengerHome webSocket={webSocket} room={room} />
+		return <PassengerHome webSocket={webSocket} />
 
 		// if the user is a "pilot"
 	} else {

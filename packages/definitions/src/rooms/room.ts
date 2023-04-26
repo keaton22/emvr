@@ -1,7 +1,6 @@
 export type RoomDefinitionKeyType = typeof RoomDefinitionKey
 
 export const RoomDefinitionKey = 'JOIN ROOM'
-
 export interface RoomDefinition {
 	isConnected: boolean
 	room: RoomOptionsDefinition

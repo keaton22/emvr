@@ -4,23 +4,22 @@ import { defaultRoomDefinition, RoomDefinition, RoomDefinitionKey } from '@defin
 import { RoomRequestDefinition } from '@definitions/webSocketsApi/message'
 import Redirect from '~/views/common/Redirect'
 
-
 interface Props {
 	webSocket: Socket | null
 }
 
 export default function RoomOne(props: Props) {
-    const { webSocket } = props
+	const { webSocket } = props
 
-    const [currentRoom, setCurrentRoom] = useState<string | null>('1')
+	const [currentRoom, setCurrentRoom] = useState<string | null>('1')
 
-    webSocket?.on('message', (roomId: string) => {
+	webSocket?.on('message', (roomId: string) => {
 		console.log(`Received socket message: Joined Room ${roomId}`)
-        setCurrentRoom(roomId)
+		setCurrentRoom(roomId)
 	})
 
-    function handleReload() {
-        const roomWebSocketMessage: RoomRequestDefinition = {
+	function handleReload() {
+		const roomWebSocketMessage: RoomRequestDefinition = {
 			sender: 'USER',
 			recipient: 'SERVER',
 			action: 'REQUEST',
@@ -32,12 +31,14 @@ export default function RoomOne(props: Props) {
 		}
 		webSocket?.emit(RoomDefinitionKey, roomWebSocketMessage)
 		console.log(`Requested to join Room ${currentRoom}`)
-    }
+	}
 
-    handleReload()
+	handleReload()
 
-
-  return (
-    <Redirect webSocket={webSocket} room={currentRoom} /> 
-  )
+	return (
+		<Redirect
+			webSocket={webSocket}
+			room={currentRoom}
+		/>
+	)
 }
