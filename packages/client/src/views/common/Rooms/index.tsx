@@ -12,7 +12,7 @@ export default function RoomHomePage(props: Props) {
 	const { webSocket } = props
 
 	function handleClick(roomId: string) {
-        // send a socket request to join the specified room
+		// send a socket request to join the specified room
 		const roomWebSocketMessage: RoomRequestDefinition = {
 			sender: 'USER',
 			recipient: 'SERVER',
@@ -33,8 +33,16 @@ export default function RoomHomePage(props: Props) {
 			{/* map through room options and display each as a button that onClick will trigger the handleClick function */}
 			{defaultRoomOptions.map((roomId) => {
 				return (
-					<Link to={roomId}>
-						<button onClick={() => handleClick(roomId)}>Click me to join room {roomId}!</button>
+					<Link
+						to={`/${roomId}`}
+						key={roomId}
+					>
+						<button
+							onClick={() => handleClick(roomId)}
+							key={roomId}
+						>
+							Click me to join room {roomId}!
+						</button>
 					</Link>
 				)
 			})}
