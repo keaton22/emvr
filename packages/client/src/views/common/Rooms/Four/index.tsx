@@ -1,5 +1,5 @@
 import { Socket } from 'socket.io-client'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { defaultRoomDefinition, RoomDefinition, RoomDefinitionKey } from '@definitions/rooms/room'
 import { RoomRequestDefinition } from '@definitions/webSocketsApi/message'
 import Redirect from '~/views/common/Redirect'
@@ -10,7 +10,7 @@ interface Props {
 
 export default function RoomFour(props: Props) {
 	const { webSocket } = props
-
+	let isInitialRender = useRef(true)
 	const [currentRoom, setCurrentRoom] = useState<string | null>('4')
 
 	webSocket?.on('message', (roomId: string) => {
@@ -33,7 +33,11 @@ export default function RoomFour(props: Props) {
 		console.log(`Requested to join Room ${currentRoom}`)
 	}
 
-	handleReload()
+	if (!isInitialRender.current) {
+		handleReload()
+	} else {
+		isInitialRender.current = false
+	}
 
 	return (
 		<Redirect
