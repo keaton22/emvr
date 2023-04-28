@@ -15,12 +15,12 @@ import { useDebounce } from 'use-debounce'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    room: string | null
+	room: string | null
 }
 
 export default function VisualControlPanel(props: Props) {
 	// let isInitialRender = useRef(true)
-    const { isInitialRender, webSocket, room } = props
+	const { isInitialRender, webSocket, room } = props
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
@@ -28,6 +28,7 @@ export default function VisualControlPanel(props: Props) {
 	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
 	const [debouncedVisualColor] = useDebounce(visualColor, 400)
+	const [isPaused, setIsPaused] = useState<boolean>(false)
 
 	function handleVisualIsToggledChange(isSelected: boolean) {
 		setIsVisualDisabled(!isSelected)
@@ -45,7 +46,7 @@ export default function VisualControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-                room: room,
+				room: room,
 				payload: {
 					...defaultVisualDefinition,
 					isDisabled: isVisualDisabled,
@@ -57,7 +58,12 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualDisabled, debouncedVisualColor])
+	}, [isVisualDisabled, isPaused, debouncedVisualColor])
+
+	webSocket?.on('pauseState', (isPaused: boolean) => {
+		// ! FIX: before setting to disabled, it needs to remember the original state it was in
+		setIsVisualDisabled(isPaused)
+	})
 
 	return (
 		<ControlPanel

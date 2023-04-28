@@ -4,9 +4,10 @@ dotenv.config()
 import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
-import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
+import { MessageDefinition, PauseMessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
 import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
+import { PauseDefinitionKey } from '../../definitions/src/stimuli/pause'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -90,7 +91,7 @@ io.on('connection', (socket) => {
 		}
 	}
 
-    // listen for incoming websocket messages including the RoomDefinitionKey
+	// listen for incoming websocket messages including the RoomDefinitionKey
 	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
 		// If the incoming message doesn't include the right parameter type
 		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
@@ -100,13 +101,21 @@ io.on('connection', (socket) => {
 				case 'REQUEST':
 					joinRoom(incomingMessage)
 					break
-                // Is there a response in this case?
+				// Is there a response in this case?
 				case 'RESPOND':
-                    console.error("The 'action' sent in the websocket message isn't valid for this type of request")
+					console.error("The 'action' sent in the websocket message isn't valid for this type of request")
 				default:
-                    console.error("The 'action' sent in the websocket message isn't valid")
-                    break        
+					console.error("The 'action' sent in the websocket message isn't valid")
+					break
 			}
+		}
+	})
+
+	socket.on(PauseDefinitionKey, (incomingMessage: PauseMessageDefinition) => {
+		if (!PauseDefinitionKey.includes(PauseDefinitionKey)) {
+			console.error('The websockets message parameter is not a valid RoomDefinitionKey type')
+		} else {
+			socket.emit('pauseState', incomingMessage.payload.isPaused)
 		}
 	})
 })

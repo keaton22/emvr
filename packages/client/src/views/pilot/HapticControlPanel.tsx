@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function HapticControlPanel(props: Props) {
-    const { isInitialRender, webSocket, room } = props
+	const { isInitialRender, webSocket, room } = props
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
@@ -52,7 +52,7 @@ export default function HapticControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-                room: room,
+				room: room,
 				payload: {
 					...defaultHapticDefinition,
 					isDisabled: isHapticsDisabled,
@@ -65,7 +65,12 @@ export default function HapticControlPanel(props: Props) {
 		}
 	}, [isHapticsDisabled, debouncedHapticsIntensity])
 
-    return (
+	webSocket?.on('pauseState', (isPaused: boolean) => {
+		// ! FIX: before setting to disabled, it needs to remember the original state it was in
+		setIsHapticsDisabled(isPaused)
+	})
+
+	return (
 		<div>
 			<ControlPanel
 				name={HapticDefinitionKey}
