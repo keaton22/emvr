@@ -11,6 +11,7 @@ import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'use-debounce'
+import { useSessionStorage } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -31,6 +32,7 @@ export default function HapticControlPanel(props: Props) {
 		defaultHapticDefinition.intensity
 	)
 	const [debouncedHapticsIntensity] = useDebounce(hapticsIntensity, 400)
+	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isHapticsDisabled)
 
 	// handle toggled (on/off)
 	function handleHapticsIsToggledChange(isSelected: boolean) {
@@ -66,8 +68,13 @@ export default function HapticControlPanel(props: Props) {
 	}, [isHapticsDisabled, debouncedHapticsIntensity])
 
 	webSocket?.on('pauseState', (isPaused: boolean) => {
-		// ! FIX: before setting to disabled, it needs to remember the original state it was in
-		setIsHapticsDisabled(isPaused)
+		if (isPaused) {
+            // set the current state of the toggle in session storage so that it can return on unpause
+			setSessionStorage(isHapticsDisabled)
+			setIsHapticsDisabled(isPaused)
+		} else {
+			setIsHapticsDisabled(sessionStorage)
+		}
 	})
 
 	return (

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, MutableRefObject } from "react";
+import { useEffect, useState, MutableRefObject } from "react";
 import { Socket } from "socket.io-client";
-import { MessageDefinition, PauseMessageDefinition } from "@definitions/webSocketsApi/message";
+import { PauseMessageDefinition } from "@definitions/webSocketsApi/message";
 import { PauseDefinition, defaultPauseDefinition, PauseDefinitionKey } from "@definitions/stimuli/pause";
 
 interface Props {
@@ -9,24 +9,13 @@ interface Props {
   room: string | null;
 }
 
-// Pause component: upon a button being clicked to pause, the states of all of the stimuli get set to isDisabled: true
-// It needs to be so that when that happens, the toggle re-renders to show the current state as isDisabled: true
-// When it is unpaused, the states all go back to their original state
-
+// Pause component: on pause the states of all of the stimuli are saved in session storage and set to `isDisabled: true`
+// on unpause, the state that was saved in storage will be returned to each of the stimuli controls
 export default function PauseButton(props: Props) {
   const { isInitialRender, webSocket, room } = props;
   const [isPaused, setIsPaused] = useState(false);
 
-  function handlePause() {
-    if (!isPaused) {
-      setIsPaused(true);
-    } else {
-      setIsPaused(false);
-    }
-  }
-  
-//  send out a websocket message to send a message to each of the stimuli so that
-//  they can update their state based upon the pause state
+//  send a webSocket message to the listeners in each of the stimuli to pause the stimuli
   useEffect(() => {
     if (!isInitialRender.current) {
         const pauseWebSocketMessage: PauseMessageDefinition = {
@@ -45,7 +34,7 @@ export default function PauseButton(props: Props) {
   }, [isPaused])
 
   return (
-    <button onClick={() => handlePause()}>
+    <button onClick={() => setIsPaused((e) => !e)}>
       {isPaused ? "unpause" : "pause"}
     </button>
   );

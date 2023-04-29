@@ -11,6 +11,7 @@ import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { Socket } from 'socket.io-client'
 import { useDebounce } from 'use-debounce'
+import { useSessionStorage } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -28,7 +29,7 @@ export default function VisualControlPanel(props: Props) {
 	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
 	const [debouncedVisualColor] = useDebounce(visualColor, 400)
-	const [isPaused, setIsPaused] = useState<boolean>(false)
+	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isVisualDisabled)
 
 	function handleVisualIsToggledChange(isSelected: boolean) {
 		setIsVisualDisabled(!isSelected)
@@ -58,11 +59,16 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualDisabled, isPaused, debouncedVisualColor])
+	}, [isVisualDisabled, debouncedVisualColor])
 
 	webSocket?.on('pauseState', (isPaused: boolean) => {
-		// ! FIX: before setting to disabled, it needs to remember the original state it was in
-		setIsVisualDisabled(isPaused)
+		if (isPaused) {
+			// set the current state of the toggle in session storage so that it can return on unpause
+			setSessionStorage(isVisualDisabled)
+			setIsVisualDisabled(isPaused)
+		} else {
+			setIsVisualDisabled(sessionStorage)
+		}
 	})
 
 	return (
