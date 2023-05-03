@@ -48,7 +48,7 @@ export default function Home(props: Props) {
 					<Environment
 						background={true}
 						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
-						path="./assets/environments/space/"
+						path="./environments/space/"
 					/>
 					{/* <Button /> */}
 					{/* mip mapping issue with stars? */}
