@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { SpeedDefinitionKey, SpeedDefinition, defaultSpeedDefinition } from '@definitions/stimuli/speed'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
-import { useDebounce } from 'use-debounce'
+import { useDebounce } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -13,7 +13,7 @@ interface Props {
 export default function SpeedSlider(props: Props) {
 	let isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
-	const [debouncedSpeed] = useDebounce<number>(speed, 200)
+	const debouncedSpeed = useDebounce(speed, 200)
 
 	function handleSpeedChange(value: number) {
 		setSpeed(value)
