@@ -15,10 +15,8 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
-
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
-	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition | null>(null)
+	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
 	props.webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
 		setSpeedOptions(message.payload as SpeedDefinition)
@@ -45,6 +43,23 @@ export default function Home(props: Props) {
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
 			<Canvas>
 				<XR foveation={0}>
+					{isImmersionStarted ? (
+						<VirtualHeadphones
+							webSocket={props.webSocket}
+							isImmersionStarted={isImmersionStarted}
+							speed={speedOptions.speed}
+						/>
+					) : null}
+					<VisualControllers
+						webSocket={props.webSocket}
+						position={null}
+						speed={speedOptions.speed}
+						isInitialRender={isInitialRender}
+					/>
+					<MotionControllers
+						webSocket={props.webSocket}
+						speed={speedOptions.speed}
+					/>
 					<Environment
 						background={true}
 						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
@@ -58,23 +73,6 @@ export default function Home(props: Props) {
 						factor={0}
 						speed={0}
 						fade={false}
-					/>
-
-					{isImmersionStarted && (
-						<VirtualHeadphones
-							webSocket={props.webSocket}
-							isImmersionStarted={isImmersionStarted}
-						/>
-					)}
-					<VisualControllers
-						webSocket={props.webSocket}
-						position={null}
-						speed={speed}
-						isInitialRender={isInitialRender}
-					/>
-					<MotionControllers
-						webSocket={props.webSocket}
-						speed={speed}
 					/>
 					<pointLight position={[15, 15, 15]} />
 					<ambientLight />
