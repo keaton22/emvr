@@ -23,18 +23,6 @@ export default function Home(props: Props) {
 	})
 
 	useEffect(() => {
-		if (!isInitialRender.current) {
-			if (speedOptions !== null) {
-				setSpeed(speedOptions.speed)
-			} else {
-				console.error('speed options variable is null')
-			}
-		} else {
-			isInitialRender.current = false
-		}
-	}, [speedOptions])
-
-	useEffect(() => {
 		console.log('audio loaded!')
 	}, [isImmersionStarted])
 
