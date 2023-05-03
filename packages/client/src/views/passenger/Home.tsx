@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
