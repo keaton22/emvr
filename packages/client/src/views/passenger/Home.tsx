@@ -3,11 +3,11 @@ import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
-import MotionControllers from '~/components/passenger/MotionControllers'
 import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
+import VisualControllers from '~/components/passenger/VisualControllers'
+import MotionControllers from '~/components/passenger/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import VisualControllers from '~/components/passenger/VisualControllers'
 
 interface Props {
 	webSocket: Socket | null
