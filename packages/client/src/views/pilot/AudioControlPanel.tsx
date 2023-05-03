@@ -1,9 +1,10 @@
-import { ChangeEvent, MutableRefObject, useEffect, useState } from 'react'
+import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { AudioDefinition, AudioDefinitionKey, defaultAudioDefinition } from '@definitions/stimuli/audio'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { useDebounce } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -11,71 +12,58 @@ interface Props {
 }
 
 export default function AudioControlPanel(props: Props) {
-	const [isToggled, setIsToggled] = useState<boolean>(false)
-	const [speed, setSpeed] = useState<number>(defaultAudioDefinition.speed)
+	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
+	const debouncedVolume = useDebounce(volume, 400)
 
 	// when any 'settings' are changed
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
 		if (!props.isInitialRender.current) {
+			// construct the 'payload' portion independently of the websockets "request"
+			// in order to set the stimuli definition in a strongly-typed way
+			const payload: AudioDefinition = {
+				...defaultAudioDefinition,
+				isDisabled: isDisabled,
+				volume: debouncedVolume,
+			}
 			// construct a websockets "request"
 			const webSocketMessage: MessageDefinition = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-				payload: {
-					...defaultAudioDefinition,
-					isEnabled: isToggled,
-					speed: speed,
-					volume: volume,
-				} as AudioDefinition,
+				payload: payload,
 			}
 			// send the websockets "request" to the server
 			props.webSocket?.emit(AudioDefinitionKey, webSocketMessage)
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isToggled, speed, volume])
+	}, [isDisabled, debouncedVolume])
 
 	// handle toggled (on/off)
-	function handleIsToggledChange(event: ChangeEvent<HTMLInputElement>) {
-		setIsToggled(event.target.checked)
-	}
-
-	// handle speed
-	function handleSpeedChange(event: ChangeEvent<HTMLInputElement>) {
-		// convert speed from a string to a number
-		const speedAsNumber = parseFloat(event.target.value)
-		setSpeed(speedAsNumber)
+	function handleIsToggledChange(isSelected: boolean) {
+		setIsDisabled(!isSelected)
 	}
 
 	// handle volume
-	function handleVolumeChange(event: ChangeEvent<HTMLInputElement>) {
-		const volumeAsNumber = parseFloat(event.target.value)
-		setVolume(volumeAsNumber)
+	function handleVolumeChange(value: number) {
+		setVolume(value)
 	}
 
 	return (
-		<div className="w-80">
+		<div>
 			<ControlPanel
 				name={'Audio'}
-				isToggled={isToggled}
+				isToggleSelected={!isDisabled}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SmoothSlider
-						key="speed"
-						name="speed"
-						isEnabled={isToggled}
-						onChange={handleSpeedChange}
-						value={speed}
-					/>,
-					<SmoothSlider
-						key="volume"
 						name="volume"
-						isEnabled={isToggled}
-						onChange={handleVolumeChange}
+						aria-label="volume"
 						value={volume}
+						onChange={(value) => handleVolumeChange(value)}
+						isDisabled={isDisabled}
 					/>,
 				]}
 			/>
