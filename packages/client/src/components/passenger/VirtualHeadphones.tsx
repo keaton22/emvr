@@ -58,7 +58,6 @@ export default function VirtualHeadphones(props: Props) {
 	useInterval(
 		() => {
 			playAudio(isLeftOscillation, toneAsset, audioGainNode)
-			console.log('oscillated!')
 			setIsLeftOscillation(!isLeftOscillation)
 		},
 		// only activate the oscillation when the user has entered VR and the audio stimuli is enabled
