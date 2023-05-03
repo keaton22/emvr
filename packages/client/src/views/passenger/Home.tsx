@@ -22,10 +22,6 @@ export default function Home(props: Props) {
 		setSpeedOptions(message.payload as SpeedDefinition)
 	})
 
-	useEffect(() => {
-		console.log('audio loaded!')
-	}, [isImmersionStarted])
-
 	return (
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
