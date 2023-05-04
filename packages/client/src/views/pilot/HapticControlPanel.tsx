@@ -15,6 +15,7 @@ import { useDebounce } from 'use-debounce'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+    roomId?: string
 }
 
 export default function HapticControlPanel(props: Props) {
@@ -50,6 +51,7 @@ export default function HapticControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+                roomId: props.roomId,
 				payload: {
 					...defaultHapticDefinition,
 					isDisabled: isHapticsDisabled,

@@ -8,6 +8,7 @@ import { useDebounce } from 'use-debounce'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+    roomId?: string
 }
 
 export default function SpeedSlider(props: Props) {
@@ -25,6 +26,7 @@ export default function SpeedSlider(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+                roomId: props.roomId,
 				payload: {
 					isDisabled: defaultSpeedDefinition.isDisabled,
 					speed: debouncedSpeed,

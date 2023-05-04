@@ -5,6 +5,7 @@ export interface MessageDefinition {
 	sender: Noun
 	recipient: Noun
 	action: Verb
+    roomId?: string
 	payload: StimuliDefinition
 }
 

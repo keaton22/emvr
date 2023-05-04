@@ -8,20 +8,14 @@ interface Props {
 	webSocket: Socket | null
 }
 
-interface RoomDefinition {
-    roomId: string
-}
-
 const defaultRoomOptions = ['1', '2', '3', '4']
 
 export default function RoomHomePage(props: Props) {
-	const { webSocket } = props
-
 	return (
 		<div>
 			<h1>Hi, I am your room page! ⭐</h1>
 
-			{/* map through room options and display each as a button that onClick will trigger the handleClick function */}
+			{/* map through room options and dynamically route them */}
 
 			{defaultRoomOptions.map((roomId) => {
 				return (
@@ -30,7 +24,6 @@ export default function RoomHomePage(props: Props) {
 						key={roomId}
 					>
 						<button
-							// onClick={() => handleClick(roomId)}
 							key={roomId}
 						>
 							Click me to join room {roomId}!

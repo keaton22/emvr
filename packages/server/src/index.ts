@@ -4,7 +4,7 @@ import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
-import { SpeedDefinitionKey } from '../../definitions/src/stimuli/speed'
+import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
 
 const app: Application = express()
@@ -29,6 +29,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
+                roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -38,6 +39,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
+                roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -68,11 +70,15 @@ io.on('connection', (socket) => {
 		else {
 			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
 			const outgoingMessage = createMessage(incomingMessage)
-			// send the constructed websockets message to the intended 'recipient' using the same stimuli type 'key' ('event')
-			io.emit(event, outgoingMessage)
+			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
+			io.to(`${incomingMessage.roomId}`).emit(event, outgoingMessage)
 			console.log(event, outgoingMessage)
 		}
 	})
+
+    socket.on(RoomDefinitionKey, (roomId : string) => {
+        socket.join(`${roomId}`)
+    })
 })
 
 server.listen(port, () => {

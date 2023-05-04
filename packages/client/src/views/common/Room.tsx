@@ -1,7 +1,7 @@
 import { Socket } from 'socket.io-client'
-import { useState, useRef, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import Redirect from '~/views/common/Redirect'
+import { RoomDefinitionKey } from '@definitions/rooms/room'
 
 interface Props {
 	webSocket: Socket | null
@@ -9,22 +9,9 @@ interface Props {
 
 export default function Room(props: Props) {
 	const { webSocket } = props
+	const { id } = useParams()
 
-    const params = useParams();
-    const { id } = params
+    webSocket?.emit(RoomDefinitionKey, id)
 
-	let isInitialRender = useRef(true)
-	const [currentRoom, setCurrentRoom] = useState<string | undefined>(id)
-
-	// webSocket?.on('message', (roomNumber: string) => {
-	// 	console.log(`Received socket message: Room ${roomNumber} joined!`)
-	// 	setCurrentRoom(roomNumber)
-	// })
-
-	return (
-		<Redirect
-			webSocket={webSocket}
-			// room={currentRoom}
-		/>
-	)
+	return <Redirect webSocket={webSocket} />
 }
