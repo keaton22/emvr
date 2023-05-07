@@ -15,6 +15,7 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
+  
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 

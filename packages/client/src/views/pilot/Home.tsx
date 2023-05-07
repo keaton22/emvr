@@ -15,7 +15,7 @@ export default function Home(props: Props) {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
-			<SpeedSlider
+			<VisualControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
@@ -23,7 +23,7 @@ export default function Home(props: Props) {
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
-			<VisualControlPanel
+			<SpeedSlider
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
 			/>
