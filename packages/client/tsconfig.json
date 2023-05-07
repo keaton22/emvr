@@ -18,7 +18,8 @@
 		"baseUrl": ".",
 		"paths": {
 			"~/*": ["./src/*"],
-			"@definitions/*": ["./../definitions/src/*"]
+			"@definitions/*": ["./../definitions/src/*"],
+			"@assets/*": ["./src/assets/*"]
 		}
 	},
 	"include": ["src"],

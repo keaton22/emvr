@@ -36,7 +36,7 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 			{/* start Group */}
 			<div
 				{...groupProps}
-				className={`slider flex h-4 w-64 justify-center rounded-full bg-slate-300 ${state.orientation}`}
+				className={`slider flex h-4 w-48 justify-center rounded-full bg-slate-300 ${state.orientation}`}
 			>
 				{/* start Label / Output Container */}
 				{privateProps.label && (
