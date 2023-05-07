@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
@@ -15,25 +15,11 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
-
-	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
-	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition | null>(null)
+	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
 	props.webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
 		setSpeedOptions(message.payload as SpeedDefinition)
 	})
-
-	useEffect(() => {
-		if (!isInitialRender.current) {
-			if (speedOptions !== null) {
-				setSpeed(speedOptions.speed)
-			} else {
-				console.error('speed options variable is null')
-			}
-		} else {
-			isInitialRender.current = false
-		}
-	}, [speedOptions])
 
 	return (
 		<>
@@ -54,9 +40,17 @@ export default function Home(props: Props) {
 						speed={0}
 						fade={false}
 					/>
-					<pointLight position={[15, 15, 15]}/>
-					<MotionControllers webSocket={props.webSocket} speed={speed}/>
-					<VisualControllers webSocket={props.webSocket} position={null} speed={speed} isInitialRender={isInitialRender}/>
+					<pointLight position={[15, 15, 15]} />
+					<MotionControllers
+						webSocket={props.webSocket}
+						speed={speedOptions.speed}
+					/>
+					<VisualControllers
+						webSocket={props.webSocket}
+						position={null}
+						speed={speedOptions.speed}
+						isInitialRender={isInitialRender}
+					/>
 					<ambientLight />
 				</XR>
 			</Canvas>
