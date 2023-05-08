@@ -9,7 +9,7 @@ import MotionControllers from '~/components/passenger/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { PointLight } from 'three'
-import { RoomDefinition, RoomDefinitionKey } from '@definitions/rooms/room'
+import { RoomDefinition, RoomDefinitionKey, RoomDisconnectKey } from '@definitions/rooms/room'
 import { useParams } from 'react-router-dom'
 import { useTimeout } from 'usehooks-ts'
 
@@ -35,7 +35,7 @@ export default function Home(props: Props) {
 
     useEffect(() => {
 		window.onpopstate = () => {
-            props.webSocket?.emit('disconnect from room', 'PASSENGER', id, (cb: object) => {
+            props.webSocket?.emit(RoomDisconnectKey, 'PASSENGER', id, (cb: object) => {
                 console.log(cb)
             })
 		}
