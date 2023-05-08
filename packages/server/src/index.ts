@@ -6,7 +6,7 @@ import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-
+import { joinEvent, RoomDefinition } from '../../definitions/src/rooms/room'
 const app: Application = express()
 const port = Number(process.env.PORT)
 const server = createServer(app)
@@ -16,6 +16,29 @@ const io = new websocketServer(server, {
 		methods: ['GET', 'POST'],
 	},
 })
+
+const rooms: RoomDefinition[] = [
+	{
+		roomId: '1',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '2',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '3',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '4',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+]
 
 // construct a websockets message based on a particular stimuli type
 function createMessage(incomingMessage: MessageDefinition): MessageDefinition | undefined {
@@ -29,7 +52,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-                roomId: incomingMessage.roomId,
+				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -39,7 +62,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-                roomId: incomingMessage.roomId,
+				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -76,9 +99,28 @@ io.on('connection', (socket) => {
 		}
 	})
 
-    socket.on(RoomDefinitionKey, (roomId : string) => {
-        socket.join(`${roomId}`)
-    })
+	socket.on(RoomDefinitionKey, (roomId: string) => {
+		socket.join(`${roomId}`)
+	})
+
+	// on joining a room, determine if the user is a PILOT or PASSENGER and set the value to the correct room
+	socket.on(joinEvent, (sender: string, roomId: string, cb: Function) => {
+		// align the roomId with the rooms array that starts at [0]
+		const currentRoom = rooms[Number(roomId) - 1]
+		// determine if the sender is a PILOT or PASSENGER, set the occupancy value to true, and send back the current room for client side handling
+		switch (sender) {
+			case 'PASSENGER':
+				currentRoom.isPassengerConnected = true
+				cb(currentRoom)
+				break
+			case 'PILOT':
+				currentRoom.isPilotConnected = true
+				cb(currentRoom)
+				break
+			default:
+				console.error('the argument in the webSocket message does not fit the required params')
+		}
+	})
 })
 
 server.listen(port, () => {

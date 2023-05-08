@@ -9,6 +9,7 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+    roomId?: string
 }
 
 export default function AudioControlPanel(props: Props) {
