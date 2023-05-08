@@ -1,4 +1,4 @@
-export const RoomDefinitionKey = 'JOIN ROOM'
+export const RoomJoinKey = 'JOIN ROOM'
 
 export const RoomDisconnectKey = 'USER DISCONNECTED FROM ROOM'
 

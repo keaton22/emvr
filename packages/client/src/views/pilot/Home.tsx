@@ -2,7 +2,7 @@ import { useRef, useEffect } from 'react'
 import { Socket } from 'socket.io-client'
 import AudioControlPanel from './AudioControlPanel'
 import { useParams } from 'react-router-dom'
-import { RoomDisconnectKey, RoomDefinitionKey } from '@definitions/rooms/room'
+import { RoomDisconnectKey, RoomJoinKey } from '@definitions/rooms/room'
 import HapticControlPanel from './HapticControlPanel'
 import VisualControlPanel from './VisualControlPanel'
 import SpeedSlider from './SpeedSlider'
@@ -15,10 +15,10 @@ interface Props {
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
 	const { id } = useParams()
-    const currentRoomId = id
 
 	useTimeout(() => {
-		props.webSocket?.emit(RoomDefinitionKey, 'PILOT', id, (cb: object) => {
+        // fiurst kick the user from all rooms then rejoin the current
+		props.webSocket?.emit(RoomJoinKey, 'PILOT', id, (cb: object) => {
 			console.log(cb)
 		})
 	}, 500)
