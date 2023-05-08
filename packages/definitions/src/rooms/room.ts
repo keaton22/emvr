@@ -1,6 +1,6 @@
 export const RoomDefinitionKey = 'JOIN ROOM'
 
-export const joinEvent = 'USER JOINED'
+export const RoomDisconnectKey = 'USER DISCONNECTED FROM ROOM'
 
 export interface RoomDefinition {
     roomId: string,

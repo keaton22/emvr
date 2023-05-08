@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
@@ -9,7 +9,7 @@ import MotionControllers from '~/components/passenger/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { PointLight } from 'three'
-import { joinEvent, RoomDefinition } from '@definitions/rooms/room'
+import { RoomDefinition, RoomDefinitionKey } from '@definitions/rooms/room'
 import { useParams } from 'react-router-dom'
 import { useTimeout } from 'usehooks-ts'
 
@@ -28,10 +28,18 @@ export default function Home(props: Props) {
 	})
 
 	useTimeout(() => {
-		props.webSocket?.emit(joinEvent, 'PASSENGER', id, (cb: RoomDefinition) => {
+		props.webSocket?.emit(RoomDefinitionKey, 'PASSENGER', id, (cb: RoomDefinition) => {
 			console.log(cb)
 		})
 	}, 500)
+
+    useEffect(() => {
+		window.onpopstate = () => {
+            props.webSocket?.emit('disconnect from room', 'PASSENGER', id, (cb: object) => {
+                console.log(cb)
+            })
+		}
+	})
 
 	return (
 		<>

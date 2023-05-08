@@ -6,7 +6,7 @@ import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-import { joinEvent, RoomDefinition } from '../../definitions/src/rooms/room'
+import { RoomDisconnectKey, RoomDefinition } from '../../definitions/src/rooms/room'
 const app: Application = express()
 const port = Number(process.env.PORT)
 const server = createServer(app)
@@ -99,14 +99,9 @@ io.on('connection', (socket) => {
 		}
 	})
 
-	socket.on(RoomDefinitionKey, (roomId: string) => {
+	socket.on(RoomDefinitionKey, (sender: string, roomId: string, cb: Function) => {
 		socket.join(`${roomId}`)
-	})
-
-	// on joining a room, determine if the user is a PILOT or PASSENGER and set the value to the correct room
-	socket.on(joinEvent, (sender: string, roomId: string, cb: Function) => {
-		// align the roomId with the rooms array that starts at [0]
-		const currentRoom = rooms[Number(roomId) - 1]
+        const currentRoom = rooms[Number(roomId) - 1]
 		// determine if the sender is a PILOT or PASSENGER, set the occupancy value to true, and send back the current room for client side handling
 		switch (sender) {
 			case 'PASSENGER':
@@ -121,6 +116,24 @@ io.on('connection', (socket) => {
 				console.error('the argument in the webSocket message does not fit the required params')
 		}
 	})
+
+    socket.on(RoomDisconnectKey, (sender: string, roomId: string, cb: Function) => {
+        socket.leave(roomId)
+        const currentRoom = rooms[Number(roomId) - 1]
+		switch (sender) {
+			case 'PASSENGER':
+				currentRoom.isPassengerConnected = false
+				cb(currentRoom)
+				break
+			case 'PILOT':
+				currentRoom.isPilotConnected = false
+				cb(currentRoom)
+				break
+			default:
+				console.error('the argument in the webSocket message does not fit the required params')
+		}
+    })
+ 
 })
 
 server.listen(port, () => {
