@@ -55,7 +55,7 @@ export default function AudioControlPanel(props: Props) {
 	return (
 		<div>
 			<ControlPanel
-				name={'Audio'}
+				name={'AUDIO'}
 				isToggleSelected={!isDisabled}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
