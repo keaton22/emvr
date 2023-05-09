@@ -154,8 +154,3 @@ io.on('connection', (socket) => {
 server.listen(port, () => {
 	console.log(`server running on port ${port}`)
 })
-
-// console.log('socket in', socket.in(roomId))
-// const clients = io.sockets.adapter.rooms
-// const numClients = clients ? clients.size : 0
-// console.log('clients', clients)
