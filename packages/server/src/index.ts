@@ -5,7 +5,8 @@ import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-import { RoomDisconnectKey, RoomDefinition, RoomJoinKey } from '../../definitions/src/rooms/room'
+import { RoomDefinition, RoomActionKey } from '../../definitions/src/rooms/room'
+
 const app: Application = express()
 const port = Number(process.env.PORT)
 const server = createServer(app)
@@ -16,7 +17,7 @@ const io = new websocketServer(server, {
 	},
 })
 
-const rooms: RoomDefinition[] = [
+export const roomsArray: RoomDefinition[] = [
 	{
 		roomId: '1',
 		isPassengerConnected: false,
@@ -98,43 +99,63 @@ io.on('connection', (socket) => {
 		}
 	})
 
-	socket.on(RoomJoinKey, (sender: string, roomId: string, cb: Function) => {
-		socket.join(`${roomId}`)
+	socket.on(RoomActionKey, (action: string, sender: string, roomId: string) => {
 		// find the correct room based on the array value starting at 0
-		const currentRoom = rooms[Number(roomId) - 1]
-		// determine if the sender is a PILOT or PASSENGER, set the occupancy value to true, and send back the current room for client side handling
-		switch (sender) {
-			case 'PASSENGER':
-				currentRoom.isPassengerConnected = true
-				cb(currentRoom)
+		const currentRoom = roomsArray[Number(roomId) - 1]
+		switch (action) {
+			// determine if the user is joining or disconnecting from a room
+			case 'JOIN':
+				// first, disconnect from any previous room if not already disconnected
+				roomsArray.forEach((room) => {
+					socket.leave(room.roomId)
+				})
+				// then join the room as specified in the URL params
+				socket.join(`${roomId}`)
+				// determine if the sender is a PILOT or PASSENGER and set the occupancy value to true
+				switch (sender) {
+					case 'PASSENGER':
+						currentRoom.isPassengerConnected = true
+						break
+					case 'PILOT':
+						currentRoom.isPilotConnected = true
+						break
+					default:
+						console.error(
+							"the second 'sender' argument in the webSocket message does not fit the required params"
+						)
+				}
 				break
-			case 'PILOT':
-				currentRoom.isPilotConnected = true
-				cb(currentRoom)
+			case 'DISCONNECT':
+				// leave the room as specified in the URL params
+				socket.leave(roomId)
+				switch (sender) {
+					case 'PASSENGER':
+						currentRoom.isPassengerConnected = false
+						break
+					case 'PILOT':
+						currentRoom.isPilotConnected = false
+						break
+					default:
+						console.error(
+							"the second 'sender' argument in the webSocket message does not fit the required params"
+						)
+				}
 				break
 			default:
-				console.error('the argument in the webSocket message does not fit the required params')
+				console.error("the first 'action' argument in the webSocket message does not fit the required params")
 		}
-		socket.emit('current room occupancy', currentRoom)
+		socket.emit('current room occupancy', roomsArray)
 	})
 
-	socket.on(RoomDisconnectKey, (sender: string, roomId: string, cb: Function) => {
-		socket.leave(roomId)
-		const currentRoom = rooms[Number(roomId) - 1]
-		switch (sender) {
-			case 'PASSENGER':
-				currentRoom.isPassengerConnected = false
-				break
-			case 'PILOT':
-				currentRoom.isPilotConnected = false
-				break
-			default:
-				console.error('the argument in the webSocket message does not fit the required params')
-		}
-		socket.emit('current room occupancy', currentRoom)
-	})
+	// send a socket message for first render of the room home page
+	socket.emit('current room occupancy', roomsArray)
 })
 
 server.listen(port, () => {
 	console.log(`server running on port ${port}`)
 })
+
+// console.log('socket in', socket.in(roomId))
+// const clients = io.sockets.adapter.rooms
+// const numClients = clients ? clients.size : 0
+// console.log('clients', clients)

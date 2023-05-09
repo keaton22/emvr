@@ -9,7 +9,7 @@ import MotionControllers from '~/components/passenger/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { PointLight } from 'three'
-import { RoomDefinition, RoomJoinKey, RoomDisconnectKey } from '@definitions/rooms/room'
+import { RoomActionKey } from '@definitions/rooms/room'
 import { useParams } from 'react-router-dom'
 import { useTimeout } from 'usehooks-ts'
 
@@ -19,7 +19,7 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
-    const { webSocket } = props
+	const { webSocket } = props
 	const { id } = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
@@ -29,16 +29,12 @@ export default function Home(props: Props) {
 	})
 
 	useTimeout(() => {
-		webSocket?.emit(RoomJoinKey, 'PASSENGER', id, (cb: RoomDefinition) => {
-			console.log(cb)
-		})
+		webSocket?.emit(RoomActionKey, 'JOIN', 'PASSENGER', id)
 	}, 500)
 
-    useEffect(() => {
+	useEffect(() => {
 		window.onpopstate = () => {
-            webSocket?.emit(RoomDisconnectKey, 'PASSENGER', id, (cb: RoomDefinition) => {
-                console.log(cb)
-            })
+			webSocket?.emit(RoomActionKey, 'DISCONNECT', 'PASSENGER', id)
 		}
 	})
 

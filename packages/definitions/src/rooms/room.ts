@@ -1,9 +1,7 @@
-export const RoomJoinKey = 'JOIN ROOM'
-
-export const RoomDisconnectKey = 'USER DISCONNECTED FROM ROOM'
+export const RoomActionKey = 'JOIN OR DISCONNECT FROM ROOM'
 
 export interface RoomDefinition {
-    roomId: string,
-    isPilotConnected: boolean,
-    isPassengerConnected: boolean
+	roomId: string
+	isPilotConnected: boolean
+	isPassengerConnected: boolean
 }
