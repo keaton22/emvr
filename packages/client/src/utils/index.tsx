@@ -11,3 +11,9 @@ export function calculateDuration(speed: number, maxDuration: number) {
 export function makeVector3(x: number, y: number, z: number): Vector3 {
 	return [x, y, z] as any as Vector3
 }
+
+export async function fetchJson(url: string) {
+	const response = await fetch(url)
+	const data = (await response).json()
+	return data
+}
