@@ -1,9 +1,10 @@
 import { useRef } from 'react'
 import { Socket } from 'socket.io-client'
+import AudioControlPanel from './AudioControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import VisualControlPanel from './VisualControlPanel'
 import SpeedSlider from './SpeedSlider'
-import PauseButton from "./PauseButton";
+import PauseButton from './PauseButton'
 
 interface Props {
 	webSocket: Socket | null
@@ -23,19 +24,23 @@ export default function Home(props: Props) {
 				room={room}
 			/>
 
-			<SpeedSlider
+			<VisualControlPanel
+				isInitialRender={isInitialRender}
+				webSocket={props.webSocket}
+				room={room}
+			/>
+			<AudioControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={webSocket}
-				room={room}
 			/>
 			<HapticControlPanel
 				isInitialRender={isInitialRender}
-				webSocket={webSocket}
+				webSocket={props.webSocket}
 				room={room}
 			/>
-			<VisualControlPanel
+			<SpeedSlider
 				isInitialRender={isInitialRender}
-				webSocket={webSocket}
+				webSocket={props.webSocket}
 				room={room}
 			/>
 		</div>
