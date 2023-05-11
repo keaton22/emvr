@@ -16,12 +16,11 @@ import { useSessionStorage } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-	room: string | null
+    roomId?: string
 }
 
 export default function VisualControlPanel(props: Props) {
 	// let isInitialRender = useRef(true)
-	const { isInitialRender, webSocket, room } = props
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
@@ -42,26 +41,26 @@ export default function VisualControlPanel(props: Props) {
 	}
 
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			const visualWebSocketMessage: MessageDefinition = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-				room: room,
+                roomId: props.roomId,
 				payload: {
 					...defaultVisualDefinition,
 					isDisabled: isVisualDisabled,
 					color: debouncedVisualColor,
 				} as VisualDefinition,
 			}
-			webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
+			props.webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
 			console.log('visual state changed!')
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [isVisualDisabled, debouncedVisualColor])
 
-	webSocket?.on('pauseState', (isPaused: boolean) => {
+	props.webSocket?.on('pauseState', (isPaused: boolean) => {
 		if (isPaused) {
 			// set the current state of the toggle in session storage so that it can return on unpause
 			setSessionStorage(isVisualDisabled)

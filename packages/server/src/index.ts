@@ -1,4 +1,3 @@
-import { RoomRequestDefinition } from './../../definitions/src/webSocketsApi/message'
 import * as dotenv from 'dotenv'
 dotenv.config()
 import express, { Application } from 'express'
@@ -6,8 +5,7 @@ import { createServer } from 'http'
 import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition, PauseMessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-import { RoomDefinitionKey } from '../../definitions/src/rooms/room'
-import { PauseDefinitionKey } from '../../definitions/src/stimuli/pause'
+import { RoomDefinition, RoomActionKey } from '../../definitions/src/rooms/room'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -18,6 +16,29 @@ const io = new websocketServer(server, {
 		methods: ['GET', 'POST'],
 	},
 })
+
+export const roomsArray: RoomDefinition[] = [
+	{
+		roomId: '1',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '2',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '3',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+	{
+		roomId: '4',
+		isPassengerConnected: false,
+		isPilotConnected: false,
+	},
+]
 
 // construct a websockets message based on a particular stimuli type
 function createMessage(incomingMessage: MessageDefinition): MessageDefinition | undefined {
@@ -31,7 +52,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-				room: incomingMessage.room,
+				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -41,7 +62,7 @@ function createMessage(incomingMessage: MessageDefinition): MessageDefinition | 
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-				room: incomingMessage.room,
+				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -73,51 +94,61 @@ io.on('connection', (socket) => {
 			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
 			const outgoingMessage = createMessage(incomingMessage)
 			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
-			io.to(`${incomingMessage.room}`).emit(event, outgoingMessage)
+			io.to(`${incomingMessage.roomId}`).emit(event, outgoingMessage)
 			console.log(event, outgoingMessage)
 		}
 	})
 
-	function joinRoom(incomingMessage: RoomRequestDefinition) {
-		// If the message doesn't contain data
-		if (!incomingMessage.payload.room) {
-			console.error('The websocket message does not contain a room')
-		} else {
-			let currentRoom = incomingMessage.payload.room
-			// Join the room linked to the client's incoming message
-			socket.join(`${currentRoom}`)
-			// Send back a message to the 'room' to confirm the join  & set the current room state on the client side
-			io.to(`${currentRoom}`).emit('message', `${currentRoom}`)
+	socket.on(RoomActionKey, (action: string, sender: string, roomId: string) => {
+		// find the correct room based on the array value starting at 0
+		const currentRoom = roomsArray[Number(roomId) - 1]
+		switch (action) {
+			// determine if the user is joining or disconnecting from a room
+			case 'JOIN':
+				// first, disconnect from any previous room if not already disconnected
+				roomsArray.forEach((room) => {
+					socket.leave(room.roomId)
+				})
+				// then join the room as specified in the URL params
+				socket.join(`${roomId}`)
+				// determine if the sender is a PILOT or PASSENGER and set the occupancy value to true
+				switch (sender) {
+					case 'PASSENGER':
+						currentRoom.isPassengerConnected = true
+						break
+					case 'PILOT':
+						currentRoom.isPilotConnected = true
+						break
+					default:
+						console.error(
+							"the second 'sender' argument in the webSocket message does not fit the required params"
+						)
+				}
+				break
+			case 'DISCONNECT':
+				// leave the room as specified in the URL params
+				socket.leave(roomId)
+				switch (sender) {
+					case 'PASSENGER':
+						currentRoom.isPassengerConnected = false
+						break
+					case 'PILOT':
+						currentRoom.isPilotConnected = false
+						break
+					default:
+						console.error(
+							"the second 'sender' argument in the webSocket message does not fit the required params"
+						)
+				}
+				break
+			default:
+				console.error("the first 'action' argument in the webSocket message does not fit the required params")
 		}
-	}
-
-	// listen for incoming websocket messages including the RoomDefinitionKey
-	socket.on(RoomDefinitionKey, (incomingMessage: RoomRequestDefinition) => {
-		// If the incoming message doesn't include the right parameter type
-		if (!RoomDefinitionKey.includes(RoomDefinitionKey)) {
-			console.error('The websockets message parameter is not a valid RoomDefinitionKey type')
-		} else {
-			switch (incomingMessage.action) {
-				case 'REQUEST':
-					joinRoom(incomingMessage)
-					break
-				// Is there a response in this case?
-				case 'RESPOND':
-					console.error("The 'action' sent in the websocket message isn't valid for this type of request")
-				default:
-					console.error("The 'action' sent in the websocket message isn't valid")
-					break
-			}
-		}
+		socket.emit('current room occupancy', roomsArray)
 	})
 
-	socket.on(PauseDefinitionKey, (incomingMessage: PauseMessageDefinition) => {
-		if (!PauseDefinitionKey.includes(PauseDefinitionKey)) {
-			console.error('The websockets message parameter is not a valid RoomDefinitionKey type')
-		} else {
-			socket.emit('pauseState', incomingMessage.payload.isPaused)
-		}
-	})
+	// send a socket message for first render of the room home page
+	socket.emit('current room occupancy', roomsArray)
 })
 
 server.listen(port, () => {

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
@@ -8,6 +8,10 @@ import VisualControllers from '~/components/passenger/VisualControllers'
 import MotionControllers from '~/components/passenger/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { PointLight } from 'three'
+import { RoomActionKey } from '@definitions/rooms/room'
+import { useParams } from 'react-router-dom'
+import { useTimeout } from 'usehooks-ts'
 
 interface Props {
 	webSocket: Socket | null
@@ -17,12 +21,23 @@ export default function Home(props: Props) {
     const { webSocket } = props
 
 	let isInitialRender = useRef(true)
-  
+	const { webSocket } = props
+	const { id } = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
 	webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
 		setSpeedOptions(message.payload as SpeedDefinition)
+	})
+
+	useTimeout(() => {
+		webSocket?.emit(RoomActionKey, 'JOIN', 'PASSENGER', id)
+	}, 500)
+
+	useEffect(() => {
+		window.onpopstate = () => {
+			webSocket?.emit(RoomActionKey, 'DISCONNECT', 'PASSENGER', id)
+		}
 	})
 
 	return (
@@ -50,7 +65,7 @@ export default function Home(props: Props) {
 					<Environment
 						background={true}
 						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
-						path="./environments/space/"
+						path="../../environments/space/"
 					/>
 					{/* <Button /> */}
 					{/* mip mapping issue with stars? */}

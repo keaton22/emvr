@@ -1,15 +1,12 @@
 import './App.css'
 import Redirect from '~/views/common/Redirect'
+import { useEffect, useState } from 'react'
+import { io, Socket } from 'socket.io-client'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import RoomHomePage from '~/views/common/Rooms'
 import Home from '~/views/common/Home'
-import RoomOne from '~/views/common/Rooms/One'
-import RoomTwo from '~/views/common/Rooms/Two'
-import RoomThree from '~/views/common/Rooms/Three'
-import RoomFour from '~/views/common/Rooms/Four'
-import { useEffect, useState } from 'react'
-import { io, Socket } from 'socket.io-client'
+import Room from '~/views/common/Room'
 
 export default function App() {
 	const [webSocket, setWebSocket] = useState<Socket | null>(null)
@@ -35,25 +32,14 @@ export default function App() {
 					<Route
 						path="rooms"
 						element={<RoomHomePage webSocket={webSocket} />}
-					/>
-					<Route
-						path="/1"
-						element={<RoomOne webSocket={webSocket} />}
-					/>
-					<Route
-						path="/2"
-						element={<RoomTwo webSocket={webSocket} />}
-					/>
-					<Route
-						path="/3"
-						element={<RoomThree webSocket={webSocket} />}
-					/>
-					<Route
-						path="/4"
-						element={<RoomFour webSocket={webSocket} />}
-					/>
+					>
+					</Route>
+                    <Route
+							path="rooms/:id"
+							element={<Room webSocket={webSocket} />}
+						/>
+
 				</Routes>
-				{/* <Redirect webSocket={webSocket} /> */}
 			</BrowserRouter>
 		</div>
 	)

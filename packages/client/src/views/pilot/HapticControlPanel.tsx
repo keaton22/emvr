@@ -16,11 +16,11 @@ import { useSessionStorage } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-	room: string | null
+    roomId?: string
 }
 
 export default function HapticControlPanel(props: Props) {
-	const { isInitialRender, webSocket, room } = props
+	const { isInitialRender, webSocket, roomId } = props
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
@@ -49,21 +49,21 @@ export default function HapticControlPanel(props: Props) {
 	// when haptics settings are changed
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			const hapticWebSocketMessage: MessageDefinition = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-				room: room,
+                roomId: props.roomId,
 				payload: {
 					...defaultHapticDefinition,
 					isDisabled: isHapticsDisabled,
 					intensity: debouncedHapticsIntensity,
 				} as HapticDefinition,
 			}
-			webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
+			props.webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [isHapticsDisabled, debouncedHapticsIntensity])
 

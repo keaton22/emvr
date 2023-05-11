@@ -8,12 +8,10 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-	room: string | null
+    roomId?: string
 }
 
 export default function SpeedSlider(props: Props) {
-	const { isInitialRender, webSocket, room } = props
-
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const debouncedSpeed = useDebounce(speed, 200)
 
@@ -22,20 +20,20 @@ export default function SpeedSlider(props: Props) {
 	}
 
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			const speedWebSocketMessage: MessageDefinition = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-                room: room,
+                roomId: props.roomId,
 				payload: {
 					isDisabled: defaultSpeedDefinition.isDisabled,
 					speed: debouncedSpeed,
 				} as SpeedDefinition,
 			}
-			webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
+			props.webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [debouncedSpeed])
 
