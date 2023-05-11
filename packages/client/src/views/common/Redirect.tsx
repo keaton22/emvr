@@ -5,11 +5,10 @@ import { Socket } from 'socket.io-client'
 
 interface Props {
 	webSocket: Socket | null
-    room: string | null
 }
 
 export default function Redirect(props: Props) {
-    const { webSocket, room } = props
+    const { webSocket } = props
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 
 	// detect if the user is using an XR device vs. using a "normal" device
@@ -35,6 +34,6 @@ export default function Redirect(props: Props) {
 
 		// if the user is a "pilot"
 	} else {
-		return <PilotHome webSocket={webSocket} room={room}/>
+		return <PilotHome webSocket={webSocket} />
 	}
 }

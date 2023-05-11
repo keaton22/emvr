@@ -19,10 +19,8 @@ interface Props {
 
 export default function Home(props: Props) {
     const { webSocket } = props
-
-	let isInitialRender = useRef(true)
-	const { webSocket } = props
 	const { id } = useParams()
+	let isInitialRender = useRef(true)
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 

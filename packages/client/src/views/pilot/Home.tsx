@@ -35,7 +35,6 @@ export default function Home(props: Props) {
 				webSocket={props.webSocket}
 				roomId={id}
 			/>
-
 			<VisualControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
