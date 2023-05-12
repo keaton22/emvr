@@ -1,22 +1,22 @@
 [
 	{
 		"title": "Room 1",
-		"image": "/public/images/emvr-images/room-img-1.png",
+		"image": "/public/images/room-img-1.png",
 		"alt": "room 1"
 	},
 	{
 		"title": "Room 2",
-		"image": "/public/images/emvr-images/room-img-2.png",
+		"image": "/public/images/room-img-2.png",
 		"alt": "room 2"
 	},
 	{
 		"title": "Room 3",
-		"image": "/public/images/emvr-images/room-img-3.png",
+		"image": "/public/images/room-img-3.png",
 		"alt": "room 3"
 	},
 	{
 		"title": "Room 4",
-		"image": "/public/images/emvr-images/room-img-4.png",
+		"image": "/public/images/room-img-4.png",
 		"alt": "room 4"
 	}
 ]
