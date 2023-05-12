@@ -9,11 +9,13 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    roomId?: string
+	roomId?: string
 }
 
 export default function AudioControlPanel(props: Props) {
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
+	// save the previous state of isDisabled during pause event
+	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultAudioDefinition.isDisabled)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
 
@@ -33,6 +35,7 @@ export default function AudioControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
+				roomId: props.roomId,
 				payload: payload,
 			}
 			// send the websockets "request" to the server
@@ -51,6 +54,15 @@ export default function AudioControlPanel(props: Props) {
 	function handleVolumeChange(value: number) {
 		setVolume(value)
 	}
+
+	props.webSocket?.on('pauseState', (isPaused: boolean) => {
+		if (isPaused) {
+			setIsPreviouslyDisabled(isDisabled)
+			setIsDisabled(isPaused)
+		} else {
+			setIsDisabled(isPreviouslyDisabled)
+		}
+	})
 
 	return (
 		<div>

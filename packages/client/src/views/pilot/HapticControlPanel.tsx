@@ -16,14 +16,15 @@ import { useSessionStorage } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    roomId?: string
+	roomId?: string
 }
 
 export default function HapticControlPanel(props: Props) {
-	const { isInitialRender, webSocket, roomId } = props
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
-	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
+	const [isDisabled, setIsDisabled] = useState<boolean>(defaultHapticDefinition.isDisabled)
+	// save the previous state of isDisabled during pause event
+	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultHapticDefinition.isDisabled)
 	// make a state variable to track the index of the selected intensity (we will need this when working with the SteppedSlider)
 	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<number>(
 		defaultHapticsIntensityOptionIndex
@@ -32,11 +33,10 @@ export default function HapticControlPanel(props: Props) {
 		defaultHapticDefinition.intensity
 	)
 	const [debouncedHapticsIntensity] = useDebounce(hapticsIntensity, 400)
-	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isHapticsDisabled)
 
 	// handle toggled (on/off)
 	function handleHapticsIsToggledChange(isSelected: boolean) {
-		setIsHapticsDisabled(!isSelected)
+		setIsDisabled(!isSelected)
 	}
 
 	// handle intensity
@@ -54,10 +54,10 @@ export default function HapticControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-                roomId: props.roomId,
+				roomId: props.roomId,
 				payload: {
 					...defaultHapticDefinition,
-					isDisabled: isHapticsDisabled,
+					isDisabled: isDisabled,
 					intensity: debouncedHapticsIntensity,
 				} as HapticDefinition,
 			}
@@ -65,15 +65,14 @@ export default function HapticControlPanel(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isHapticsDisabled, debouncedHapticsIntensity])
+	}, [isDisabled, debouncedHapticsIntensity])
 
-	webSocket?.on('pauseState', (isPaused: boolean) => {
+	props.webSocket?.on('pauseState', (isPaused: boolean) => {
 		if (isPaused) {
-            // set the current state of the toggle in session storage so that it can return on unpause
-			setSessionStorage(isHapticsDisabled)
-			setIsHapticsDisabled(isPaused)
+			setIsPreviouslyDisabled(isDisabled)
+			setIsDisabled(isPaused)
 		} else {
-			setIsHapticsDisabled(sessionStorage)
+			setIsDisabled(isPreviouslyDisabled)
 		}
 	})
 
@@ -81,7 +80,7 @@ export default function HapticControlPanel(props: Props) {
 		<div>
 			<ControlPanel
 				name={HapticDefinitionKey}
-				isToggleSelected={!isHapticsDisabled}
+				isToggleSelected={!isDisabled}
 				onIsToggledChanged={handleHapticsIsToggledChange}
 				settings={[
 					<SteppedSlider
@@ -90,7 +89,7 @@ export default function HapticControlPanel(props: Props) {
 						value={hapticsIntensityOptionIndex}
 						options={defaultHapticIntensityOptions}
 						onChange={(value) => handleHapticsIntensityChange(defaultHapticIntensityOptions, value)}
-						isDisabled={isHapticsDisabled}
+						isDisabled={isDisabled}
 					/>,
 				]}
 			/>

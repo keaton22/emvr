@@ -6,6 +6,7 @@ import { Server as websocketServer } from 'socket.io'
 import { MessageDefinition, PauseMessageDefinition } from '../../definitions/src/webSocketsApi/message'
 import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
 import { RoomDefinition, RoomActionKey } from '../../definitions/src/rooms/room'
+import { PauseDefinitionKey } from '../../definitions/src/stimuli/pause'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -149,6 +150,11 @@ io.on('connection', (socket) => {
 
 	// send a socket message for first render of the room home page
 	socket.emit('current room occupancy', roomsArray)
+
+    // 
+	socket.on(PauseDefinitionKey, (isPaused: Boolean) => {
+		socket.emit('pauseState', isPaused)
+	})
 })
 
 server.listen(port, () => {

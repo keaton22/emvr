@@ -18,16 +18,7 @@ export default function PauseButton(props: Props) {
 //  send a webSocket message to the listeners in each of the stimuli to pause the stimuli
   useEffect(() => {
     if (!isInitialRender.current) {
-        const pauseWebSocketMessage: PauseMessageDefinition = {
-            sender: 'PILOT',
-            recipient: 'PILOT',
-            action: 'REQUEST',
-            payload: {
-                ...defaultPauseDefinition,
-                isPaused: isPaused
-            } as PauseDefinition
-        }
-        webSocket?.emit(PauseDefinitionKey, pauseWebSocketMessage)
+        webSocket?.emit(PauseDefinitionKey, isPaused)
     } else {
         isInitialRender.current = false
     }

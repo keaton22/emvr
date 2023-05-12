@@ -16,22 +16,23 @@ import { useSessionStorage } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    roomId?: string
+	roomId?: string
 }
 
 export default function VisualControlPanel(props: Props) {
-	// let isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
-	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
+	const [isDisabled, setIsDisabled] = useState<boolean>(defaultVisualDefinition.isDisabled)
+	// save the previous state of isDisabled during pause event
+	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultVisualDefinition.isDisabled)
 	// make a state variable to track the index of the selected color (we will need this when working with the SteppedSlider)
 	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
 	const [debouncedVisualColor] = useDebounce(visualColor, 400)
-	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isVisualDisabled)
+	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isDisabled)
 
 	function handleVisualIsToggledChange(isSelected: boolean) {
-		setIsVisualDisabled(!isSelected)
+		setIsDisabled(!isSelected)
 	}
 
 	function handleVisualColorChange(options: ColorOptionsDefinition[], value: number) {
@@ -46,10 +47,10 @@ export default function VisualControlPanel(props: Props) {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
-                roomId: props.roomId,
+				roomId: props.roomId,
 				payload: {
 					...defaultVisualDefinition,
-					isDisabled: isVisualDisabled,
+					isDisabled: isDisabled,
 					color: debouncedVisualColor,
 				} as VisualDefinition,
 			}
@@ -58,22 +59,21 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isVisualDisabled, debouncedVisualColor])
+	}, [isDisabled, debouncedVisualColor])
 
 	props.webSocket?.on('pauseState', (isPaused: boolean) => {
 		if (isPaused) {
-			// set the current state of the toggle in session storage so that it can return on unpause
-			setSessionStorage(isVisualDisabled)
-			setIsVisualDisabled(isPaused)
+			setIsPreviouslyDisabled(isDisabled)
+			setIsDisabled(isPaused)
 		} else {
-			setIsVisualDisabled(sessionStorage)
+			setIsDisabled(isPreviouslyDisabled)
 		}
 	})
 
 	return (
 		<ControlPanel
 			name={VisualDefinitionKey}
-			isToggleSelected={!isVisualDisabled}
+			isToggleSelected={!isDisabled}
 			onIsToggledChanged={handleVisualIsToggledChange}
 			settings={[
 				<SteppedSlider
@@ -82,7 +82,7 @@ export default function VisualControlPanel(props: Props) {
 					value={visualColorOptionIndex}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
-					isDisabled={isVisualDisabled}
+					isDisabled={isDisabled}
 				/>,
 			]}
 		/>
