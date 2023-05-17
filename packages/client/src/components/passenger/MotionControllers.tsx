@@ -8,6 +8,7 @@ import { calculateDuration } from '~/utils/index'
 interface Props {
 	webSocket: Socket | null
 	speed: number
+    isPaused: boolean
 }
 
 interface gamepadHapticActuatorParams {
@@ -113,7 +114,7 @@ export default function MotionControllers(props: Props) {
 			?.hapticActuators[0] as gamepadHapticActuator
 		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
 
-		if (!currentHapticOptions.isDisabled) {
+		if (!currentHapticOptions.isDisabled && !props.isPaused) {
 			xrControllerHapticActuator.playEffect('dual-rumble', {
 				startDelay: 0,
 				duration: hapticDuration,

@@ -151,9 +151,9 @@ io.on('connection', (socket) => {
 	// send a socket message for first render of the room home page
 	socket.emit('current room occupancy', roomsArray)
 
-    // 
-	socket.on(PauseDefinitionKey, (isPaused: Boolean) => {
-		socket.emit('pauseState', isPaused)
+    // on pausing, send a socket message to the room to set the pause state for each stimuli
+	socket.on(PauseDefinitionKey, (isPaused: boolean, roomId: string) => {
+        io.to(`${roomId}`).emit('pauseState', isPaused)
 	})
 })
 

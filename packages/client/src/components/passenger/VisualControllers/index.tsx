@@ -11,13 +11,14 @@ interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	position: SpringValue<THREE.Vector3> | null
 	speed: number
+    isPaused: boolean
 }
 
 export default function VisualControllers(props: Props) {
 	const { webSocket, isInitialRender, speed } = props
 
 	const [isActive, setIsActive] = useState(false)
-	const [isPaused, setIsPaused] = useState(false)
+	const [isPaused, setIsPaused] = useState(props.isPaused)
 	const [visualOptions, setVisualOptions] = useState<VisualDefinition | null>(null)
 	const [color, setColor] = useState<number | string>(defaultVisualDefinition.color)
 	const [spherePosition] = useState(() => new Vector3())
@@ -49,13 +50,13 @@ export default function VisualControllers(props: Props) {
 	springApi.start()
 
 	function handleVisualToggle() {
-		if (visualOptions?.isDisabled) {
-			setIsPaused(true)
-		} else {
+		if (!visualOptions?.isDisabled && !props.isPaused) {
 			setIsActive(true)
 			setColor(Number('0x' + visualOptions?.color))
 			setIsPaused(false)
-		}
+        } else {
+            setIsPaused(true)
+		}    
 	}
 
 	webSocket?.on(VisualDefinitionKey, (message: MessageDefinition) => {
@@ -72,7 +73,7 @@ export default function VisualControllers(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [visualOptions])
+	}, [visualOptions, props.isPaused])
 
 	// Update the duration of time it will take for the sphere to reach the left and right spring position
 	// dependant on the state of the speed variable, causing the sphere to speed up and slow down upon speed change

@@ -11,20 +11,19 @@ import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'use-debounce'
-import { useSessionStorage } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
 	roomId?: string
+    isPaused: boolean
 }
 
 export default function HapticControlPanel(props: Props) {
+    const { isPaused } = props
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isDisabled, setIsDisabled] = useState<boolean>(defaultHapticDefinition.isDisabled)
-	// save the previous state of isDisabled during pause event
-	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultHapticDefinition.isDisabled)
 	// make a state variable to track the index of the selected intensity (we will need this when working with the SteppedSlider)
 	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<number>(
 		defaultHapticsIntensityOptionIndex
@@ -67,21 +66,13 @@ export default function HapticControlPanel(props: Props) {
 		}
 	}, [isDisabled, debouncedHapticsIntensity])
 
-	props.webSocket?.on('pauseState', (isPaused: boolean) => {
-		if (isPaused) {
-			setIsPreviouslyDisabled(isDisabled)
-			setIsDisabled(isPaused)
-		} else {
-			setIsDisabled(isPreviouslyDisabled)
-		}
-	})
-
 	return (
 		<div>
 			<ControlPanel
 				name={HapticDefinitionKey}
 				isToggleSelected={!isDisabled}
 				onIsToggledChanged={handleHapticsIsToggledChange}
+                isToggleDisabled={isPaused}
 				settings={[
 					<SteppedSlider
 						name="Haptic Intensity"
@@ -89,7 +80,7 @@ export default function HapticControlPanel(props: Props) {
 						value={hapticsIntensityOptionIndex}
 						options={defaultHapticIntensityOptions}
 						onChange={(value) => handleHapticsIntensityChange(defaultHapticIntensityOptions, value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || isPaused}
 					/>,
 				]}
 			/>

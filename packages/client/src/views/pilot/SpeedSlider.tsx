@@ -9,6 +9,7 @@ interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
     roomId?: string
+    isPaused: boolean
 }
 
 export default function SpeedSlider(props: Props) {
@@ -43,6 +44,7 @@ export default function SpeedSlider(props: Props) {
 			aria-label="Speed"
 			value={speed}
 			onChange={(value) => handleSpeedChange(value)}
+            isDisabled={props.isPaused}
 		/>
 	)
 }

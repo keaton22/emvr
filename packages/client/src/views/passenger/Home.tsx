@@ -12,20 +12,26 @@ import { PointLight } from 'three'
 import { RoomActionKey } from '@definitions/rooms/room'
 import { useParams } from 'react-router-dom'
 import { useTimeout } from 'usehooks-ts'
+import { defaultPauseDefinition, PauseDefinitionKey } from '@definitions/stimuli/pause'
 
 interface Props {
 	webSocket: Socket | null
 }
 
 export default function Home(props: Props) {
-    const { webSocket } = props
+	const { webSocket } = props
 	const { id } = useParams()
 	let isInitialRender = useRef(true)
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
+	const [isPaused, setIsPaused] = useState(defaultPauseDefinition.isPaused)
 
 	webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
 		setSpeedOptions(message.payload as SpeedDefinition)
+	})
+
+	webSocket?.on('pauseState', (isPaused: boolean) => {
+		setIsPaused(isPaused)
 	})
 
 	useTimeout(() => {
@@ -38,6 +44,8 @@ export default function Home(props: Props) {
 		}
 	})
 
+	console.log(isPaused)
+
 	return (
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
@@ -48,17 +56,20 @@ export default function Home(props: Props) {
 							webSocket={props.webSocket}
 							isImmersionStarted={isImmersionStarted}
 							speed={speedOptions.speed}
+							isPaused={isPaused}
 						/>
 					) : null}
 					<VisualControllers
 						webSocket={props.webSocket}
 						position={null}
 						speed={speedOptions.speed}
+						isPaused={isPaused}
 						isInitialRender={isInitialRender}
 					/>
 					<MotionControllers
 						webSocket={props.webSocket}
 						speed={speedOptions.speed}
+						isPaused={isPaused}
 					/>
 					<Environment
 						background={true}

@@ -14,6 +14,7 @@ interface Props {
 	webSocket: Socket | null
 	isImmersionStarted: boolean
 	speed: number
+    isPaused: boolean
 }
 
 export default function VirtualHeadphones(props: Props) {
@@ -61,7 +62,7 @@ export default function VirtualHeadphones(props: Props) {
 			setIsLeftOscillation(!isLeftOscillation)
 		},
 		// only activate the oscillation when the user has entered VR and the audio stimuli is enabled
-		props.isImmersionStarted && !audioOptions.isDisabled ? osciallationDuration : null
+		props.isImmersionStarted && !audioOptions.isDisabled && !props.isPaused ? osciallationDuration : null
 	)
 
 	return <>{/* Virtual Headphones */}</>

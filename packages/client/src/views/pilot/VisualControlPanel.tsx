@@ -17,22 +17,21 @@ interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
 	roomId?: string
+    isPaused: boolean
 }
 
 export default function VisualControlPanel(props: Props) {
+    const { isPaused } = props
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isDisabled, setIsDisabled] = useState<boolean>(defaultVisualDefinition.isDisabled)
-	// save the previous state of isDisabled during pause event
-	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultVisualDefinition.isDisabled)
 	// make a state variable to track the index of the selected color (we will need this when working with the SteppedSlider)
 	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
 	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
 	const [debouncedVisualColor] = useDebounce(visualColor, 400)
-	const [sessionStorage, setSessionStorage] = useSessionStorage('isPreviouslyDisabled', isDisabled)
 
 	function handleVisualIsToggledChange(isSelected: boolean) {
-		setIsDisabled(!isSelected)
+        setIsDisabled(!isSelected)
 	}
 
 	function handleVisualColorChange(options: ColorOptionsDefinition[], value: number) {
@@ -61,19 +60,11 @@ export default function VisualControlPanel(props: Props) {
 		}
 	}, [isDisabled, debouncedVisualColor])
 
-	props.webSocket?.on('pauseState', (isPaused: boolean) => {
-		if (isPaused) {
-			setIsPreviouslyDisabled(isDisabled)
-			setIsDisabled(isPaused)
-		} else {
-			setIsDisabled(isPreviouslyDisabled)
-		}
-	})
-
 	return (
 		<ControlPanel
 			name={VisualDefinitionKey}
-			isToggleSelected={!isDisabled}
+			isToggleSelected={!isDisabled && !isPaused}
+            isToggleDisabled={isPaused}
 			onIsToggledChanged={handleVisualIsToggledChange}
 			settings={[
 				<SteppedSlider
@@ -82,8 +73,8 @@ export default function VisualControlPanel(props: Props) {
 					value={visualColorOptionIndex}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
-					isDisabled={isDisabled}
-				/>,
+                    isDisabled={isDisabled || isPaused}
+                    />,
 			]}
 		/>
 	)

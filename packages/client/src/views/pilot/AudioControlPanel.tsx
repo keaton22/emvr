@@ -4,15 +4,18 @@ import ControlPanel from '~/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { AudioDefinition, AudioDefinitionKey, defaultAudioDefinition } from '@definitions/stimuli/audio'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { defaultPauseDefinition } from '@definitions/stimuli/pause'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
 	roomId?: string
+    isPaused: boolean
 }
 
 export default function AudioControlPanel(props: Props) {
+    const { isPaused } = props
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	// save the previous state of isDisabled during pause event
 	const [isPreviouslyDisabled, setIsPreviouslyDisabled] = useState<boolean>(defaultAudioDefinition.isDisabled)
@@ -55,20 +58,12 @@ export default function AudioControlPanel(props: Props) {
 		setVolume(value)
 	}
 
-	props.webSocket?.on('pauseState', (isPaused: boolean) => {
-		if (isPaused) {
-			setIsPreviouslyDisabled(isDisabled)
-			setIsDisabled(isPaused)
-		} else {
-			setIsDisabled(isPreviouslyDisabled)
-		}
-	})
-
 	return (
 		<div>
 			<ControlPanel
 				name={'AUDIO'}
-				isToggleSelected={!isDisabled}
+				isToggleSelected={!isDisabled && !isPaused}
+				isToggleDisabled={isPaused}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SmoothSlider
@@ -76,7 +71,7 @@ export default function AudioControlPanel(props: Props) {
 						aria-label="volume"
 						value={volume}
 						onChange={(value) => handleVolumeChange(value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || isPaused}
 					/>,
 				]}
 			/>
