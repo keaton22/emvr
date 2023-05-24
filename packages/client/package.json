@@ -9,6 +9,7 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
+		"@react-aria/accordion": "^3.0.0-alpha.17",
 		"@react-three/drei": "^9.32.5",
 		"@react-three/fiber": "^8.8.2",
 		"@react-three/xr": "^5.0.0",
