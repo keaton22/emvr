@@ -17,7 +17,7 @@ function Tab({ item, state }: TabDefinition) {
 				{...tabProps}
 				{...focusProps}
 				ref={ref}
-				className={`bg-emvr-gray-100 text-emvr-gray-400 font-poppins w-full cursor-pointer rounded-full px-8 py-4 text-center text-base font-semibold uppercase tracking-widest focus:outline-none 
+				className={`bg-emvr-gray-100 text-emvr-gray-400 font-poppins w-full cursor-pointer rounded-full px-8 py-4 text-center text-base font-semibold uppercase tracking-widest transition-colors hover:bg-gray-50 focus:outline-none
 				${isSelected ? 'text-emvr-green-500 shadow-emvr-inner-shadow' : 'hover:text-emvr-green-300 shadow-emvr-box-shadow'}`}
 			>
 				{isFocusVisible ? (
