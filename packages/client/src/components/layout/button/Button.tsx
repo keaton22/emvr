@@ -4,23 +4,16 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 export type ButtonVariantProps = VariantProps<typeof cvaButton>
 
+const btn = <button className="w-56 px-8 py-4 text-base font-semibold"></button>
+
 const cvaButton = cva('button font-poppins rounded-full uppercase', {
 	variants: {
 		intent: {
-			primary: [
-				'bg-emvr-green-400',
-				'hover:bg-emvr-green-500',
-				'shadow-emvr',
-				'px-8',
-				'py-4',
-				'text-base',
-				'font-semibold',
-				'tracking-widest',
-				'text-white',
-			],
+			primary: ['bg-emvr-green-400', 'hover:bg-emvr-green-500', 'shadow-emvr', 'tracking-widest', 'text-white'],
 		},
 		size: {
-			large: 'w-56',
+			large: 'w-56 px-8 py-4 text-base font-semibold',
+			small: 'w-36 px-6 py-3 text-xs font-light',
 			fullWidth: 'w-full',
 		},
 	},
