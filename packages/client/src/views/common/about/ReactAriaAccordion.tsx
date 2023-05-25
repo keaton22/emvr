@@ -10,7 +10,7 @@ import { Node } from '@react-types/shared'
 import { TreeProps } from 'react-stately'
 import { fetchJson } from '~/utils'
 import { AboutJsonDefinition } from '@definitions/layout/aboutJson'
-import { InfoCard } from '../card/infoCard/infoCard'
+import { InfoCard } from '../../common/infoCard'
 
 const aboutData: AboutJsonDefinition[] = await fetchJson('src/assets/data/aboutData.json')
 const whatIsData: AboutJsonDefinition[] = await fetchJson('src/assets/data/whatIsData.json')

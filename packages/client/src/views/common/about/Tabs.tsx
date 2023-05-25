@@ -43,7 +43,7 @@ function TabPanel({ state, ...props }: TabPanelDefinition) {
 	)
 }
 
-export function AriaTabs(props: TabsDefinition) {
+export default function Tabs(props: TabsDefinition) {
 	let state = useTabListState(props)
 	let ref = useRef(null)
 	let { tabListProps } = useTabList(props, state, ref)

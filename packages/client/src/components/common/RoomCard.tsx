@@ -1,4 +1,4 @@
-import { Button } from '../../button/Button'
+import { Button } from './Button'
 import { RoomIndicator } from './RoomIndicator'
 import { RoomCardDefinition } from '@definitions/layout/room'
 
