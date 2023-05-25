@@ -1,5 +1,8 @@
 import { Vector3 } from 'three'
 
+import { isAppleDevice } from '@react-aria/utils'
+import { isMac } from '@react-aria/utils'
+
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases
 export function calculateDuration(speed: number, maxDuration: number) {
@@ -16,4 +19,24 @@ export async function fetchJson(url: string) {
 	const response = await fetch(url)
 	const data = (await response).json()
 	return data
+}
+
+interface Event {
+	altKey: boolean
+	ctrlKey: boolean
+	metaKey: boolean
+}
+
+export function isNonContiguousSelectionModifier(e: Event) {
+	// Ctrl + Arrow Up/Arrow Down has a system wide meaning on macOS, so use Alt instead.
+	// On Windows and Ubuntu, Alt + Space has a system wide meaning.
+	return isAppleDevice() ? e.altKey : e.ctrlKey
+}
+
+export function isCtrlKeyPressed(e: Event) {
+	if (isMac()) {
+		return e.metaKey
+	}
+
+	return e.ctrlKey
 }
