@@ -9,6 +9,7 @@ import PassengerHome from '~/views/passenger/Home'
 
 export default function App() {
 	const [webSocket, setWebSocket] = useState<Socket | null>(null)
+	const [isWebSocketLoaded, setIsWebSocketLoaded] = useState<boolean>(false)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 
 	// detect if the user is using an XR device vs. using a "normal" device
@@ -32,9 +33,12 @@ export default function App() {
 	useEffect(() => {
 		const newWebSocket = io('http://localhost:5000')
 		setWebSocket(newWebSocket)
+		setIsWebSocketLoaded(true)
 		console.log('websocket connection established')
 		return () => {
 			newWebSocket.disconnect()
+			setWebSocket(null)
+			setIsWebSocketLoaded(false)
 		}
 	}, [setWebSocket])
 
