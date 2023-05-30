@@ -6,6 +6,8 @@ import { MessageDefinition, RoomPayloadDefinition } from '@definitions/webSocket
 
 interface Props {
 	webSocket: Socket | null
+	isWebSocketLoaded: boolean
+	isXrDevice: boolean
 }
 
 export default function Rooms(props: Props) {
