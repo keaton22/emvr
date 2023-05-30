@@ -22,17 +22,26 @@ export default function SpeedSlider(props: Props) {
 
 	useEffect(() => {
 		if (!isInitialRender.current) {
-			const speedWebSocketMessage: MessageDefinition = {
-				sender: 'PILOT',
-				recipient: 'SERVER',
-				action: 'REQUEST',
-                roomId: props.roomId,
-				payload: {
-					isDisabled: defaultSpeedDefinition.isDisabled,
-					speed: debouncedSpeed,
-				} as SpeedDefinition,
+			// if the roomId is not valid
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			}
-			props.webSocket?.emit(SpeedDefinitionKey, speedWebSocketMessage)
+			// if the roomId is valid
+			else {
+				const speedWebSocketMessage: MessageDefinition<SpeedKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						roomId: props.roomId,
+						data: {
+							isDisabled: defaultSpeedDefinition.isDisabled,
+							speed: debouncedSpeed,
+						} satisfies SpeedDefinition,
+					} satisfies StimuliPayloadDefinition<SpeedKeyDefinition>,
+				}
+				props.webSocket?.emit(SpeedKey, speedWebSocketMessage)
+			}
 		} else {
 			isInitialRender.current = false
 		}
