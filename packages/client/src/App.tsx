@@ -9,8 +9,26 @@ import PassengerHome from '~/views/passenger/Home'
 
 export default function App() {
 	const [webSocket, setWebSocket] = useState<Socket | null>(null)
+	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 
-	// Establish a WebSockets connection
+	// detect if the user is using an XR device vs. using a "normal" device
+	useEffect(() => {
+		function checkXrSessionSupport(): Promise<boolean> {
+			return new Promise<boolean>((resolve, reject) => {
+				if (navigator.xr) {
+					resolve(navigator.xr.isSessionSupported('immersive-vr'))
+				} else {
+					reject(false)
+				}
+			})
+		}
+		checkXrSessionSupport().then((xrSessionSupport) => {
+			setIsXrDevice(xrSessionSupport)
+			console.log('XR Session Support', xrSessionSupport)
+		})
+	}, [])
+
+	// establish a WebSockets connection
 	useEffect(() => {
 		const newWebSocket = io('http://localhost:5000')
 		setWebSocket(newWebSocket)
