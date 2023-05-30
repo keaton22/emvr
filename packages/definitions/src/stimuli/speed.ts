@@ -1,7 +1,8 @@
 import { StimuliDefinition } from './_stimuli'
 
-export const SpeedDefinitionKey = 'SPEED'
 export interface SpeedDefinition extends StimuliDefinition {
+export const SpeedKey = 'SPEED'
+export type SpeedKeyDefinition = typeof SpeedKey
 	speed: number
 }
 
