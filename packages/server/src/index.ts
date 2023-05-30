@@ -45,11 +45,85 @@ const rooms: RoomDefinition[] = [
 	},
 ]
 
-// construct a websockets message based on a particular stimuli type
-function createMessage(incomingMessage: MessageDefinition): MessageDefinition | undefined {
-	let outgoingMessage: MessageDefinition | undefined
+// let the client (pilot or passenger) connect or disconnect from a room
+function updateConnection(
+	socket: Socket,
+	shouldConnect: boolean,
+	sender: NounDefinition,
+	roomId: string,
+	callback: (success: boolean) => void
+) {
+	// track whether this function succeeds or fails
+	let success: boolean = false
+	// get the index of the 'room' from the 'rooms' array whose 'id' matches the incoming 'roomId'
+	let roomIndex: number = rooms.findIndex((room) => room.id === roomId)
 
-	// determine whether this is a 'request' or a 'response'
+	// if no 'room' has a matching 'id', throw an error and bail
+	if (roomIndex === -1) {
+		console.error(`no 'room' in the 'rooms' array has an 'id' matching '${roomId}'`)
+		return
+	}
+
+	// update the 'rooms' array based on the connection changes
+	switch (sender) {
+		case 'PASSENGER':
+			// if the incoming passenger wants to join this room, but there's already a passenger
+			// in this room, then don't allow the incoming passenger to join this room
+			if (shouldConnect === true && rooms[roomIndex].isPassengerConnected === true) {
+				console.error(
+					`A passenger tried to join room ${roomId}, but was blocked because there's already a passenger in this room!`
+				)
+				success = false
+			}
+			// if there is not already a passenger in this room, or if the current passenger is trying
+			// to leave the room, then allow the passenger to join or leave the room
+			else {
+				rooms[roomIndex].isPassengerConnected = shouldConnect
+				success = true
+			}
+			break
+		case 'PILOT':
+			// if the incoming pilot wants to join this room, but there's already a pilot
+			// in this room, then don't allow the incoming pilot to join this room
+			if (shouldConnect === true && rooms[roomIndex].isPilotConnected === true) {
+				console.error(
+					`A pilot tried to join room ${roomId}, but was blocked because there's already a pilot in this room!`
+				)
+				success = false
+			}
+			// if there is not already a pilot in this room, or if the current pilot is trying
+			// to leave the room, then allow the pilot to join or leave the room
+			else {
+				rooms[roomIndex].isPilotConnected = shouldConnect
+				success = true
+			}
+			break
+		default:
+			console.error("the 'sender' argument in the webSocket message is invalid")
+			break
+	}
+
+	// if there were no issues with the code above
+	if (success) {
+		// if 'shouldConnect' is true, connect the client to the room
+		if (shouldConnect) {
+			// forcefully disconnect from any previous rooms (just in case)
+			rooms.forEach((room) => {
+				socket.leave(room.id)
+			})
+			// join the desired room
+			socket.join(roomId)
+		}
+		// if 'shouldConnect' is false, disconnect the client from the room
+		else {
+			// leave the current room
+			socket.leave(roomId)
+		}
+	}
+
+	// tell the calling function whether this function ran successfully or not
+	callback(success)
+}
 	switch (incomingMessage.action) {
 		// if the last message was a 'request', then forward that 'request' to the 'passenger'
 		case 'REQUEST':
