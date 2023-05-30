@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Controllers, useController, XRController } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { HapticDefinition, HapticDefinitionKey, HapticIntensityOptionsDefinition } from '@definitions/stimuli/haptic'
+import {
+	HapticDefinition,
+	HapticKey,
+	HapticIntensityOptionsDefinition,
+	HapticKeyDefinition,
+} from '@definitions/stimuli/haptic'
 import { calculateDuration } from '~/utils/index'
 
 interface Props {
@@ -53,9 +58,9 @@ export default function MotionControllers(props: Props) {
 	}
 
 	// listen for new 'haptic' websocket messages
-	props.webSocket?.on(HapticDefinitionKey, (message: MessageDefinition) => {
+	props.webSocket?.on(HapticKey, (message: MessageDefinition<HapticKeyDefinition>) => {
 		// update the enabled or disabled state of the haptic
-		setHapticOptions(message.payload as HapticDefinition)
+		setHapticOptions(message.payload.data)
 	})
 
 	// when the haptic state has been changed (either to enabled or disabled)
