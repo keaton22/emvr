@@ -6,12 +6,10 @@ import { Socket } from 'socket.io-client'
 import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
 import VisualControllers from '~/components/passenger/VisualControllers'
 import MotionControllers from '~/components/passenger/MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { PointLight } from 'three'
-import { RoomActionKey } from '@definitions/rooms/room'
 import { useParams } from 'react-router-dom'
-import { useTimeout } from 'usehooks-ts'
+import { updateConnection, useBackButton } from '~/utils'
 
 interface Props {
 	webSocket: Socket | null
