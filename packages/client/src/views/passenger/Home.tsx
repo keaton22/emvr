@@ -46,6 +46,11 @@ export default function Home(props: Props) {
 		}
 	})
 
+	// listen for updates to the 'speed' stimuli
+	webSocket?.on(SpeedKey, (message: MessageDefinition<SpeedKeyDefinition>) => {
+		setSpeedOptions(message.payload.data)
+	})
+
 	return (
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
