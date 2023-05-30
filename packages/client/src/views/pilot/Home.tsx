@@ -1,12 +1,11 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import AudioControlPanel from './AudioControlPanel'
 import { useParams } from 'react-router-dom'
-import { RoomActionKey } from '@definitions/rooms/room'
 import HapticControlPanel from './HapticControlPanel'
 import VisualControlPanel from './VisualControlPanel'
 import SpeedSlider from './SpeedSlider'
-import { useTimeout } from 'usehooks-ts'
+import { updateConnection, useBackButton } from '~/utils'
 
 interface Props {
 	webSocket: Socket | null
