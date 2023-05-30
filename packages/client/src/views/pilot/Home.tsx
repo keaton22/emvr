@@ -13,11 +13,11 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
-	const { id } = useParams()
 
 	useTimeout(() => {
 		props.webSocket?.emit(RoomActionKey, 'JOIN', 'PILOT', id)
 	}, 500)
+	const { roomId } = useParams()
 
 	useEffect(() => {
 		window.onpopstate = () => {
