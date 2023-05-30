@@ -2,10 +2,11 @@ import {
 	defaultHapticDefinition,
 	defaultHapticIntensityOptions,
 	HapticDefinition,
-	HapticDefinitionKey,
+	HapticKey,
 	HapticIntensityOptionsDefinition,
+	HapticKeyDefinition,
 } from '@definitions/stimuli/haptic'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
 import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
