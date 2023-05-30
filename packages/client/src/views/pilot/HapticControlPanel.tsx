@@ -16,7 +16,7 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
-    roomId?: string
+	roomId: string | undefined
 }
 
 export default function HapticControlPanel(props: Props) {
