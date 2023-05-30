@@ -12,6 +12,7 @@ interface Props {
 
 export default function Rooms(props: Props) {
 	const [rooms, setRooms] = useState<RoomDefinition[]>([])
+	const [isPilot, setIsPilot] = useState<boolean>(!props.isXrDevice)
 
 	props.webSocket?.on('current room occupancy', (roomsArray: RoomDefinition[]) => {
 		setRoomArray(roomsArray)
