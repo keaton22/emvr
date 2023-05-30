@@ -43,23 +43,6 @@ export default function App() {
 		}
 	}, [setWebSocket])
 
-	return (
-		<div className="App">
-			<BrowserRouter>
-				<Routes>
-					<Route
-						path="/"
-						element={<Home webSocket={webSocket} />}
-					/>
-					<Route
-						path="rooms"
-						element={<RoomHomePage webSocket={webSocket} />}
-					>
-					</Route>
-                    <Route
-							path="rooms/:id"
-							element={<Room webSocket={webSocket} />}
-						/>
 	// determine if the page is finished loading yet
 	useEffect(() => {
 		// if we've determined if this device is an XR device or not, and
@@ -69,8 +52,43 @@ export default function App() {
 		}
 	}, [isXrDevice, webSocket])
 
-				</Routes>
-			</BrowserRouter>
-		</div>
-	)
+	// if we're still waiting on state stuff to load
+	if (!isViewLoaded) {
+		return <span>loading...</span>
+	}
+	// if all the state stuff has finished loading
+	else {
+		return (
+			<div className="App">
+				<BrowserRouter>
+					<Routes>
+						<Route
+							path="/"
+							element={<Home webSocket={webSocket} />}
+						/>
+						<Route
+							path="rooms"
+							element={
+								<Rooms
+									webSocket={webSocket}
+									isWebSocketLoaded={isWebSocketLoaded}
+									isXrDevice={isXrDevice as boolean}
+								/>
+							}
+						></Route>
+						<Route
+							path="rooms/:roomId"
+							element={
+								isXrDevice ? (
+									<PassengerHome webSocket={webSocket} />
+								) : (
+									<PilotHome webSocket={webSocket} />
+								)
+							}
+						/>
+					</Routes>
+				</BrowserRouter>
+			</div>
+		)
+	}
 }
