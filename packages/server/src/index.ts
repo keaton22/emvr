@@ -164,9 +164,6 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 	return outgoingMessage
 }
 
-app.get('/', (request, response) => {
-	response.send('<h1>Hello WebSockets!</h1>')
-})
 function createConnectionMessage(incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
 	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
 	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition>
@@ -248,75 +245,114 @@ function createRoomMessage(incomingMessage: MessageDefinition<RoomKeyDefinition>
 }
 
 // when a websockets client connects (hits the site)
-io.on('connection', (socket) => {
+io.on('connection', (socket: Socket) => {
 	console.log('client connected!')
 
-	// listen for incoming websockets messages
-	socket.onAny((event: StimuliDefinitionKey, incomingMessage: MessageDefinition) => {
-		// if the stimuli type of the incoming message isn't a valid stimuli type, throw an error
-		if (!defaultStimuliDefinitionKeyOptions.includes(event)) {
-			console.error("The websockets message 'event' parameter is not a valid StimuliDefinitionKey type")
-		}
-		// if the stimuli type is valid
-		else {
-			// construct a new websockets message to send to the 'passenger' or the 'pilot' (depending on who the 'sender' of this message was)
-			const outgoingMessage = createMessage(incomingMessage)
-			// send the constructed websockets message to the intended 'room' & 'recipient' using the same stimuli type 'key' ('event')
-			io.to(`${incomingMessage.roomId}`).emit(event, outgoingMessage)
-			console.log(event, outgoingMessage)
-		}
+	// AUDIO
+	socket.on(AudioKey, (incomingMessage: MessageDefinition<StimuliKeyDefinition>) => {
+		// construct the outgoingMessage
+		const outgoingMessage = createStimuliMessage(AudioKey, incomingMessage)
+		// send the outgoingMessage
+		io.to(`${outgoingMessage.payload.roomId}`).emit(AudioKey, outgoingMessage)
 	})
 
-	socket.on(RoomActionKey, (action: string, sender: string, roomId: string) => {
-		// find the correct room based on the array value starting at 0
-		const currentRoom = roomsArray[Number(roomId) - 1]
-		switch (action) {
-			// determine if the user is joining or disconnecting from a room
-			case 'JOIN':
-				// first, disconnect from any previous room if not already disconnected
-				roomsArray.forEach((room) => {
-					socket.leave(room.roomId)
-				})
-				// then join the room as specified in the URL params
-				socket.join(`${roomId}`)
-				// determine if the sender is a PILOT or PASSENGER and set the occupancy value to true
-				switch (sender) {
-					case 'PASSENGER':
-						currentRoom.isPassengerConnected = true
-						break
-					case 'PILOT':
-						currentRoom.isPilotConnected = true
-						break
-					default:
-						console.error(
-							"the second 'sender' argument in the webSocket message does not fit the required params"
-						)
-				}
-				break
-			case 'DISCONNECT':
-				// leave the room as specified in the URL params
-				socket.leave(roomId)
-				switch (sender) {
-					case 'PASSENGER':
-						currentRoom.isPassengerConnected = false
-						break
-					case 'PILOT':
-						currentRoom.isPilotConnected = false
-						break
-					default:
-						console.error(
-							"the second 'sender' argument in the webSocket message does not fit the required params"
-						)
-				}
-				break
-			default:
-				console.error("the first 'action' argument in the webSocket message does not fit the required params")
-		}
-		socket.emit('current room occupancy', roomsArray)
+	// VISUAL
+	socket.on(VisualKey, (incomingMessage: MessageDefinition<StimuliKeyDefinition>) => {
+		// construct the outgoingMessage
+		const outgoingMessage = createStimuliMessage(VisualKey, incomingMessage)
+		// send the outgoingMessage
+		io.to(`${outgoingMessage.payload.roomId}`).emit(VisualKey, outgoingMessage)
 	})
 
-	// send a socket message for first render of the room home page
-	socket.emit('current room occupancy', roomsArray)
+	// HAPTICS
+	socket.on(HapticKey, (incomingMessage: MessageDefinition<StimuliKeyDefinition>) => {
+		// construct the outgoingMessage
+		const outgoingMessage = createStimuliMessage(HapticKey, incomingMessage)
+		// send the outgoingMessage
+		io.to(`${outgoingMessage.payload.roomId}`).emit(HapticKey, outgoingMessage)
+	})
+
+	// SPEED
+	socket.on(SpeedKey, (incomingMessage: MessageDefinition<StimuliKeyDefinition>) => {
+		// construct the outgoingMessage
+		const outgoingMessage = createStimuliMessage(SpeedKey, incomingMessage)
+		// send the outgoingMessage
+		io.to(`${outgoingMessage.payload.roomId}`).emit(SpeedKey, outgoingMessage)
+	})
+
+	// CONNECTION
+	socket.on(
+		ConnectionKey,
+		(
+			incomingMessage: MessageDefinition<ConnectionKeyDefinition>,
+			callback: (outgoingMessage: MessageDefinition<ConnectionKeyDefinition>) => void
+		) => {
+			// create a variable to track whether this message is asking to 'connect' or 'disconnect'
+			const shouldConnect = incomingMessage.action === 'CONNECT'
+			// update the client's connection to the server based on the contents of the incomingMessage
+			updateConnection(
+				socket,
+				shouldConnect,
+				incomingMessage.sender,
+				incomingMessage.payload.roomId,
+				(wasConnectionUpdateSuccessful) => {
+					// if were any issues with the connection updates
+					if (!wasConnectionUpdateSuccessful) {
+						// construct an error message to send back to the original sender
+						const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
+							sender: 'SERVER',
+							recipient: incomingMessage.sender,
+							action: 'ERROR',
+							payload: incomingMessage.payload,
+						}
+						// send the error message
+						callback(outgoingMessage)
+					}
+					// if there were no issues with the connection updates
+					else {
+						// construct the outgoingMessage
+						const outgoingConnectionMessage = createConnectionMessage(incomingMessage)
+						// send the outgoingMessage back to the original sender as a confirmation
+						callback(outgoingConnectionMessage)
+						console.log(
+							`Just sent a 'connection' message to the ${outgoingConnectionMessage.recipient}!`,
+							outgoingConnectionMessage
+						)
+						// construct a 'rooms' message (this will be sent to the 'Rooms' page to update the room occupancy data)
+						const outgoingRoomMessage = createRoomMessage({
+							sender: 'PILOT',
+							recipient: 'SERVER',
+							action: 'LIST',
+							payload: {
+								rooms: rooms,
+							} satisfies RoomPayloadDefinition,
+						})
+						// send the outgoingRoomMessage to anyone viewing the 'Rooms' page
+						io.emit(RoomKey, outgoingRoomMessage)
+						console.log("Just sent a 'rooms' message to the any clients on the 'Rooms' page!")
+					}
+				}
+			)
+		}
+	)
+
+	// ROOMS
+	socket.on(
+		RoomKey,
+		(
+			incomingMessage: MessageDefinition<RoomKeyDefinition>,
+			callback: (outgoingMessage: MessageDefinition<RoomKeyDefinition>) => void
+		) => {
+			// construct the outgoingMessage
+			const outgoingMessage = createRoomMessage(incomingMessage)
+			// send the outgoingMessage back to the original sender as a confirmation
+			callback(outgoingMessage)
+		}
+	)
+})
+
+app.get('/', (request, response) => {
+	response.send('<h1>Hello WebSockets!</h1>')
 })
 
 server.listen(port, () => {
