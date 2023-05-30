@@ -7,8 +7,11 @@ export interface MessageDefinition {
 	action: Verb
     roomId?: string
 	payload: StimuliDefinition
+export type NounDefinition = 'PILOT' | 'SERVER' | 'PASSENGER'
+export type DefaultVerbsDefinition = 'ERROR'
+export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
+export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
+export type RoomVerbDefinition = 'LIST' | DefaultVerbsDefinition
 }
 
 // DEFAULTS
-export type Noun = 'PILOT' | 'SERVER' | 'PASSENGER'
-export type Verb = 'REQUEST' | 'RESPOND'
