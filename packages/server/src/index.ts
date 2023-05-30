@@ -124,39 +124,128 @@ function updateConnection(
 	// tell the calling function whether this function ran successfully or not
 	callback(success)
 }
+
+function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage: MessageDefinition<typeof stimuliKey>) {
+	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
+	let outgoingMessage: MessageDefinition<typeof stimuliKey>
+
+	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
 	switch (incomingMessage.action) {
-		// if the last message was a 'request', then forward that 'request' to the 'passenger'
+		// if it's a 'request', then it came from the 'pilot', and it's going to the 'passenger'
 		case 'REQUEST':
 			outgoingMessage = {
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
-		// if the last message was a 'response', then forward that 'response' to the 'pilot'
+		// if it's a 'respond', then it came from the 'passenger', and it's going to the 'pilot'
 		case 'RESPOND':
 			outgoingMessage = {
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-				roomId: incomingMessage.roomId,
 				payload: incomingMessage.payload,
 			}
 			break
-		// if the last message didn't use a valid action, then throw an error
+		// else, it's an error
 		default:
 			console.error("The 'action' sent in the websocket message isn't valid")
+			// create a custom error message to send back to the original sender
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'ERROR',
+				payload: incomingMessage.payload,
+			}
 			break
 	}
-	// return the message
 	return outgoingMessage
 }
 
 app.get('/', (request, response) => {
 	response.send('<h1>Hello WebSockets!</h1>')
 })
+function createConnectionMessage(incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
+	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
+	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition>
+
+	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
+	switch (incomingMessage.action) {
+		// if it's a 'connect', then it's heading back to the original sender for confirmation
+		case 'CONNECT':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'CONNECT',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+				},
+			}
+			break
+		// if it's a 'disconnect', then it's heading back to the original sender for confirmation
+		case 'DISCONNECT':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'DISCONNECT',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+				},
+			}
+			break
+		// else, it's an error
+		default:
+			console.error("The 'action' sent in the websocket message isn't valid")
+			// create a custom error message to send back to the original sender
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'ERROR',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+				},
+			}
+			break
+	}
+	return outgoingMessage
+}
+
+function createRoomMessage(incomingMessage: MessageDefinition<RoomKeyDefinition>) {
+	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
+	let outgoingMessage: MessageDefinition<RoomKeyDefinition>
+
+	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
+	switch (incomingMessage.action) {
+		// if it's a 'list', then it's heading back to the original sender with the 'rooms' data
+		case 'LIST':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'LIST',
+				payload: {
+					rooms: rooms,
+				},
+			}
+			break
+		// else, it's an error
+		default:
+			console.error("The 'action' sent in the websocket message isn't valid")
+			// create a custom error message to send back to the original sender
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'ERROR',
+				payload: {
+					// pass an empty array to satisfy the 'RoomPayloadDefinition' requirements
+					rooms: [],
+				},
+			}
+			break
+	}
+	return outgoingMessage
+}
 
 // when a websockets client connects (hits the site)
 io.on('connection', (socket) => {
