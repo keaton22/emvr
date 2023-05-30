@@ -22,17 +22,27 @@ export default function Home(props: Props) {
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
-	webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
-		setSpeedOptions(message.payload as SpeedDefinition)
-	})
-
-	useTimeout(() => {
-		webSocket?.emit(RoomActionKey, 'JOIN', 'PASSENGER', id)
-	}, 500)
-
+	// when the page loads, send a websocket message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
-		window.onpopstate = () => {
-			webSocket?.emit(RoomActionKey, 'DISCONNECT', 'PASSENGER', id)
+		// if the roomId is not valid
+		if (roomId === undefined) {
+			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+		}
+		// if the roomId is valid
+		else {
+			updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'CONNECT')
+		}
+	}, [roomId])
+
+	// when leaving the page, send a websocket message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
+	useBackButton(() => {
+		// if the roomId is not valid
+		if (roomId === undefined) {
+			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+		}
+		// if the roomId is valid
+		else {
+			updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'DISCONNECT')
 		}
 	})
 
