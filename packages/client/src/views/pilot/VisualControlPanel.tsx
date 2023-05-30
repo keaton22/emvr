@@ -1,11 +1,12 @@
 import {
-	VisualDefinitionKey,
+	VisualKey,
 	VisualDefinition,
 	defaultVisualDefinition,
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
+	VisualKeyDefinition,
 } from '@definitions/stimuli/visual'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
 import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
