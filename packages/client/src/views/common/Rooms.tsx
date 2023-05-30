@@ -14,9 +14,6 @@ export default function Rooms(props: Props) {
 	const [rooms, setRooms] = useState<RoomDefinition[]>([])
 	const [isPilot, setIsPilot] = useState<boolean>(!props.isXrDevice)
 
-	props.webSocket?.on('current room occupancy', (roomsArray: RoomDefinition[]) => {
-		setRoomArray(roomsArray)
-		console.log('room data', roomsArray)
 	// once the websocket connection is established, get the list of 'rooms' (which includes the room occupancy data)
 	useEffect(() => {
 		// if the websockets connection has not been established, throw an error
@@ -46,6 +43,10 @@ export default function Rooms(props: Props) {
 			console.log('requesting rooms...')
 		}
 	}, [props.isWebSocketLoaded])
+
+	// listen for any updates to the 'rooms' occupancy data
+	props.webSocket?.on(RoomKey, (message: MessageDefinition<RoomKeyDefinition>) => {
+		setRooms(message.payload.rooms)
 	})
 
 	return (
