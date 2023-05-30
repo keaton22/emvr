@@ -52,44 +52,42 @@ export default function Rooms(props: Props) {
 	return (
 		<div>
 			<h4 id="title">Hi, I am your room page! ⭐</h4>
-			{/* must reload to see updated status */}
-            {/* wont load unless in a ternary expression due to original state before webSocket data gets through */}
-			{roomArray ? (
-				<>
-					<div className="mt-5">
-						<Link to={`${roomArray[0].roomId}`}>
-							<button>Start Session {roomArray[0].roomId}</button>
-						</Link>
-						<h1>Is Passenger Connected: {`${roomArray[0].isPassengerConnected}`}</h1>
-						<h1>Is Pilot Connected: {`${roomArray[0].isPilotConnected}`}</h1>
-					</div>
+			{rooms.length > 0
+				? // if the rooms array isn't empty, list the rooms in that array in the UI
+				  rooms.map((room, index) => {
+						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
+						let isRoomOpen: boolean = false
+						// if the user is a pilot and there is not already a pilot in this room, let the room be open
+						if (isPilot && !room.isPilotConnected) {
+							isRoomOpen = true
+						}
+						// if the user is a passenger and there is not already a passenger in this room, let the room be open
+						if (!isPilot && !room.isPassengerConnected) {
+							isRoomOpen = true
+						}
+						// in all other cases, this room is closed and not eligible for connection
+						// by the current user (because the variable has a default value of 'false')
 
-					<div className="mt-5">
-						<Link to={`${roomArray[1].roomId}`}>
-							<button>Start Session {roomArray[1].roomId}</button>
-						</Link>
-						<h1>Is Passenger Connected: {`${roomArray[1].isPassengerConnected}`}</h1>
-						<h1>Is Pilot Connected: {`${roomArray[1].isPilotConnected}`}</h1>
-					</div>
-
-					<div className="mt-5">
-						<Link to={`${roomArray[2].roomId}`}>
-							<button>Start Session {roomArray[2].roomId}</button>
-						</Link>
-						<h1>Is Passenger Connected: {`${roomArray[2].isPassengerConnected}`}</h1>
-						<h1>Is Pilot Connected: {`${roomArray[2].isPilotConnected}`}</h1>
-					</div>
-
-					<div className="mt-5">
-						<Link to={`${roomArray[3].roomId}`}>
-							<button>Start Session {roomArray[3].roomId}</button>
-						</Link>
-						<h1>Is Passenger Connected: {`${roomArray[3].isPassengerConnected}`}</h1>
-						<h1>Is Pilot Connected: {`${roomArray[3].isPilotConnected}`}</h1>
-					</div>
-				</>
-			) : // a loading state could be placed here
-			null}
+						return (
+							<div
+								key={`room${index}`}
+								className="mt-5"
+							>
+								<Link to={`${room.id}`}>
+									<button
+										disabled={!isRoomOpen}
+										className={isRoomOpen ? '' : 'text-gray-400 line-through'}
+									>
+										Start Session {room.id}
+									</button>
+								</Link>
+								<h1>Is Passenger Connected: {`${room.isPassengerConnected}`}</h1>
+								<h1>Is Pilot Connected: {`${room.isPilotConnected}`}</h1>
+							</div>
+						)
+				  })
+				: // if the rooms array is empty, show a loading state (because we're probably waiting on the rooms to load)
+				  null}
 		</div>
 	)
 }
