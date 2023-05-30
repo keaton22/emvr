@@ -39,6 +39,11 @@ export default function Home(props: Props) {
 		}
 	})
 
+	// if the roomId is invalid, show the equivalent of a 404 page
+	if (roomId === undefined) {
+		return <span>Invalid Room</span>
+	}
+
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
