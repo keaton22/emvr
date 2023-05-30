@@ -2,10 +2,15 @@ import * as dotenv from 'dotenv'
 dotenv.config()
 import express, { Application } from 'express'
 import { createServer } from 'http'
-import { Server as websocketServer } from 'socket.io'
-import { MessageDefinition } from '../../definitions/src/webSocketsApi/message'
-import { defaultStimuliDefinitionKeyOptions, StimuliDefinitionKey } from '../../definitions/src/stimuli/_stimuli'
-import { RoomDefinition, RoomActionKey } from '../../definitions/src/rooms/room'
+import { Socket, Server as websocketServer } from 'socket.io'
+import { MessageDefinition, NounDefinition, RoomPayloadDefinition } from '../../definitions/src/webSocketsApi/message'
+import { AudioKey } from '../../definitions/src/stimuli/audio'
+import { VisualKey } from '../../definitions/src/stimuli/visual'
+import { HapticKey } from '../../definitions/src/stimuli/haptic'
+import { SpeedKey } from '../../definitions/src/stimuli/speed'
+import { StimuliKeyDefinition } from '../../definitions/src/stimuli/_stimuli'
+import { ConnectionKeyDefinition, ConnectionKey } from '../../definitions/src/connection/_connection'
+import { RoomDefinition, RoomKey, RoomKeyDefinition, defaultRoomDefinition } from '../../definitions/src/rooms/room'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
