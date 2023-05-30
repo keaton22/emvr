@@ -2,8 +2,8 @@ import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
-import { AudioDefinition, AudioDefinitionKey, defaultAudioDefinition } from '@definitions/stimuli/audio'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { AudioDefinition, AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '@definitions/stimuli/audio'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
