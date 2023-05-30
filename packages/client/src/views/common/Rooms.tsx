@@ -17,6 +17,35 @@ export default function Rooms(props: Props) {
 	props.webSocket?.on('current room occupancy', (roomsArray: RoomDefinition[]) => {
 		setRoomArray(roomsArray)
 		console.log('room data', roomsArray)
+	// once the websocket connection is established, get the list of 'rooms' (which includes the room occupancy data)
+	useEffect(() => {
+		// if the websockets connection has not been established, throw an error
+		if (!props.isWebSocketLoaded) {
+			console.warn('The WebSockets connection has not been established yet!')
+		}
+		// if the websockets connection has been established
+		else {
+			// construct the request
+			const outgoingMessage: MessageDefinition<RoomKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'LIST',
+				payload: {
+					// the 'rooms' property on the 'RoomPayloadDefinition' is required, but it's only ever actually
+					// utilized by the server (for when the server sends the client the room occupancy data),
+					// so we're just going to pass an empty array to shoddily satisfy this requirement
+					rooms: [],
+				} satisfies RoomPayloadDefinition,
+			}
+			// send the request
+			props.webSocket?.emit(RoomKey, outgoingMessage, (incomingMessage: MessageDefinition<RoomKeyDefinition>) => {
+				// update the 'rooms' state with the incoming response data
+				setRooms(incomingMessage.payload.rooms)
+				console.log('incoming rooms message!', incomingMessage)
+			})
+			console.log('requesting rooms...')
+		}
+	}, [props.isWebSocketLoaded])
 	})
 
 	return (
