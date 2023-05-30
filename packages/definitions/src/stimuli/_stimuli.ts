@@ -10,9 +10,3 @@ export type StimuliKeyDefinition = AudioKeyDefinition | VisualKeyDefinition | Ha
 }
 
 // DEFAULTS
-export const defaultStimuliDefinitionKeyOptions: StimuliDefinitionKey[] = [
-	AudioDefinitionKey,
-	VisualDefinitionKey,
-	HapticDefinitionKey,
-	SpeedDefinitionKey,
-]
