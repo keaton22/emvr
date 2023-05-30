@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { Socket } from 'socket.io-client'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { SpeedDefinitionKey, SpeedDefinition, defaultSpeedDefinition } from '@definitions/stimuli/speed'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
+import { SpeedKey, SpeedDefinition, defaultSpeedDefinition, SpeedKeyDefinition } from '@definitions/stimuli/speed'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { useDebounce } from 'usehooks-ts'
 
