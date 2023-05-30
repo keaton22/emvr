@@ -1,7 +1,15 @@
-export const RoomActionKey = 'JOIN OR DISCONNECT FROM ROOM'
-
+// TYPES
+export const RoomKey = 'ROOM'
+export type RoomKeyDefinition = typeof RoomKey
 export interface RoomDefinition {
-	roomId: string
+	id: string
 	isPilotConnected: boolean
 	isPassengerConnected: boolean
+}
+
+// DEFAULTS
+export const defaultRoomDefinition: RoomDefinition = {
+	id: '',
+	isPilotConnected: false,
+	isPassengerConnected: false,
 }
