@@ -4,8 +4,8 @@ import { HapticKeyDefinition } from './haptic'
 import { SpeedKeyDefinition } from './speed'
 
 // TYPES
-export interface StimuliDefinition {
 export type StimuliKeyDefinition = AudioKeyDefinition | VisualKeyDefinition | HapticKeyDefinition | SpeedKeyDefinition
+export interface StimuliBaseDefinition {
 	isDisabled: boolean
 }
 

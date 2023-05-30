@@ -1,9 +1,9 @@
-import { StimuliDefinition } from './_stimuli'
+import { StimuliBaseDefinition } from './_stimuli'
 
 // TYPES
-export interface AudioDefinition extends StimuliDefinition {
 export const AudioKey = 'AUDIO'
 export type AudioKeyDefinition = typeof AudioKey
+export interface AudioDefinition extends StimuliBaseDefinition {
 	volume: number
 }
 
