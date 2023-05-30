@@ -1,12 +1,11 @@
 import './App.css'
-import Redirect from '~/views/common/Redirect'
 import { useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
-import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import RoomHomePage from '~/views/common/Rooms'
 import Home from '~/views/common/Home'
-import Room from '~/views/common/Room'
+import Rooms from '~/views/common/Rooms'
+import PilotHome from '~/views/pilot/Home'
+import PassengerHome from '~/views/passenger/Home'
 
 export default function App() {
 	const [webSocket, setWebSocket] = useState<Socket | null>(null)
