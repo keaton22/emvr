@@ -11,6 +11,7 @@ export default function App() {
 	const [webSocket, setWebSocket] = useState<Socket | null>(null)
 	const [isWebSocketLoaded, setIsWebSocketLoaded] = useState<boolean>(false)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
+	const [isViewLoaded, setIsViewLoaded] = useState<boolean>(false)
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -59,6 +60,14 @@ export default function App() {
 							path="rooms/:id"
 							element={<Room webSocket={webSocket} />}
 						/>
+	// determine if the page is finished loading yet
+	useEffect(() => {
+		// if we've determined if this device is an XR device or not, and
+		// the websocket connection has been established
+		if (isXrDevice !== null && webSocket !== null) {
+			setIsViewLoaded(true)
+		}
+	}, [isXrDevice, webSocket])
 
 				</Routes>
 			</BrowserRouter>
