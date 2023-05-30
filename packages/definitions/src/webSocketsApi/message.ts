@@ -7,17 +7,43 @@ import { HapticDefinition, HapticKeyDefinition } from '../stimuli/haptic'
 import { SpeedDefinition, SpeedKeyDefinition } from '../stimuli/speed'
 
 // TYPES
-export interface MessageDefinition {
-	sender: Noun
-	recipient: Noun
-	action: Verb
-    roomId?: string
-	payload: StimuliDefinition
 export type NounDefinition = 'PILOT' | 'SERVER' | 'PASSENGER'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
 export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
 export type RoomVerbDefinition = 'LIST' | DefaultVerbsDefinition
+export interface MessageDefinition<MessageKey> {
+	sender: NounDefinition
+	recipient: NounDefinition
+	// if this is a message related to 'stimuli'
+	action: MessageKey extends StimuliKeyDefinition
+		? // only allow 'stimuli' verbs
+		  StimuliVerbDefinition
+		: // if this is a message related to a user's 'connection' to a room
+		MessageKey extends ConnectionKeyDefinition
+		? // only allow 'connection' verbs
+		  ConnectionVerbDefinition
+		: // if this is a message related to the occupancy of the 'rooms'
+		MessageKey extends RoomKeyDefinition
+		? // only allow 'room' verbs
+		  RoomVerbDefinition
+		: // else throw an error
+		  never
+	// if this is a message related to 'stimuli'
+	payload: MessageKey extends StimuliKeyDefinition
+		? // force the payload to a 'stimuli' payload
+		  StimuliPayloadDefinition<MessageKey>
+		: // if this is a message related to a user's 'connection' to a room
+		MessageKey extends ConnectionKeyDefinition
+		? // force the payload to a 'connection' payload
+		  ConnectionPayloadDefinition
+		: // if this is a message related to the occupancy of the 'rooms'
+		MessageKey extends RoomKeyDefinition
+		? // force the payload to a 'room' payload
+		  RoomPayloadDefinition
+		: // else throw an error
+		  never
+}
 interface PayloadBaseDefinition {}
 export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinition {
 	roomId: string
