@@ -44,28 +44,29 @@ export default function Home(props: Props) {
 		return <span>Invalid Room</span>
 	}
 
+	// if there are no issues, load the pilot controls
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
 			<VisualControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
-				roomId={id}
+				roomId={roomId}
 			/>
 			<AudioControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
-				roomId={id}
+				roomId={roomId}
 			/>
 			<HapticControlPanel
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
-				roomId={id}
+				roomId={roomId}
 			/>
 			<SpeedSlider
 				isInitialRender={isInitialRender}
 				webSocket={props.webSocket}
-				roomId={id}
+				roomId={roomId}
 			/>
 		</div>
 	)
