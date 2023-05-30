@@ -5,6 +5,7 @@ import {
 	MessageDefinition,
 	NounDefinition,
 } from '@definitions/webSocketsApi/message'
+import { useEffect } from 'react'
 import { Socket } from 'socket.io-client'
 import { Vector3 } from 'three'
 
@@ -76,4 +77,14 @@ export function updateConnection(
 			)
 		}
 	})
+}
+
+// create a custom hook that fires when the user clicks the browser's back button
+export function useBackButton(callback: () => void) {
+	useEffect(() => {
+		window.addEventListener('popstate', callback)
+	})
+	return () => {
+		window.removeEventListener('popstate', () => {})
+	}
 }
