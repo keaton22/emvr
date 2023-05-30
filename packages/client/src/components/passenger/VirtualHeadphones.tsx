@@ -4,8 +4,8 @@ import toneAsset from '@assets/sounds/tone/tone.mp3'
 import { useInterval } from 'usehooks-ts'
 import { calculateDuration } from '~/utils'
 import { useState, useEffect } from 'react'
-import { defaultAudioDefinition } from '@definitions/stimuli/audio'
-import { AudioDefinitionKey } from '@definitions/stimuli/audio'
+import { AudioKeyDefinition, defaultAudioDefinition } from '@definitions/stimuli/audio'
+import { AudioKey } from '@definitions/stimuli/audio'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { AudioDefinition } from '@definitions/stimuli/audio'
 import { defaultSpeedDefinition } from '@definitions/stimuli/speed'
@@ -30,9 +30,9 @@ export default function VirtualHeadphones(props: Props) {
 	const [audioOptions, setAudioOptions] = useState<AudioDefinition>(defaultAudioDefinition)
 
 	// listen for incoming 'audio' websocket messages
-	props.webSocket?.on(AudioDefinitionKey, (message: MessageDefinition) => {
+	props.webSocket?.on(AudioKey, (message: MessageDefinition<AudioKeyDefinition>) => {
 		// update the state of the audioOptions
-		setAudioOptions(message.payload as AudioDefinition)
+		setAudioOptions(message.payload.data)
 	})
 
 	// listen for changes to the 'speed'
