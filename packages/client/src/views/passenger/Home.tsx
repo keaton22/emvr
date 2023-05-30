@@ -51,6 +51,11 @@ export default function Home(props: Props) {
 		setSpeedOptions(message.payload.data)
 	})
 
+	// if the roomId is invalid, show the equivalent of a 404 page
+	if (roomId === undefined) {
+		return <span>Invalid Room</span>
+	}
+
 	return (
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
