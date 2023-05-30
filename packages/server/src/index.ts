@@ -17,7 +17,7 @@ const io = new websocketServer(server, {
 	},
 })
 
-export const roomsArray: RoomDefinition[] = [
+const rooms: RoomDefinition[] = [
 	{
 		roomId: '1',
 		isPassengerConnected: false,
