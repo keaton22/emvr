@@ -19,24 +19,24 @@ const io = new websocketServer(server, {
 
 const rooms: RoomDefinition[] = [
 	{
-		roomId: '1',
 		isPassengerConnected: false,
 		isPilotConnected: false,
+		id: '1',
 	},
 	{
-		roomId: '2',
 		isPassengerConnected: false,
 		isPilotConnected: false,
+		id: '2',
 	},
 	{
-		roomId: '3',
 		isPassengerConnected: false,
 		isPilotConnected: false,
+		id: '3',
 	},
 	{
-		roomId: '4',
 		isPassengerConnected: false,
 		isPilotConnected: false,
+		id: '4',
 	},
 ]
 
