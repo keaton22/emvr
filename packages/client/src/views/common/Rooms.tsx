@@ -8,8 +8,8 @@ interface Props {
 	webSocket: Socket | null
 }
 
-	const [roomArray, setRoomArray] = useState<RoomDefinition[]>(null!)
 export default function Rooms(props: Props) {
+	const [rooms, setRooms] = useState<RoomDefinition[]>([])
 
 	props.webSocket?.on('current room occupancy', (roomsArray: RoomDefinition[]) => {
 		setRoomArray(roomsArray)
