@@ -1,10 +1,46 @@
 import { type NextPage } from 'next'
+import { useEffect, useState } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
+import Pusher from 'pusher-js'
 import { api } from '~/utils/api'
 
 const Home: NextPage = () => {
 	const hello = api.example.hello.useQuery({ text: 'from tRPC' })
+    const [testData, setTestData] = useState('')
+
+    // suggested solution so that multiple connections aren't created for one user
+    // https://support.pusher.com/hc/en-us/articles/4412005664273
+    useEffect(() => {
+            // insert non-null assertion for env variables
+            const pusher = new Pusher(process.env.NEXT_PUBLIC_KEY!, {
+                cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+            })
+
+            let channel = pusher.subscribe('my-channel')
+            
+            // * Update ts
+            channel.bind('my-event', function (data: any) {
+                console.log('data', JSON.stringify(data))
+            })
+    }, [])
+    
+    async function pushData(data: any) {
+        const res = await fetch('/api/pusher', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        if (!res.ok) {
+            console.error('failed to push data')
+        } else {
+            console.log(res)
+        }
+    }
+    
+    pushData(2)
 
 	return (
 		<>
