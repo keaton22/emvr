@@ -1,7 +1,8 @@
 import Pusher from 'pusher'
+import type { NextRequest, NextResponse } from 'next/server';
 // import Channels from 'pusher'
 
-const channels = new Pusher({
+const pusher = new Pusher({
 	appId: process.env.APP_ID!,
 	key: process.env.NEXT_PUBLIC_KEY!,
 	secret: process.env.SECRET!,
@@ -9,11 +10,13 @@ const channels = new Pusher({
 	useTLS: true,
 })
 
-export default function handler(req: any, res: any) {
+export default async function handler(req: any, res: any) {
 	const data = req.body
-	channels.trigger('my-channel', 'my-event', {
-		message: 'hello world',
+
+	await pusher.trigger('my-channel', 'my-event', {
         data: data
 	})
-    res.status(200).send('status ok')
+
+    res.status(200).json({ message: 'completed'})
 }
+
