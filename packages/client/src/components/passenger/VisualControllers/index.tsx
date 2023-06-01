@@ -5,7 +5,10 @@ import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
 import { calculateDuration, makeVector3 } from '~/utils'
+import { Lookup } from '@react-spring/types'
+import { AnimationResult } from '@react-spring/core/dist/declarations/src/types/objects'
 import Sphere from '~/components/passenger/VisualControllers/sphere'
+
 interface Props {
 	webSocket: Socket | null
 	isInitialRender: MutableRefObject<boolean>
@@ -33,8 +36,8 @@ export default function VisualControllers(props: Props) {
 			ref: springApi,
 			position: middlePosition,
 			to: [{ position: rightPosition }, { position: leftPosition }],
-			onChange: ({ value }) => {
-				spherePosition.set(value.position[0], value.position[1], value.position[2])
+			onChange: ({ value }: AnimationResult<SpringValue<Vector3>>) => {
+				spherePosition.set(value.x, value.y, value.z)
 			},
 			loop: {
 				reverse: true,
