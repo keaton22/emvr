@@ -10,7 +10,7 @@ interface Props {
 export default function Sphere(props: Props) {
 	const { isPaused, position, color } = props
 
-    return (
+	return (
 		<animated.mesh
 			castShadow
 			position={position as any as Vector3}
