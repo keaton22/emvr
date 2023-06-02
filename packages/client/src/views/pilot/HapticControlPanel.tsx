@@ -1,7 +1,6 @@
 import {
 	defaultHapticDefinition,
 	defaultHapticIntensityOptions,
-	HapticDefinition,
 	HapticKey,
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
@@ -64,8 +63,8 @@ export default function HapticControlPanel(props: Props) {
 							...defaultHapticDefinition,
 							isDisabled: isHapticsDisabled,
 							intensity: debouncedHapticsIntensity,
-						} satisfies HapticDefinition,
-					} satisfies StimuliPayloadDefinition<HapticKeyDefinition>,
+						},
+					},
 				}
 				props.webSocket?.emit(HapticKey, hapticWebSocketMessage)
 			}

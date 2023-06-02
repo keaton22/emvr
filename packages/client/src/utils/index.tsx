@@ -1,10 +1,5 @@
 import { ConnectionKey, ConnectionKeyDefinition } from '@definitions/connection/_connection'
-import {
-	ConnectionPayloadDefinition,
-	ConnectionVerbDefinition,
-	MessageDefinition,
-	NounDefinition,
-} from '@definitions/webSocketsApi/message'
+import { ConnectionVerbDefinition, MessageDefinition, NounDefinition } from '@definitions/webSocketsApi/message'
 import { useEffect } from 'react'
 import { Socket } from 'socket.io-client'
 import { Vector3 } from 'three'
@@ -45,7 +40,7 @@ export function updateConnection(
 			action: 'ERROR',
 			payload: {
 				roomId: roomId,
-			} satisfies ConnectionPayloadDefinition,
+			},
 		}
 		return
 	}
@@ -57,7 +52,7 @@ export function updateConnection(
 		action: action,
 		payload: {
 			roomId: roomId,
-		} satisfies ConnectionPayloadDefinition,
+		},
 	}
 
 	// send the request

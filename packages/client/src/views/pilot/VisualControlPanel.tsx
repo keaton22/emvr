@@ -1,6 +1,5 @@
 import {
 	VisualKey,
-	VisualDefinition,
 	defaultVisualDefinition,
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
@@ -57,8 +56,8 @@ export default function VisualControlPanel(props: Props) {
 							...defaultVisualDefinition,
 							isDisabled: isVisualDisabled,
 							color: debouncedVisualColor,
-						} satisfies VisualDefinition,
-					} satisfies StimuliPayloadDefinition<VisualKeyDefinition>,
+						},
+					},
 				}
 				props.webSocket?.emit(VisualKey, visualWebSocketMessage)
 				console.log('visual state changed!')

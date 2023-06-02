@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RoomDefinition, RoomKey, RoomKeyDefinition } from '@definitions/rooms/room'
 import { Socket } from 'socket.io-client'
 import { Link } from 'react-router-dom'
-import { MessageDefinition, RoomPayloadDefinition } from '@definitions/webSocketsApi/message'
+import { MessageDefinition } from '@definitions/webSocketsApi/message'
 
 interface Props {
 	webSocket: Socket | null
@@ -32,7 +32,7 @@ export default function Rooms(props: Props) {
 					// utilized by the server (for when the server sends the client the room occupancy data),
 					// so we're just going to pass an empty array to shoddily satisfy this requirement
 					rooms: [],
-				} satisfies RoomPayloadDefinition,
+				},
 			}
 			// send the request
 			props.webSocket?.emit(RoomKey, outgoingMessage, (incomingMessage: MessageDefinition<RoomKeyDefinition>) => {

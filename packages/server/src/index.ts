@@ -3,7 +3,7 @@ dotenv.config()
 import express, { Application } from 'express'
 import { createServer } from 'http'
 import { Socket, Server as websocketServer } from 'socket.io'
-import { MessageDefinition, NounDefinition, RoomPayloadDefinition } from '../../definitions/src/webSocketsApi/message'
+import { MessageDefinition, NounDefinition } from '../../definitions/src/webSocketsApi/message'
 import { AudioKey } from '../../definitions/src/stimuli/audio'
 import { VisualKey } from '../../definitions/src/stimuli/visual'
 import { HapticKey } from '../../definitions/src/stimuli/haptic'
@@ -325,7 +325,7 @@ io.on('connection', (socket: Socket) => {
 							action: 'LIST',
 							payload: {
 								rooms: rooms,
-							} satisfies RoomPayloadDefinition,
+							},
 						})
 						// send the outgoingRoomMessage to anyone viewing the 'Rooms' page
 						io.emit(RoomKey, outgoingRoomMessage)

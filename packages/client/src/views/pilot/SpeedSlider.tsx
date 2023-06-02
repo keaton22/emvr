@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { Socket } from 'socket.io-client'
-import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
-import { SpeedKey, SpeedDefinition, defaultSpeedDefinition, SpeedKeyDefinition } from '@definitions/stimuli/speed'
+import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '@definitions/stimuli/speed'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { useDebounce } from 'usehooks-ts'
 
@@ -37,8 +37,8 @@ export default function SpeedSlider(props: Props) {
 						data: {
 							isDisabled: defaultSpeedDefinition.isDisabled,
 							speed: debouncedSpeed,
-						} satisfies SpeedDefinition,
-					} satisfies StimuliPayloadDefinition<SpeedKeyDefinition>,
+						},
+					},
 				}
 				props.webSocket?.emit(SpeedKey, speedWebSocketMessage)
 			}

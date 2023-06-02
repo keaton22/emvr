@@ -2,8 +2,8 @@ import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
-import { AudioDefinition, AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '@definitions/stimuli/audio'
-import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
+import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '@definitions/stimuli/audio'
+import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
@@ -38,8 +38,8 @@ export default function AudioControlPanel(props: Props) {
 							...defaultAudioDefinition,
 							isDisabled: isDisabled,
 							volume: debouncedVolume,
-						} satisfies AudioDefinition,
-					} satisfies StimuliPayloadDefinition<AudioKeyDefinition>,
+						},
+					},
 				}
 				// send the websockets "request" to the server
 				props.webSocket?.emit(AudioKey, webSocketMessage)
