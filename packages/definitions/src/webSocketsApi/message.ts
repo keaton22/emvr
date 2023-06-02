@@ -27,7 +27,7 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends RoomKeyDefinition
 		? // only allow 'room' verbs
 		  RoomVerbDefinition
-		: // else throw an error
+		: // else show a type error
 		  never
 	// if this is a message related to 'stimuli'
 	payload: MessageKey extends StimuliKeyDefinition
@@ -41,7 +41,7 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends RoomKeyDefinition
 		? // force the payload to a 'room' payload
 		  RoomPayloadDefinition
-		: // else throw an error
+		: // else show a type error
 		  never
 }
 interface PayloadBaseDefinition {}
@@ -63,7 +63,7 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 		StimuliKey extends SpeedKeyDefinition
 		? // force the data to adhere to the format of the SpeedDefinition
 		  SpeedDefinition
-		: // else throw an error
+		: // else show a type error
 		  never
 }
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
