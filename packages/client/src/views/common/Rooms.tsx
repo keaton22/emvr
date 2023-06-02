@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RoomDefinition, RoomKey, RoomKeyDefinition } from '@definitions/rooms/room'
+import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '@definitions/occupancy/_occupancy'
 import { Socket } from 'socket.io-client'
 import { Link } from 'react-router-dom'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
@@ -11,10 +11,10 @@ interface Props {
 }
 
 export default function Rooms(props: Props) {
-	const [rooms, setRooms] = useState<RoomDefinition[]>([])
+	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
 	const [isPilot, setIsPilot] = useState<boolean>(!props.isXrDevice)
 
-	// once the websocket connection is established, get the list of 'rooms' (which includes the room occupancy data)
+	// once the websocket connection is established, get the list of room 'occupancy' data
 	useEffect(() => {
 		// if the websockets connection has not been established, throw an error
 		if (!props.isWebSocketLoaded) {
@@ -23,37 +23,41 @@ export default function Rooms(props: Props) {
 		// if the websockets connection has been established
 		else {
 			// construct the request
-			const outgoingMessage: MessageDefinition<RoomKeyDefinition> = {
+			const outgoingMessage: MessageDefinition<OccupancyKeyDefinition> = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'LIST',
 				payload: {
-					// the 'rooms' property on the 'RoomPayloadDefinition' is required, but it's only ever actually
-					// utilized by the server (for when the server sends the client the room occupancy data),
+					// the 'occupancy' property on the 'OccupancyPayloadDefinition' is required, but it's only ever actually
+					// utilized by the server (for when the server sends the client the room 'occupancy' data),
 					// so we're just going to pass an empty array to shoddily satisfy this requirement
-					rooms: [],
+					occupancy: [],
 				},
 			}
 			// send the request
-			props.webSocket?.emit(RoomKey, outgoingMessage, (incomingMessage: MessageDefinition<RoomKeyDefinition>) => {
-				// update the 'rooms' state with the incoming response data
-				setRooms(incomingMessage.payload.rooms)
-				console.log('incoming rooms message!', incomingMessage)
-			})
-			console.log('requesting rooms...')
+			props.webSocket?.emit(
+				OccupancyKey,
+				outgoingMessage,
+				(incomingMessage: MessageDefinition<OccupancyKeyDefinition>) => {
+					// update the room 'occupancy' state with the incoming response data
+					setRooms(incomingMessage.payload.occupancy)
+					console.log('incoming occupancy message!', incomingMessage)
+				}
+			)
+			console.log('requesting occupancy data...')
 		}
 	}, [props.isWebSocketLoaded])
 
-	// listen for any updates to the 'rooms' occupancy data
-	props.webSocket?.on(RoomKey, (message: MessageDefinition<RoomKeyDefinition>) => {
-		setRooms(message.payload.rooms)
+	// listen for any updates to the rooms 'occupancy' data
+	props.webSocket?.on(OccupancyKey, (message: MessageDefinition<OccupancyKeyDefinition>) => {
+		setRooms(message.payload.occupancy)
 	})
 
 	return (
 		<div>
 			<h4 id="title">Hi, I am your room page! ⭐</h4>
 			{rooms.length > 0
-				? // if the rooms array isn't empty, list the rooms in that array in the UI
+				? // if the rooms 'occupancy' array isn't empty, list the room 'occupancy' in that array in the UI
 				  rooms.map((room, index) => {
 						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
 						let isRoomOpen: boolean = false
@@ -86,7 +90,7 @@ export default function Rooms(props: Props) {
 							</div>
 						)
 				  })
-				: // if the rooms array is empty, show a loading state (because we're probably waiting on the rooms to load)
+				: // if the room 'occupancy' array is empty, show a loading state (because we're probably waiting on the 'occupancy' data to load)
 				  null}
 		</div>
 	)

@@ -1,4 +1,4 @@
-import { RoomDefinition, RoomKeyDefinition } from '../rooms/room'
+import { OccupancyDefinition, OccupancyKeyDefinition } from '../occupancy/_occupancy'
 import { StimuliKeyDefinition } from '../stimuli/_stimuli'
 import { ConnectionKeyDefinition } from '../connection/_connection'
 import { AudioDefinition, AudioKeyDefinition } from '../stimuli/audio'
@@ -11,7 +11,7 @@ export type NounDefinition = 'PILOT' | 'SERVER' | 'PASSENGER'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
 export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
-export type RoomVerbDefinition = 'LIST' | DefaultVerbsDefinition
+export type OccupancyVerbDefinition = 'LIST' | DefaultVerbsDefinition
 export interface MessageDefinition<MessageKey> {
 	sender: NounDefinition
 	recipient: NounDefinition
@@ -23,10 +23,10 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends ConnectionKeyDefinition
 		? // only allow 'connection' verbs
 		  ConnectionVerbDefinition
-		: // if this is a message related to the occupancy of the 'rooms'
-		MessageKey extends RoomKeyDefinition
-		? // only allow 'room' verbs
-		  RoomVerbDefinition
+		: // if this is a message related to the room's occupancy
+		MessageKey extends OccupancyKeyDefinition
+		? // only allow 'occupancy' verbs
+		  OccupancyVerbDefinition
 		: // else show a type error
 		  never
 	// if this is a message related to 'stimuli'
@@ -37,10 +37,10 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends ConnectionKeyDefinition
 		? // force the payload to a 'connection' payload
 		  ConnectionPayloadDefinition
-		: // if this is a message related to the occupancy of the 'rooms'
-		MessageKey extends RoomKeyDefinition
-		? // force the payload to a 'room' payload
-		  RoomPayloadDefinition
+		: // if this is a message related to the room's occupancy
+		MessageKey extends OccupancyKeyDefinition
+		? // force the payload to a 'occupancy' payload
+		  OccupancyPayloadDefinition
 		: // else show a type error
 		  never
 }
@@ -69,10 +69,10 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
 	roomId: string
 }
-export interface RoomPayloadDefinition extends PayloadBaseDefinition {
-	// make this property optional so the client can omit it when requesting 'room' data
-	// but the server can include it when passing the 'room' data back down to the client
-	rooms: RoomDefinition[]
+export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
+	// make this property optional so the client can omit it when requesting 'occupancy' data
+	// but the server can include it when passing the 'occupancy' data back down to the client
+	occupancy: OccupancyDefinition[]
 }
 
 // DEFAULTS

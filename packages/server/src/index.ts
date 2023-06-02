@@ -10,7 +10,12 @@ import { HapticKey } from '../../definitions/src/stimuli/haptic'
 import { SpeedKey } from '../../definitions/src/stimuli/speed'
 import { StimuliKeyDefinition } from '../../definitions/src/stimuli/_stimuli'
 import { ConnectionKeyDefinition, ConnectionKey } from '../../definitions/src/connection/_connection'
-import { RoomDefinition, RoomKey, RoomKeyDefinition, defaultRoomDefinition } from '../../definitions/src/rooms/room'
+import {
+	OccupancyDefinition,
+	OccupancyKey,
+	OccupancyKeyDefinition,
+	defaultOccupancyDefinition,
+} from '../../definitions/src/occupancy/_occupancy'
 
 const app: Application = express()
 const port = Number(process.env.PORT)
@@ -22,26 +27,26 @@ const io = new websocketServer(server, {
 	},
 })
 
-const rooms: RoomDefinition[] = [
+const rooms: OccupancyDefinition[] = [
 	{
 		id: '1',
-		isPassengerConnected: defaultRoomDefinition.isPassengerConnected,
-		isPilotConnected: defaultRoomDefinition.isPilotConnected,
+		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
+		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
 	},
 	{
 		id: '2',
-		isPassengerConnected: defaultRoomDefinition.isPassengerConnected,
-		isPilotConnected: defaultRoomDefinition.isPilotConnected,
+		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
+		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
 	},
 	{
 		id: '3',
-		isPassengerConnected: defaultRoomDefinition.isPassengerConnected,
-		isPilotConnected: defaultRoomDefinition.isPilotConnected,
+		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
+		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
 	},
 	{
 		id: '4',
-		isPassengerConnected: defaultRoomDefinition.isPassengerConnected,
-		isPilotConnected: defaultRoomDefinition.isPilotConnected,
+		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
+		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
 	},
 ]
 
@@ -209,20 +214,20 @@ function createConnectionMessage(incomingMessage: MessageDefinition<ConnectionKe
 	return outgoingMessage
 }
 
-function createRoomMessage(incomingMessage: MessageDefinition<RoomKeyDefinition>) {
+function createOccupancyMessage(incomingMessage: MessageDefinition<OccupancyKeyDefinition>) {
 	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
-	let outgoingMessage: MessageDefinition<RoomKeyDefinition>
+	let outgoingMessage: MessageDefinition<OccupancyKeyDefinition>
 
 	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
 	switch (incomingMessage.action) {
-		// if it's a 'list', then it's heading back to the original sender with the 'rooms' data
+		// if it's a 'list', then it's heading back to the original sender with the 'rooms' array data
 		case 'LIST':
 			outgoingMessage = {
 				sender: 'SERVER',
 				recipient: incomingMessage.sender,
 				action: 'LIST',
 				payload: {
-					rooms: rooms,
+					occupancy: rooms,
 				},
 			}
 			break
@@ -235,8 +240,8 @@ function createRoomMessage(incomingMessage: MessageDefinition<RoomKeyDefinition>
 				recipient: incomingMessage.sender,
 				action: 'ERROR',
 				payload: {
-					// pass an empty array to satisfy the 'RoomPayloadDefinition' requirements
-					rooms: [],
+					// pass an empty array to satisfy the 'OccupancyPayloadDefinition' requirements
+					occupancy: [],
 				},
 			}
 			break
@@ -318,33 +323,33 @@ io.on('connection', (socket: Socket) => {
 							`Just sent a 'connection' message to the ${outgoingConnectionMessage.recipient}!`,
 							outgoingConnectionMessage
 						)
-						// construct a 'rooms' message (this will be sent to the 'Rooms' page to update the room occupancy data)
-						const outgoingRoomMessage = createRoomMessage({
+						// construct a room 'occupancy' message (this will be sent to the 'Rooms' page to update the room occupancy data)
+						const outgoingOccupancyMessage = createOccupancyMessage({
 							sender: 'PILOT',
 							recipient: 'SERVER',
 							action: 'LIST',
 							payload: {
-								rooms: rooms,
+								occupancy: rooms,
 							},
 						})
-						// send the outgoingRoomMessage to anyone viewing the 'Rooms' page
-						io.emit(RoomKey, outgoingRoomMessage)
-						console.log("Just sent a 'rooms' message to the any clients on the 'Rooms' page!")
+						// send the outgoingOccupancyMessage to anyone viewing the 'Rooms' page
+						io.emit(OccupancyKey, outgoingOccupancyMessage)
+						console.log("Just sent a room 'occupancy' message to the any clients on the 'Rooms' page!")
 					}
 				}
 			)
 		}
 	)
 
-	// ROOMS
+	// OCCUPANCY
 	socket.on(
-		RoomKey,
+		OccupancyKey,
 		(
-			incomingMessage: MessageDefinition<RoomKeyDefinition>,
-			callback: (outgoingMessage: MessageDefinition<RoomKeyDefinition>) => void
+			incomingMessage: MessageDefinition<OccupancyKeyDefinition>,
+			callback: (outgoingMessage: MessageDefinition<OccupancyKeyDefinition>) => void
 		) => {
 			// construct the outgoingMessage
-			const outgoingMessage = createRoomMessage(incomingMessage)
+			const outgoingMessage = createOccupancyMessage(incomingMessage)
 			// send the outgoingMessage back to the original sender as a confirmation
 			callback(outgoingMessage)
 		}
