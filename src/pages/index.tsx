@@ -1,44 +1,10 @@
 import { type NextPage } from 'next'
-import { useEffect } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
-import Pusher from 'pusher-js'
 import { api } from '~/utils/api'
 
 const Home: NextPage = () => {
 	const hello = api.example.hello.useQuery({ text: 'from tRPC' })
-
-	// suggested solution so that multiple connections aren't created for one user
-	// https://support.pusher.com/hc/en-us/articles/4412005664273
-	useEffect(() => {
-        const pusher = new Pusher(process.env.NEXT_PUBLIC_KEY!, {
-            cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-            // ! to only use WebSockets
-            forceTLS: true,
-            enabledTransports: ['ws']
-        })
-
-		const channel = pusher.subscribe('my-channel')
-
-		// * Update ts
-		channel.bind('my-event', function (data: any) {
-			console.log('success!', JSON.stringify(data))
-		})
-	}, [])
-    
-    
-	async function pushData(data: any) {
-        const res = await fetch('/api/pusher', {
-            method: 'POST',
-			headers: {
-                'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(data),
-		})
-		if (!res.ok) {
-            console.error('failed to push data')
-        }
-	}
     
 	return (
         <>
@@ -82,12 +48,6 @@ const Home: NextPage = () => {
 						</Link>
 					</div>
 					<p className="text-2xl text-white">{hello.data ? hello.data.greeting : 'Loading tRPC query...'}</p>
-					<button
-						className="text-slate-200"
-						onClick={(e) => pushData(2)}
-                        >
-						Click me to send a message!
-					</button>
 				</div>
 			</main>
 		</>
@@ -95,23 +55,3 @@ const Home: NextPage = () => {
 }
 
 export default Home
-
-// ! DONT FORGET TO DELETE IF UNNEEDED
-// const testingChannel = pusher.subscribe('presence-channel')
-
-// // testingChannel.bind('client-testmsg', (data: any, metadata: any) => {
-// //     console.log(
-// //         "I received",
-// //         data,
-// //         "from user",
-// //         metadata.user_id,
-// //       );
-// //       console.log('did ya get that')
-// // })
-
-
-// testingChannel.bind('pusher:subscription_succeeded', () => {
-// 	const triggered = testingChannel.trigger('client-testmsg', {
-// 		data: 'hello again world',
-// 	})
-// })
