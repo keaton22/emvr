@@ -4,29 +4,37 @@ import { useRef } from 'react'
 import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
+import SpeedSlider from './SpeedSlider'
 
 import { useParams } from 'next/navigation'
 
-
 export default function Home() {
 	let isInitialRender = useRef(true)
-    // ! FIX THIS
-    // const { roomId } = useParams()
+	// ! FIX THIS
+	// const { roomId } = useParams()
 
-    const roomId = '1'
-    console.log(roomId)
-
+	const roomId = '1'
+	console.log(roomId)
 
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
-                <VisualControlPanel roomId={roomId} isInitialRender={isInitialRender} />
-                <AudioControlPanel roomId={roomId} isInitialRender={isInitialRender} />
-                <HapticControlPanel roomId={roomId} isInitialRender={isInitialRender} />
-			{/* <SpeedSlider
+			<VisualControlPanel
+				roomId={roomId}
 				isInitialRender={isInitialRender}
-				webSocket={props.webSocket}
-			/>  */}
+			/>
+			<AudioControlPanel
+				roomId={roomId}
+				isInitialRender={isInitialRender}
+			/>
+			<HapticControlPanel
+				roomId={roomId}
+				isInitialRender={isInitialRender}
+			/>
+			<SpeedSlider
+				roomId={roomId}
+				isInitialRender={isInitialRender}
+			/>
 		</div>
 	)
 }
