@@ -1,11 +1,11 @@
 import {
 	defaultHapticDefinition,
 	defaultHapticIntensityOptions,
-	HapticDefinition,
-	HapticDefinitionKey,
+	HapticKey,
 	HapticIntensityOptionsDefinition,
+	HapticKeyDefinition,
 } from '@definitions/stimuli/haptic'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
 import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
@@ -15,6 +15,7 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+	roomId: string | undefined
 }
 
 export default function HapticControlPanel(props: Props) {
@@ -46,17 +47,27 @@ export default function HapticControlPanel(props: Props) {
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
 		if (!props.isInitialRender.current) {
-			const hapticWebSocketMessage: MessageDefinition = {
-				sender: 'PILOT',
-				recipient: 'SERVER',
-				action: 'REQUEST',
-				payload: {
-					...defaultHapticDefinition,
-					isDisabled: isHapticsDisabled,
-					intensity: debouncedHapticsIntensity,
-				} as HapticDefinition,
+			// if the roomId is not valid
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			}
-			props.webSocket?.emit(HapticDefinitionKey, hapticWebSocketMessage)
+			// if the roomId is valid
+			else {
+				const hapticWebSocketMessage: MessageDefinition<HapticKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						roomId: props.roomId,
+						data: {
+							...defaultHapticDefinition,
+							isDisabled: isHapticsDisabled,
+							intensity: debouncedHapticsIntensity,
+						},
+					},
+				}
+				props.webSocket?.emit(HapticKey, hapticWebSocketMessage)
+			}
 		} else {
 			props.isInitialRender.current = false
 		}
@@ -65,7 +76,7 @@ export default function HapticControlPanel(props: Props) {
 	return (
 		<div>
 			<ControlPanel
-				name={HapticDefinitionKey}
+				name={HapticKey}
 				isToggleSelected={!isHapticsDisabled}
 				onIsToggledChanged={handleHapticsIsToggledChange}
 				settings={[

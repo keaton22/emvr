@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
@@ -6,8 +6,10 @@ import { Socket } from 'socket.io-client'
 import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
 import VisualControllers from '~/components/passenger/VisualControllers'
 import MotionControllers from '~/components/passenger/MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedDefinitionKey } from '@definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { useParams } from 'react-router-dom'
+import { updateConnection, useBackButton } from '~/utils'
 
 interface Props {
 	webSocket: Socket | null
@@ -15,13 +17,44 @@ interface Props {
 
 export default function Home(props: Props) {
 	let isInitialRender = useRef(true)
-  
+	const { webSocket } = props
+	const { roomId } = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
-	props.webSocket?.on(SpeedDefinitionKey, (message: MessageDefinition) => {
-		setSpeedOptions(message.payload as SpeedDefinition)
+	// when the page loads, send a websocket message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
+	useEffect(() => {
+		// if the roomId is not valid
+		if (roomId === undefined) {
+			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+		}
+		// if the roomId is valid
+		else {
+			updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'CONNECT')
+		}
+	}, [roomId])
+
+	// when leaving the page, send a websocket message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
+	useBackButton(() => {
+		// if the roomId is not valid
+		if (roomId === undefined) {
+			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+		}
+		// if the roomId is valid
+		else {
+			updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'DISCONNECT')
+		}
 	})
+
+	// listen for updates to the 'speed' stimuli
+	webSocket?.on(SpeedKey, (message: MessageDefinition<SpeedKeyDefinition>) => {
+		setSpeedOptions(message.payload.data)
+	})
+
+	// if the roomId is invalid, show the equivalent of a 404 page
+	if (roomId === undefined) {
+		return <span>Invalid Room</span>
+	}
 
 	return (
 		<>
@@ -48,7 +81,7 @@ export default function Home(props: Props) {
 					<Environment
 						background={true}
 						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
-						path="./environments/space/"
+						path="../../environments/space/"
 					/>
 					{/* <Button /> */}
 					{/* mip mapping issue with stars? */}

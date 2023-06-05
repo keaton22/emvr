@@ -1,8 +1,9 @@
-import { StimuliDefinition } from './_stimuli'
+import { StimuliBaseDefinition } from './_stimuli'
 
 // TYPES
-export const HapticDefinitionKey = 'HAPTIC'
-export interface HapticDefinition extends StimuliDefinition {
+export const HapticKey = 'HAPTIC'
+export type HapticKeyDefinition = typeof HapticKey
+export interface HapticDefinition extends StimuliBaseDefinition {
 	intensity: HapticIntensityOptionsDefinition
 }
 export type HapticIntensityOptionsDefinition = 'LOW' | 'MEDIUM' | 'HIGH'

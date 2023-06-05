@@ -1,22 +1,12 @@
-import { AudioDefinitionKey } from './audio'
-import { VisualDefinitionKey } from './visual'
-import { HapticDefinitionKey } from './haptic'
-import { SpeedDefinitionKey } from './speed'
+import { AudioKeyDefinition } from './audio'
+import { VisualKeyDefinition } from './visual'
+import { HapticKeyDefinition } from './haptic'
+import { SpeedKeyDefinition } from './speed'
 
 // TYPES
-export interface StimuliDefinition {
+export type StimuliKeyDefinition = AudioKeyDefinition | VisualKeyDefinition | HapticKeyDefinition | SpeedKeyDefinition
+export interface StimuliBaseDefinition {
 	isDisabled: boolean
 }
-export type StimuliDefinitionKey =
-	| typeof AudioDefinitionKey
-	| typeof VisualDefinitionKey
-	| typeof HapticDefinitionKey
-	| typeof SpeedDefinitionKey
 
 // DEFAULTS
-export const defaultStimuliDefinitionKeyOptions: StimuliDefinitionKey[] = [
-	AudioDefinitionKey,
-	VisualDefinitionKey,
-	HapticDefinitionKey,
-	SpeedDefinitionKey,
-]
