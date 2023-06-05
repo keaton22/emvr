@@ -2,16 +2,20 @@ import { useRef } from 'react'
 import { useEffect, useState } from 'react'
 import {
 	VisualKey,
-	VisualDefinition,
+	VisualKeyDefinition,
 	defaultVisualDefinition,
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
 } from '~/definitions/stimuli/visual'
+import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { pusherClient } from '~/pages/lib/pusher'
 
+interface Props {
+	roomId: string | undefined
+}
 
-export default function VisualControlPanel() {
+export default function VisualControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
@@ -32,13 +36,16 @@ export default function VisualControlPanel() {
 		setVisualColor(newVisualColorOption as ColorOptionsDefinition)
 	}
 
-    // ! For testing purposes - this should go to the Passenger
+	// ! For testing purposes - this should go to the Passenger
 	useEffect(() => {
 		const channel = pusherClient.subscribe(VisualKey)
 
 		// * Update ts
-		channel.bind('state change', function (data: Object) {
-			console.log('listening!', JSON.stringify(data))
+		channel.bind('REQUEST', function (data: any) {
+            const  incomingMessage  = JSON.stringify(data)
+            // const { sender, recipient } = data
+			// console.log('listening!', JSON.stringify(data))
+            console.log('payload >>> ', data.payload.data.isDisabled)
 		})
 
 		return () => {
@@ -47,42 +54,55 @@ export default function VisualControlPanel() {
 		}
 	}, [])
 
-    async function visualStimuliHandler(isVisualDisabled: boolean, debouncedVisualColor: string) {
-        await fetch('/api/visual', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                isDisabled: isVisualDisabled,
-                color: debouncedVisualColor,
-            }),
-        })
-        .then((response) => response.json())
-        .then((data) => {
-            console.log('successful POST request', data)
-        })
-        .catch((error) => {
-            console.error('Error in POST request', error)
-        })
-    }
-    
 	// whenever the Disabled and Color state is changed, send a POST request to update settings
 	useEffect(() => {
-		if (!isInitialRender.current) {
-            // ? put the async function directly in this useEffect?
-			visualStimuliHandler(isVisualDisabled, debouncedVisualColor)
-		} else {
-			isInitialRender.current = false
-		}
+		!isInitialRender.current
+			? // if the roomId is not valid
+			  props.roomId === undefined
+				? // throw an error
+				  console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+				: // ELSE trigger the function to send a POST request to Pusher
+				  visualStimuliHandler(isVisualDisabled, debouncedVisualColor)
+			: (isInitialRender.current = false)
 	}, [isVisualDisabled, debouncedVisualColor])
 
+	async function visualStimuliHandler(isVisualDisabled: boolean, debouncedVisualColor: string) {
+		const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+			sender: 'PILOT',
+			recipient: 'SERVER',
+			action: 'REQUEST',
+			payload: {
+				roomId: props.roomId!,
+				data: {
+					...defaultVisualDefinition,
+					isDisabled: isVisualDisabled,
+					// ! Remove the 'as' after implementation of correct component
+					color: debouncedVisualColor as ColorOptionsDefinition,
+				},
+			},
+		}
+
+		await fetch('/api/visual', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(visualPusherMessage),
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				console.log('successful POST request', data)
+			})
+			.catch((error) => {
+				console.error('Error in POST request', error)
+			})
+	}
 
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Visual Control Panel</h4>
 			<button onClick={(e) => setIsVisualDisabled(false)}>Visual Toggle</button>
-			<button onClick={(e) => setVisualColor('00FF00')}>Visual Color</button>
+			<button onClick={(e) => setVisualColor('FF0000')}>Visual Color</button>
 		</div>
 	)
 }
