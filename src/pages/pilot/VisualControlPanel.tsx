@@ -7,6 +7,7 @@ import {
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
 } from '~/definitions/stimuli/visual'
+import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { pusherClient } from '~/pages/lib/pusher'
@@ -45,7 +46,7 @@ export default function VisualControlPanel(props: Props) {
             const  incomingMessage  = JSON.stringify(data)
             // const { sender, recipient } = data
 			// console.log('listening!', JSON.stringify(data))
-            console.log('payload >>> ', data.payload.data.isDisabled)
+            console.log('payload >>> ', data)
 		})
 
 		return () => {
@@ -71,6 +72,7 @@ export default function VisualControlPanel(props: Props) {
 			sender: 'PILOT',
 			recipient: 'SERVER',
 			action: 'REQUEST',
+            stimuliKey: VisualKey,
 			payload: {
 				roomId: props.roomId!,
 				data: {
@@ -82,7 +84,7 @@ export default function VisualControlPanel(props: Props) {
 			},
 		}
 
-		await fetch('/api/visual', {
+		await fetch('/api/pusher/stimuli', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -91,7 +93,7 @@ export default function VisualControlPanel(props: Props) {
 		})
 			.then((response) => response.json())
 			.then((data) => {
-				console.log('successful POST request', data)
+				console.log('successful POST request for visual state change', data)
 			})
 			.catch((error) => {
 				console.error('Error in POST request', error)

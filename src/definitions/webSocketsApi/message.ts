@@ -15,6 +15,7 @@ export type RoomVerbDefinition = 'LIST' | DefaultVerbsDefinition
 export interface MessageDefinition<MessageKey> {
 	sender: NounDefinition
 	recipient: NounDefinition
+    stimuliKey: StimuliKeyDefinition
 	// if this is a message related to 'stimuli'
 	action: MessageKey extends StimuliKeyDefinition
 		? // only allow 'stimuli' verbs
