@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, MutableRefObject } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,
@@ -7,17 +6,16 @@ import {
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
 } from '~/definitions/stimuli/visual'
-import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { pusherClient } from '~/pages/lib/pusher'
 
 interface Props {
+	isInitialRender: MutableRefObject<boolean>
 	roomId: string | undefined
 }
 
 export default function VisualControlPanel(props: Props) {
-	let isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
@@ -43,43 +41,40 @@ export default function VisualControlPanel(props: Props) {
 
 		// * Update ts
 		channel.bind('REQUEST', function (data: any) {
-            const  incomingMessage  = JSON.stringify(data)
-            // const { sender, recipient } = data
-			// console.log('listening!', JSON.stringify(data))
-            console.log('payload >>> ', data)
+			const incomingMessage = JSON.stringify(data)
+			console.log('payload >>> ', incomingMessage)
 		})
 
 		return () => {
-			pusherClient.unsubscribe('visual')
-			pusherClient.unbind('toggle' && 'color')
+			pusherClient.unsubscribe(VisualKey)
+			pusherClient.unbind('REQUEST')
 		}
 	}, [])
 
-	// whenever the Disabled and Color state is changed, send a POST request to update settings
+	// when visual settings are changed
 	useEffect(() => {
-		!isInitialRender.current
+		!props.isInitialRender.current
 			? // if the roomId is not valid
 			  props.roomId === undefined
 				? // throw an error
 				  console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 				: // ELSE trigger the function to send a POST request to Pusher
 				  visualStimuliHandler(isVisualDisabled, debouncedVisualColor)
-			: (isInitialRender.current = false)
+			: (props.isInitialRender.current = false)
 	}, [isVisualDisabled, debouncedVisualColor])
 
-	async function visualStimuliHandler(isVisualDisabled: boolean, debouncedVisualColor: string) {
+	async function visualStimuliHandler(isVisualDisabled: boolean, debouncedVisualColor: ColorOptionsDefinition) {
 		const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
 			sender: 'PILOT',
 			recipient: 'SERVER',
 			action: 'REQUEST',
-            stimuliKey: VisualKey,
+			stimuliKey: VisualKey,
 			payload: {
 				roomId: props.roomId!,
 				data: {
 					...defaultVisualDefinition,
 					isDisabled: isVisualDisabled,
-					// ! Remove the 'as' after implementation of correct component
-					color: debouncedVisualColor as ColorOptionsDefinition,
+					color: debouncedVisualColor,
 				},
 			},
 		}
@@ -106,5 +101,21 @@ export default function VisualControlPanel(props: Props) {
 			<button onClick={(e) => setIsVisualDisabled(false)}>Visual Toggle</button>
 			<button onClick={(e) => setVisualColor('FF0000')}>Visual Color</button>
 		</div>
+
+		//     <ControlPanel
+		//     name={VisualKey}
+		//     isToggleSelected={!isVisualDisabled}
+		//     onIsToggledChanged={handleVisualIsToggledChange}
+		//     settings={[
+		//         <SteppedSlider
+		//             name="Visual Color"
+		//             aria-label="Visual Color"
+		//             value={visualColorOptionIndex}
+		//             options={defaultVisualColorOptions}
+		//             onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
+		//             isDisabled={isVisualDisabled}
+		//         />,
+		//     ]}
+		// />
 	)
 }

@@ -57,3 +57,4 @@ export default async function stimuliHandler(request: NextApiRequest, response: 
     await pusherServer.trigger(stimuliKey, action, outgoingMessage)
 
     response.status(200).json({ message: 'success' })
+}
