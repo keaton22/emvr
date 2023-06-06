@@ -1,5 +1,5 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { pusherServer } from '~/pages/lib/pusher'
+import { NextResponse } from 'next/server'
+import { pusherServer } from '~/app/lib/pusher'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 
@@ -15,7 +15,7 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-                stimuliKey: incomingMessage.stimuliKey,
+				stimuliKey: stimuliKey,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -25,7 +25,7 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-                stimuliKey: incomingMessage.stimuliKey,
+				stimuliKey: stimuliKey,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -36,7 +36,7 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 			outgoingMessage = {
 				sender: 'SERVER',
 				recipient: incomingMessage.sender,
-                stimuliKey: incomingMessage.stimuliKey,
+				stimuliKey: stimuliKey,
 				action: 'ERROR',
 				payload: incomingMessage.payload,
 			}
@@ -45,16 +45,15 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 	return outgoingMessage
 }
 
-export default async function stimuliHandler(request: NextApiRequest, response: NextApiResponse) {
-    const { action, stimuliKey } = request.body
+export async function POST(request: Request) {
+	const { stimuliKey, ...data } = await request.json()
 
-    // use `satisfies` parameter?
-    const outgoingMessage = createStimuliMessage(stimuliKey, request.body)
-    console.log('outgoing message >>> ', outgoingMessage)
+	const outgoingMessage = createStimuliMessage(stimuliKey, data)
+	console.log('outgoing message >>> ', outgoingMessage)
 
-    //! SEND THIS TO THE SPECIFIC ROOM DEFINED IN ROOMID PARAMS
-    // trigger a response to the requested stimuli key change
-    await pusherServer.trigger(stimuliKey, action, outgoingMessage)
+	// // //! SEND THIS TO THE SPECIFIC ROOM DEFINED IN ROOMID PARAMS
+	// trigger a response to the requested stimuli key change
+	await pusherServer.trigger(stimuliKey, outgoingMessage.action, outgoingMessage)
 
-    response.status(200).json({ message: 'success' })
+	return NextResponse.json({ message: 'YES' })
 }

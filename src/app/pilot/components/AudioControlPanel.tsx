@@ -1,3 +1,4 @@
+'use client'
 import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 // import ControlPanel from '~/components/pilot/ControlPanel'

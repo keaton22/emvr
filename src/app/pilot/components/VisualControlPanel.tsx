@@ -1,3 +1,4 @@
+'use client'
 import { useEffect, useState, MutableRefObject } from 'react'
 import {
 	VisualKey,
@@ -8,7 +9,7 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { pusherClient } from '~/pages/lib/pusher'
+import { pusherClient } from '~/app/lib/pusher'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -38,6 +39,13 @@ export default function VisualControlPanel(props: Props) {
 	// ! For testing purposes - this should go to the Passenger
 	useEffect(() => {
 		const channel = pusherClient.subscribe(VisualKey)
+
+        // pusherClient.connection.bind('state_change', function(states: any) {
+        //     const prevState = states.previous
+        //     const currState = states.current
+
+        //     console.log(prevState, currState)
+        // })
 
 		// * Update ts
 		channel.bind('REQUEST', function (data: any) {
@@ -79,7 +87,7 @@ export default function VisualControlPanel(props: Props) {
 			},
 		}
 
-		await fetch('/api/pusher/stimuli', {
+		await fetch('api/pusher/stimuli', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',

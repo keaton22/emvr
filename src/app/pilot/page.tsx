@@ -1,10 +1,11 @@
+'use client'
 import { useRef } from 'react'
 // import AudioControlPanel from './AudioControlPanel'
 // import HapticControlPanel from './HapticControlPanel'
-import VisualControlPanel from './VisualControlPanel'
-import HapticControlPanel from './HapticControlPanel'
-import AudioControlPanel from './AudioControlPanel'
-import SpeedSlider from './SpeedSlider'
+import VisualControlPanel from './components/VisualControlPanel'
+import HapticControlPanel from './components/HapticControlPanel'
+import AudioControlPanel from './components/AudioControlPanel'
+import SpeedSlider from './components/SpeedSlider'
 
 import { useParams } from 'next/navigation'
 
