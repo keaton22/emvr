@@ -1,8 +1,9 @@
-import { StimuliDefinition } from './_stimuli'
+import { StimuliBaseDefinition } from './_stimuli'
 
 // TYPES
-export const VisualDefinitionKey = 'VISUAL'
-export interface VisualDefinition extends StimuliDefinition {
+export const VisualKey = 'VISUAL'
+export type VisualKeyDefinition = typeof VisualKey
+export interface VisualDefinition extends StimuliBaseDefinition {
 	color: ColorOptionsDefinition
 }
 export type ColorOptionsDefinition = 'FF0000' | '00FF00' | '0000FF' | 'FFFF00' | 'A020F0'

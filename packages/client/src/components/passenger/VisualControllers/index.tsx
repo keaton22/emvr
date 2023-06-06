@@ -1,6 +1,6 @@
 import { useEffect, useState, MutableRefObject } from 'react'
 import { Socket } from 'socket.io-client'
-import { VisualDefinition, VisualDefinitionKey, defaultVisualDefinition } from '@definitions/stimuli/visual'
+import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '@definitions/stimuli/visual'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
@@ -61,8 +61,8 @@ export default function VisualControllers(props: Props) {
 		}
 	}
 
-	webSocket?.on(VisualDefinitionKey, (message: MessageDefinition) => {
-		setVisualOptions(message.payload as VisualDefinition)
+	webSocket?.on(VisualKey, (message: MessageDefinition<VisualKeyDefinition>) => {
+		setVisualOptions(message.payload.data)
 	})
 
 	useEffect(() => {

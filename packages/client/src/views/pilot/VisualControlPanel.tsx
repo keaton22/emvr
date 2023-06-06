@@ -1,11 +1,11 @@
 import {
-	VisualDefinitionKey,
-	VisualDefinition,
+	VisualKey,
 	defaultVisualDefinition,
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
+	VisualKeyDefinition,
 } from '@definitions/stimuli/visual'
-import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import { MessageDefinition, StimuliPayloadDefinition } from '@definitions/webSocketsApi/message'
 import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/pilot/SteppedSlider'
@@ -15,6 +15,7 @@ import { useDebounce } from 'usehooks-ts'
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+	roomId: string | undefined
 }
 
 export default function VisualControlPanel(props: Props) {
@@ -39,18 +40,28 @@ export default function VisualControlPanel(props: Props) {
 
 	useEffect(() => {
 		if (!isInitialRender.current) {
-			const visualWebSocketMessage: MessageDefinition = {
-				sender: 'PILOT',
-				recipient: 'SERVER',
-				action: 'REQUEST',
-				payload: {
-					...defaultVisualDefinition,
-					isDisabled: isVisualDisabled,
-					color: debouncedVisualColor,
-				} as VisualDefinition,
+			// if the roomId is not valid
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			}
-			props.webSocket?.emit(VisualDefinitionKey, visualWebSocketMessage)
-			console.log('visual state changed!')
+			// if the roomId is valid
+			else {
+				const visualWebSocketMessage: MessageDefinition<VisualKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						roomId: props.roomId,
+						data: {
+							...defaultVisualDefinition,
+							isDisabled: isVisualDisabled,
+							color: debouncedVisualColor,
+						},
+					},
+				}
+				props.webSocket?.emit(VisualKey, visualWebSocketMessage)
+				console.log('visual state changed!')
+			}
 		} else {
 			isInitialRender.current = false
 		}
@@ -58,7 +69,7 @@ export default function VisualControlPanel(props: Props) {
 
 	return (
 		<ControlPanel
-			name={VisualDefinitionKey}
+			name={VisualKey}
 			isToggleSelected={!isVisualDisabled}
 			onIsToggledChanged={handleVisualIsToggledChange}
 			settings={[

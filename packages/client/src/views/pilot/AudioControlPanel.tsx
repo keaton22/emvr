@@ -2,13 +2,14 @@ import { MutableRefObject, useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import ControlPanel from '~/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/pilot/SmoothSlider'
-import { AudioDefinition, AudioDefinitionKey, defaultAudioDefinition } from '@definitions/stimuli/audio'
+import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '@definitions/stimuli/audio'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	webSocket: Socket | null
+	roomId: string | undefined
 }
 
 export default function AudioControlPanel(props: Props) {
@@ -20,22 +21,29 @@ export default function AudioControlPanel(props: Props) {
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
 		if (!props.isInitialRender.current) {
-			// construct the 'payload' portion independently of the websockets "request"
-			// in order to set the stimuli definition in a strongly-typed way
-			const payload: AudioDefinition = {
-				...defaultAudioDefinition,
-				isDisabled: isDisabled,
-				volume: debouncedVolume,
+			// if the roomId is not valid
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			}
-			// construct a websockets "request"
-			const webSocketMessage: MessageDefinition = {
-				sender: 'PILOT',
-				recipient: 'SERVER',
-				action: 'REQUEST',
-				payload: payload,
+			// if the roomId is valid
+			else {
+				// construct a websockets "request"
+				const webSocketMessage: MessageDefinition<AudioKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						roomId: props.roomId,
+						data: {
+							...defaultAudioDefinition,
+							isDisabled: isDisabled,
+							volume: debouncedVolume,
+						},
+					},
+				}
+				// send the websockets "request" to the server
+				props.webSocket?.emit(AudioKey, webSocketMessage)
 			}
-			// send the websockets "request" to the server
-			props.webSocket?.emit(AudioDefinitionKey, webSocketMessage)
 		} else {
 			props.isInitialRender.current = false
 		}
