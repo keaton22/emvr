@@ -1,5 +1,5 @@
 import { ConnectionKey, ConnectionKeyDefinition } from '@definitions/connection/_connection'
-import { ConnectionVerbDefinition, MessageDefinition, NounDefinition } from '@definitions/webSocketsApi/message'
+import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '@definitions/webSocketsApi/message'
 import { useEffect } from 'react'
 import { Socket } from 'socket.io-client'
 import { Vector3 } from 'three'
@@ -22,8 +22,8 @@ export function makeVector3(x: number, y: number, z: number): Vector3 {
 export function updateConnection(
 	webSocket: Socket | null,
 	roomId: string,
-	sender: NounDefinition,
-	recipient: NounDefinition,
+	sender: SenderNounDefinition,
+	recipient: SenderNounDefinition,
 	action: ConnectionVerbDefinition
 ) {
 	// create a plain-english string whose value is either 'connect'

@@ -7,14 +7,15 @@ import { HapticDefinition, HapticKeyDefinition } from '../stimuli/haptic'
 import { SpeedDefinition, SpeedKeyDefinition } from '../stimuli/speed'
 
 // TYPES
-export type NounDefinition = 'PILOT' | 'SERVER' | 'PASSENGER'
+export type ClientNounDefinition = 'PILOT' | 'PASSENGER'
+export type SenderNounDefinition = ClientNounDefinition | 'SERVER' | 'ALL_CLIENTS'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
 export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
 export type OccupancyVerbDefinition = 'LIST' | DefaultVerbsDefinition
 export interface MessageDefinition<MessageKey> {
-	sender: NounDefinition
-	recipient: NounDefinition
+	sender: SenderNounDefinition
+	recipient: SenderNounDefinition
 	// if this is a message related to 'stimuli'
 	action: MessageKey extends StimuliKeyDefinition
 		? // only allow 'stimuli' verbs
