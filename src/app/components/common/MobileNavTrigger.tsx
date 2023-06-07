@@ -11,7 +11,7 @@ export default function MobileNavTrigger({ isOpen, handleOpen }: MobileNavTrigge
 			className="bg-emvr-green-100 shadow-emvr-box-shadow relative h-12 w-12 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1"
 			onClick={handleOpen}
 		>
-			<span className="sr-only">menu</span>
+			<span className="sr-only">`${isOpen ? 'close menu' : 'menu'}`</span>
 			<span
 				className={`bg-emvr-gray-300 absolute left-1/2  block h-1 w-2/4 translate-x-[-50%] translate-y-[-50%] rounded-full transition-all ${
 					isOpen ? 'top-1/2 rotate-45' : 'top-[15px]'
