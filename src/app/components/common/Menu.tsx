@@ -1,5 +1,6 @@
 import Button from './Button'
-import MobileNavBtn from './MobileNavBtn'
+// import MobileNavBtn from './_MobileNavBtn'
+import MobileNav from './MobileNav'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -9,7 +10,7 @@ export default function Menu() {
 	return (
 		<>
 			<div className="flex items-center justify-between">
-				<MobileNavBtn />
+				<MobileNav />
 
 				<Image
 					src={EmvrLogo}

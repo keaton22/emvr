@@ -1,0 +1,44 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import MobileNavLink from './MobileNavLink'
+
+interface MobileNavDefinitions {
+	isOpen: boolean
+	handleClose: () => void
+}
+
+export default function MobileNavPanel({ isOpen, handleClose }: MobileNavDefinitions) {
+	const pathname = usePathname()
+	return (
+		<nav
+			className={`bg-emvr-green-50 fixed left-0 right-0 top-[127px] flex justify-center pb-[50px] pt-[50px]  transition-transform duration-300 ease-in-out ${
+				isOpen ? 'translate-x-0' : 'translate-x-[-100%]'
+			}`}
+		>
+			<ul className="flex flex-col justify-start gap-[50px]">
+				<MobileNavLink
+					href="/"
+					pathname={pathname}
+					handleClose={handleClose}
+				>
+					Home
+				</MobileNavLink>
+				<MobileNavLink
+					href="/rooms"
+					pathname={pathname}
+					handleClose={handleClose}
+				>
+					Rooms
+				</MobileNavLink>
+				<MobileNavLink
+					href="/about"
+					pathname={pathname}
+					handleClose={handleClose}
+				>
+					About
+				</MobileNavLink>
+			</ul>
+		</nav>
+	)
+}
