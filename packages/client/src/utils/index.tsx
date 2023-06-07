@@ -1,11 +1,8 @@
 import { ConnectionKey, ConnectionKeyDefinition } from '@definitions/connection/_connection'
-import { ConnectionVerbDefinition, MessageDefinition, NounDefinition } from '@definitions/webSocketsApi/message'
+import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '@definitions/webSocketsApi/message'
 import { useEffect } from 'react'
 import { Socket } from 'socket.io-client'
 import { Vector3 } from 'three'
-
-import { isAppleDevice } from '@react-aria/utils'
-import { isMac } from '@react-aria/utils'
 
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases
@@ -22,8 +19,8 @@ export function makeVector3(x: number, y: number, z: number): Vector3 {
 export function updateConnection(
 	webSocket: Socket | null,
 	roomId: string,
-	sender: NounDefinition,
-	recipient: NounDefinition,
+	sender: SenderNounDefinition,
+	recipient: SenderNounDefinition,
 	action: ConnectionVerbDefinition
 ) {
 	// create a plain-english string whose value is either 'connect'
