@@ -1,9 +1,9 @@
 import Button from './Button'
 // import MobileNavBtn from './_MobileNavBtn'
-import MobileNav from './MobileNav'
 
 import Link from 'next/link'
 import Image from 'next/image'
+import MobileNav from './nav/mobileNav/MobileNav'
 import EmvrLogo from 'public/images/emvr-logo.png'
 
 export default function Menu() {

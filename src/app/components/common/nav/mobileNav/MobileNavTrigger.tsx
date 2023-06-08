@@ -1,5 +1,3 @@
-import Button from './Button'
-
 interface MobileNavTriggerDefinition {
 	isOpen: boolean
 	handleOpen: () => void
