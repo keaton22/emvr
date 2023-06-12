@@ -1,71 +1,83 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, use } from 'react'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
-// import { MessageDefinition } from '@definitions/webSocketsApi/message'
+import Link from 'next/link'
+import { pusherClient } from '~/lib/pusher'
+// import { isXrDeviceSupported } from '~/utils/actions'
 
-interface Props {
-	// webSocket: Socket | null
-	// isWebSocketLoaded: boolean
-	// isXrDevice: boolean
+// fetch the initial room data
+async function roomDataHandler() {
+    try {
+        const response = await fetch('api/pusher/occupancy')
+        const roomData: OccupancyDefinition[] = await response.json()
+        return roomData
+    } catch {
+        	console.error('Error in GET request to retrieve room data')
+    }
 }
 
-export default function Rooms(props: Props) {
-	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
-	// const [isPilot, setIsPilot] = useState<boolean>(!props.isXrDevice)
+// set the value to a variable that can be used in the main component
+const roomData = roomDataHandler()
 
-	// // once the websocket connection is established, get the list of room 'occupancy' data
-	// useEffect(() => {
-	// 	// if the websockets connection has not been established, throw an error
-	// 	if (!props.isWebSocketLoaded) {
-	// 		console.warn('The WebSockets connection has not been established yet!')
-	// 	}
-	// 	// if the websockets connection has been established
-	// 	else {
-	// 		// construct the request
-	// 		const outgoingMessage: MessageDefinition<OccupancyKeyDefinition> = {
-	// 			sender: 'PILOT',
-	// 			recipient: 'SERVER',
-	// 			action: 'LIST',
-	// 			payload: {
-	// 				// the 'occupancy' property on the 'OccupancyPayloadDefinition' is required, but it's only ever actually
-	// 				// utilized by the server (for when the server sends the client the room 'occupancy' data),
-	// 				// so we're just going to pass an empty array to shoddily satisfy this requirement
-	// 				occupancy: [],
-	// 			},
-	// 		}
-	// 		// send the request
-	// 		props.webSocket?.emit(
-	// 			OccupancyKey,
-	// 			outgoingMessage,
-	// 			(incomingMessage: MessageDefinition<OccupancyKeyDefinition>) => {
-	// 				// update the room 'occupancy' state with the incoming response data
-	// 				setRooms(incomingMessage.payload.occupancy)
-	// 				console.log('incoming occupancy message!', incomingMessage)
-	// 			}
-	// 		)
-	// 		console.log('requesting occupancy data...')
-	// 	}
-	// }, [props.isWebSocketLoaded])
+export default function Rooms() {
+    const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
+    const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
 
-	// // listen for any updates to the rooms 'occupancy' data
-	// props.webSocket?.on(OccupancyKey, (message: MessageDefinition<OccupancyKeyDefinition>) => {
-	// 	setRooms(message.payload.occupancy)
-	// })
+    // get the initial room data
+    const roomArray = use(roomData)
+    
+    useEffect(() => {
+        if (roomArray !== null) {
+            setRooms(roomArray!)
+            console.log('room state', roomArray)
+        } else {
+            console.error('error in retrieving room data')
+        }
+    }, [])
+    
+    // ? check if the user has XR session support
+    // const isXrDevice = use(isXrDeviceSupported)
+    // console.log('is XR supported:', isXrDevice)
+
+	// detect if the user is using an XR device vs. using a "normal" device
+	useEffect(() => {
+		function checkXrSessionSupport(): Promise<boolean> {
+			return new Promise<boolean>((resolve, reject) => {
+				if (navigator.xr) {
+					resolve(navigator.xr.isSessionSupported('immersive-vr'))
+				} else {
+					reject(false)
+				}
+			})
+		}
+		checkXrSessionSupport().then((xrSessionSupport) => {
+			setIsXrDevice(xrSessionSupport)
+			console.log('XR Session Support', xrSessionSupport)
+		})
+	}, [])
+    
+
+	// listen for any changes to the 'occupancy' on the channel
+	// then setRooms with the updated data
+
+	// // // props.webSocket?.on(OccupancyKey, (message: MessageDefinition<OccupancyKeyDefinition>) => {
+	// // // 	setRooms(message.payload.occupancy)
+	// // // })
 
 	return (
 		<div>
-			<h4 id="title">Hi, I am your room page! ⭐</h4>
-			{/* {rooms.length > 0
+			<h2 id="title">Hi, I am your room page! ⭐</h2>
+			{rooms.length > 0
 				? // if the rooms 'occupancy' array isn't empty, list the room 'occupancy' in that array in the UI
 				  rooms.map((room, index) => {
 						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
 						let isRoomOpen: boolean = false
 						// if the user is a pilot and there is not already a pilot in this room, let the room be open
-						if (isPilot && !room.isPilotConnected) {
+						if (!isXrDevice && !room.isPilotConnected) {
 							isRoomOpen = true
 						}
 						// if the user is a passenger and there is not already a passenger in this room, let the room be open
-						if (!isPilot && !room.isPassengerConnected) {
+						if (isXrDevice && !room.isPassengerConnected) {
 							isRoomOpen = true
 						}
 						// in all other cases, this room is closed and not eligible for connection
@@ -76,7 +88,7 @@ export default function Rooms(props: Props) {
 								key={`room${index}`}
 								className="mt-5"
 							>
-								<Link to={`${room.id}`}>
+								<Link href={`${room.id}`}>
 									<button
 										disabled={!isRoomOpen}
 										className={isRoomOpen ? '' : 'text-gray-400 line-through'}
@@ -90,7 +102,7 @@ export default function Rooms(props: Props) {
 						)
 				  })
 				: // if the room 'occupancy' array is empty, show a loading state (because we're probably waiting on the 'occupancy' data to load)
-				  null} */}
+				  null}
 		</div>
 	)
 }
