@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, use } from 'react'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
+import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
 // import { isXrDeviceSupported } from '~/utils/actions'
@@ -8,7 +9,12 @@ import { pusherClient } from '~/lib/pusher'
 // fetch the initial room data
 async function roomDataHandler() {
     try {
-        const response = await fetch('api/pusher/occupancy')
+        const response = await fetch('api/pusher/occupancy', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
         const roomData: OccupancyDefinition[] = await response.json()
         return roomData
     } catch {
@@ -60,6 +66,13 @@ export default function Rooms() {
 	// listen for any changes to the 'occupancy' on the channel
 	// then setRooms with the updated data
 
+    const occupancyChannel = pusherClient.subscribe(OccupancyKey)
+
+    occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
+        setRooms(message.payload.occupancy)
+        console.log('OCCUPANCY EVENT', message.payload, 'new room state >>', rooms)
+    })
+
 	// // // props.webSocket?.on(OccupancyKey, (message: MessageDefinition<OccupancyKeyDefinition>) => {
 	// // // 	setRooms(message.payload.occupancy)
 	// // // })
@@ -88,7 +101,7 @@ export default function Rooms() {
 								key={`room${index}`}
 								className="mt-5"
 							>
-								<Link href={`${room.id}`}>
+								<Link href={`rooms/${room.id}`}>
 									<button
 										disabled={!isRoomOpen}
 										className={isRoomOpen ? '' : 'text-gray-400 line-through'}
