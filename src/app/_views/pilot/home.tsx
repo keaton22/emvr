@@ -1,15 +1,31 @@
-'use client'
 import { useRef } from 'react'
-// import AudioControlPanel from './AudioControlPanel'
-// import HapticControlPanel from './HapticControlPanel'
 import VisualControlPanel from './components/VisualControlPanel'
 import HapticControlPanel from './components/HapticControlPanel'
 import AudioControlPanel from './components/AudioControlPanel'
 import SpeedSlider from './components/SpeedSlider'
 
-import { useParams } from 'next/navigation'
+// import { useParams } from 'next/navigation'
 
-export default function Home() {
+// export async function stimuliApiHandler(pusherMessage: any) {
+//     await fetch('/api/pusher/stimuli', {
+//         method: 'POST',
+//         headers: {
+//             'Content-Type': 'application/json',
+//         },
+//         body: JSON.stringify(pusherMessage),
+//     })
+//         .then((response) => response.json())
+//         .then((data) => {
+//             console.log('successful POST request for audio state change', data)
+//         })
+//         .catch((error) => {
+//             console.error('Error in POST request', error)
+//         })
+
+// }
+
+
+export default function PilotHome() {
 	let isInitialRender = useRef(true)
 	// ! FIX THIS
 	// const { roomId } = useParams()

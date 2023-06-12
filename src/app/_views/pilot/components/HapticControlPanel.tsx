@@ -12,7 +12,7 @@ import { Socket } from 'socket.io-client'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'usehooks-ts'
-import { pusherClient } from '~/app/lib/pusher'
+import { pusherClient } from '~/lib/pusher'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>

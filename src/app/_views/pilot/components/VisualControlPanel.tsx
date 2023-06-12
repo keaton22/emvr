@@ -9,7 +9,16 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { pusherClient } from '~/app/lib/pusher'
+import { pusherClient } from '~/lib/pusher'
+import  stimuliHandler from '~/utils/stimuli'
+
+// async function getConnectionProps() {
+//     const res = await fetch('~/api/connection')
+//     .then((response) => response.json())
+//     .then((data) => {
+//         console.log('response >>', data)
+//     })
+// }
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
