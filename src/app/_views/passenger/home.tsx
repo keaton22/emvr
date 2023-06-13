@@ -77,17 +77,17 @@ export default function PassengerHome() {
 
 	// subscribe listen for updates to the 'speed' stimuli
 	useEffect(() => {
-	    if (roomId !== undefined) {
+		if (roomId !== undefined) {
 			const passengerChannel = pusherClient.subscribe(roomId)
 
-            // listen for updates to 'speed' stimuli
-            passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-                setSpeedOptions(message.payload.data)
-            })
+			// listen for updates to 'speed' stimuli
+			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+				setSpeedOptions(message.payload.data)
+			})
 			// to prevent duplicate connections
 			return () => {
 				pusherClient.unsubscribe(roomId)
-                pusherClient.unsubscribe(SpeedKey)
+				pusherClient.unsubscribe(SpeedKey)
 			}
 		} else {
 			console.error('roomId is undefined')
@@ -100,7 +100,6 @@ export default function PassengerHome() {
 	}
 
 	return (
-
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
 			<Canvas>
@@ -109,18 +108,18 @@ export default function PassengerHome() {
 						<VirtualHeadphones
 							isImmersionStarted={isImmersionStarted}
 							speed={speedOptions.speed}
-                            roomId={roomId}
+							roomId={roomId}
 						/>
 					) : null}
 					<VisualControllers
 						position={null}
 						speed={speedOptions.speed}
 						isInitialRender={isInitialRender}
-                        roomId={roomId}
+						roomId={roomId}
 					/>
 					<MotionControllers
 						speed={speedOptions.speed}
-                        roomId={roomId}
+						roomId={roomId}
 					/>
 					<Environment
 						background={true}

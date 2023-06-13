@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
@@ -17,37 +17,37 @@ export default function AudioControlPanel(props: Props) {
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
 
-    // handle toggled (on/off)
-    function handleIsToggledChange(isSelected: boolean) {
-        setIsDisabled(!isSelected)
-    }
+	// handle toggled (on/off)
+	function handleIsToggledChange(isSelected: boolean) {
+		setIsDisabled(!isSelected)
+	}
 
-    // handle volume
-    function handleVolumeChange(value: number) {
-        setVolume(value)
-    }
+	// handle volume
+	function handleVolumeChange(value: number) {
+		setVolume(value)
+	}
 	// when any 'settings' are changed
 	useEffect(() => {
 		if (!isInitialRender.current) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-                const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-                    sender: 'PILOT',
-                    recipient: 'SERVER',
-                    action: 'REQUEST',
-                    payload: {
-                        stimuliKey: AudioKey,
-                        roomId: props.roomId,
-                        data: {
-                            ...defaultAudioDefinition,
-                            isDisabled: isDisabled,
-                            volume: debouncedVolume,
-                        },
-                    },
-                }
-                // call the stimuliHandler in the `actions` directory to make a POST request
-                stimuliHandler(audioPusherMessage)
+				const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						stimuliKey: AudioKey,
+						roomId: props.roomId,
+						data: {
+							...defaultAudioDefinition,
+							isDisabled: isDisabled,
+							volume: debouncedVolume,
+						},
+					},
+				}
+				// call the stimuliHandler in the `actions` directory to make a POST request
+				stimuliHandler(audioPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

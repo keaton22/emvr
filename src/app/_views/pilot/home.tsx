@@ -10,18 +10,10 @@ export default function PilotHome() {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
-			<VisualControlPanel
-				roomId={roomId}
-			/>
-			<AudioControlPanel
-				roomId={roomId}
-			/>
-			<HapticControlPanel
-				roomId={roomId}
-			/>
-			<SpeedSlider
-				roomId={roomId}
-			/>
+			<VisualControlPanel roomId={roomId} />
+			<AudioControlPanel roomId={roomId} />
+			<HapticControlPanel roomId={roomId} />
+			<SpeedSlider roomId={roomId} />
 		</div>
 	)
 }

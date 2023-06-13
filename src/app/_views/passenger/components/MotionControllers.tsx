@@ -6,7 +6,7 @@ import {
 	HapticKey,
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
-    defaultHapticDefinition,
+	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
 import { pusherClient } from '~/lib/pusher'
 import { calculateDuration } from '~/utils/index'
@@ -64,7 +64,7 @@ export default function MotionControllers(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(HapticKey, function (message: MessageDefinition<HapticKeyDefinition>) {
-            console.log(`${message.payload.stimuliKey} message received`)
+			console.log(`${message.payload.stimuliKey} message received`)
 			setHapticOptions(message.payload.data)
 		})
 
@@ -80,8 +80,8 @@ export default function MotionControllers(props: Props) {
 		// prevent this useEffect from being run on page load
 		// (because the xrControllerHapticEnabled state hasn't actually been set yet)
 		if (!isInitialRender.current) {
-				// stop or start alternating between controllers which controller is "selected"
-				alternateBetweenXrControllers(leftXrController, rightXrController, hapticOptions)
+			// stop or start alternating between controllers which controller is "selected"
+			alternateBetweenXrControllers(leftXrController, rightXrController, hapticOptions)
 		} else {
 			isInitialRender.current = false
 		}

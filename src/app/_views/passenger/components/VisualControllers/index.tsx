@@ -11,7 +11,7 @@ interface Props {
 	isInitialRender: MutableRefObject<boolean>
 	position: SpringValue<THREE.Vector3> | null
 	speed: number
-    roomId: string
+	roomId: string
 }
 
 export default function VisualControllers(props: Props) {
@@ -65,7 +65,7 @@ export default function VisualControllers(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(VisualKey, function (message: MessageDefinition<VisualKeyDefinition>) {
-            console.log(`${message.payload.stimuliKey} message received`)
+			console.log(`${message.payload.stimuliKey} message received`)
 			setVisualOptions(message.payload.data)
 		})
 
@@ -76,17 +76,17 @@ export default function VisualControllers(props: Props) {
 		}
 	}, [])
 
-    // 
+	//
 	useEffect(() => {
 		if (!isInitialRender.current) {
-				handleVisualToggle()
+			handleVisualToggle()
 		} else {
 			isInitialRender.current = false
 		}
 	}, [visualOptions])
 
 	// listen for updates to speed and set the 'duration' of how long it will take for
-    // the sphere to hit the left & right position based on the inverted number
+	// the sphere to hit the left & right position based on the inverted number
 	useEffect(() => {
 		if (speed !== null) {
 			let inverseSpeed = calculateDuration(speed, visualMaxDuration)

@@ -11,11 +11,9 @@ import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../actions/stimuliHandler'
 
-
 interface Props {
 	roomId: string | undefined
 }
-
 
 export default function VisualControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
@@ -43,21 +41,21 @@ export default function VisualControlPanel(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-                const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-                    sender: 'PILOT',
-                    recipient: 'SERVER',
-                    action: 'REQUEST',
-                    payload: {
-                        stimuliKey: VisualKey,
-                        roomId: props.roomId,
-                        data: {
-                            ...defaultVisualDefinition,
-                            isDisabled: isDisabled,
-                            color: debouncedColor,
-                        },
-                    },
-                }
-                // call the stimuliHandler in the `actions` directory to make a POST request
+				const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						stimuliKey: VisualKey,
+						roomId: props.roomId,
+						data: {
+							...defaultVisualDefinition,
+							isDisabled: isDisabled,
+							color: debouncedColor,
+						},
+					},
+				}
+				// call the stimuliHandler in the `actions` directory to make a POST request
 				stimuliHandler(visualPusherMessage)
 			}
 		} else {

@@ -37,8 +37,8 @@ export default function VirtualHeadphones(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(AudioKey, function (message: MessageDefinition<AudioKeyDefinition>) {
-            console.log(`${message.payload.stimuliKey} message received`)
-            setAudioOptions(message.payload.data)
+			console.log(`${message.payload.stimuliKey} message received`)
+			setAudioOptions(message.payload.data)
 		})
 
 		// unsubscribe from the channel to prevent duplicate connections

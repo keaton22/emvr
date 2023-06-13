@@ -18,26 +18,26 @@ export default function SpeedSlider(props: Props) {
 	function handleSpeedChange(value: number) {
 		setSpeed(value)
 	}
-    
+
 	useEffect(() => {
-        if (!isInitialRender.current) {
-            if (props.roomId === undefined) {
-                console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+		if (!isInitialRender.current) {
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-                const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
-                    sender: 'PILOT',
-                    recipient: 'SERVER',
-                    action: 'REQUEST',
-                    payload: {
-                        stimuliKey: SpeedKey,
-                        roomId: props.roomId,
-                        data: {
-                            ...defaultSpeedDefinition,
-                            isDisabled: defaultSpeedDefinition.isDisabled,
-                            speed: debouncedSpeed,
-                        },
-                    },
-                }
+				const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						stimuliKey: SpeedKey,
+						roomId: props.roomId,
+						data: {
+							...defaultSpeedDefinition,
+							isDisabled: defaultSpeedDefinition.isDisabled,
+							speed: debouncedSpeed,
+						},
+					},
+				}
 				stimuliHandler(speedPusherMessage)
 			}
 		} else {
