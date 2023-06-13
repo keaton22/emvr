@@ -100,60 +100,46 @@ export default function PassengerHome() {
 	}
 
 	return (
+
 		<>
-			<h1>hello</h1>
+			<VRButton onClick={() => setIsImmersionStarted(true)} />
 			<Canvas>
-				<XR>
-					<MotionControllers
-						speed={speedOptions.speed}
-						roomId={roomId}
-					/>
+				<XR foveation={0}>
+					{/* {isImmersionStarted ? (
+						<VirtualHeadphones
+							isImmersionStarted={isImmersionStarted}
+							speed={speedOptions.speed}
+                            roomId={roomId}
+						/>
+					) : null} */}
 					<VisualControllers
 						position={null}
 						speed={speedOptions.speed}
 						isInitialRender={isInitialRender}
                         roomId={roomId}
 					/>
+					<MotionControllers
+						speed={speedOptions.speed}
+                        roomId={roomId}
+					/>
+					<Environment
+						background={true}
+						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
+						path="/environments/space/"
+					/>
+					{/* <Button /> */}
+					{/* mip mapping issue with stars? */}
+					<Stars
+						radius={0}
+						count={2000}
+						factor={0}
+						speed={0}
+						fade={false}
+					/>
+					<pointLight position={[15, 15, 15]} />
+					<ambientLight />
 				</XR>
 			</Canvas>
 		</>
-
-		// <>
-		// 	<VRButton onClick={() => setIsImmersionStarted(true)} />
-		// 	<Canvas>
-		// 		<XR foveation={0}>
-		// 			{isImmersionStarted ? (
-		// 				<VirtualHeadphones
-		// 					isImmersionStarted={isImmersionStarted}
-		// 					speed={speedOptions.speed}
-		// 				/>
-		// 			) : null}
-		// 			<VisualControllers
-		// 				position={null}
-		// 				speed={speedOptions.speed}
-		// 				isInitialRender={isInitialRender}
-		// 			/>
-		// 			<MotionControllers
-		// 				speed={speedOptions.speed}
-		// 			/>
-		// 			<Environment
-		// 				background={true}
-		// 				files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
-		// 				path="../../environments/space/"
-		// 			/>
-		// 			{/* <Button /> */}
-		// 			{/* mip mapping issue with stars? */}
-		// 			<Stars
-		// 				radius={0}
-		// 				count={2000}
-		// 				factor={0}
-		// 				speed={0}
-		// 				fade={false}
-		// 			/>
-		// 			<pointLight position={[15, 15, 15]} />
-		// 			<ambientLight />
-		// 		</XR>
-		// 	</Canvas>
-		// </>
 	)
 }
