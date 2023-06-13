@@ -1,5 +1,4 @@
 import { useEffect, useState, MutableRefObject } from 'react'
-import { Socket } from 'socket.io-client'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'

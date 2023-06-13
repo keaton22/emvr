@@ -75,24 +75,24 @@ export default function PassengerHome() {
 	// 	}
 	// })
 
-	// // listen for updates to the 'speed' stimuli
-	// webSocket?.on(SpeedKey, (message: MessageDefinition<SpeedKeyDefinition>) => {
-	// 	setSpeedOptions(message.payload.data)
-	// })
+	// subscribe listen for updates to the 'speed' stimuli
+	useEffect(() => {
+	    if (roomId !== undefined) {
+			const passengerChannel = pusherClient.subscribe(roomId)
 
-	// subscribe to the Pusher room channel based on the roomId in the params
-	// useEffect(() => {
-	//     if (roomId !== undefined) {
-	// 		pusherClient.subscribe(roomId)
-	// 		// to prevent duplicate connections
-	// 		return () => {
-	// 			pusherClient.unsubscribe(roomId)
-	// 		}
-	// 	} else {
-	// 		console.error('roomId is undefined')
-	// 	}
-
-	// })
+            // listen for updates to 'speed' stimuli
+            passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+                setSpeedOptions(message.payload.data)
+            })
+			// to prevent duplicate connections
+			return () => {
+				pusherClient.unsubscribe(roomId)
+                pusherClient.unsubscribe(SpeedKey)
+			}
+		} else {
+			console.error('roomId is undefined')
+		}
+	}, [])
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
