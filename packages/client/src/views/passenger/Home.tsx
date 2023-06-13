@@ -1,12 +1,12 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import VirtualHeadphones from '~/components/passenger/VirtualHeadphones'
-import VisualControllers from '~/components/passenger/VisualControllers'
+import Sphere from '~/components/passenger/Sphere'
 import MotionControllers from '~/components/passenger/MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '@definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '@definitions/stimuli/speed'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
 import { useParams } from 'react-router-dom'
 import { updateConnection, useBackButton } from '~/utils'
@@ -82,7 +82,7 @@ export default function Home(props: Props) {
 							isLeftOscillation={isLeftOscillation}
 						/>
 					) : null}
-					<VisualControllers
+					<Sphere
 						webSocket={webSocket}
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
