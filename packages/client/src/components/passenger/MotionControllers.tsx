@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controllers, useController, XRController } from '@react-three/xr'
 import { Socket } from 'socket.io-client'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
@@ -7,42 +7,38 @@ import {
 	HapticKey,
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
+	defaultHapticDefinition,
 } from '@definitions/stimuli/haptic'
-import { calculateDuration } from '~/utils/index'
 
 interface Props {
 	webSocket: Socket | null
-	speed: number
+	isLeftOscillation: boolean
+	oscillationDuration: number
 }
 
-interface gamepadHapticActuatorParams {
-	duration: number
-	startDelay: number
-	strongMagnitude: number
-	weakMagnitude: number
-}
-
-interface gamepadHapticActuator extends GamepadHapticActuator {
+interface GamepadHapticActuatorDefinition {
 	pulse(value: number, duration: number): Promise<boolean>
-	playEffect(type: 'dual-rumble' | 'vibration', params: gamepadHapticActuatorParams): Promise<boolean>
+	playEffect(
+		type: 'dual-rumble' | 'vibration',
+		params: {
+			duration: number
+			startDelay: number
+			strongMagnitude: number
+			weakMagnitude: number
+		}
+	): Promise<boolean>
 }
 
 export default function MotionControllers(props: Props) {
-	let isInitialRender = useRef(true)
 	const leftXrController = useController('left')
 	const rightXrController = useController('right')
-	const xrControllerHapticIntervalRef = useRef<NodeJS.Timer | null>(null)
-	const [hapticOptions, setHapticOptions] = useState<HapticDefinition | null>(null)
-	const hapticMaxDuration = 3000
+	const [options, setOptions] = useState<HapticDefinition>(defaultHapticDefinition)
 	const hapticDefaultIntensity = 0
 	const hapticLowIntensity = 0.3
 	const hapticMediumIntensity = 0.6
 	const hapticHighIntensity = 1
 
-	useEffect(() => {
-		console.log('left controller found!')
-	}, [leftXrController])
-
+	// a helper function to convert intensity categories into numeric values
 	function getNumericHapticIntensity(option: HapticIntensityOptionsDefinition): number {
 		switch (option) {
 			case 'LOW':
@@ -60,71 +56,65 @@ export default function MotionControllers(props: Props) {
 	// listen for new 'haptic' websocket messages
 	props.webSocket?.on(HapticKey, (message: MessageDefinition<HapticKeyDefinition>) => {
 		// update the enabled or disabled state of the haptic
-		setHapticOptions(message.payload.data)
+		setOptions(message.payload.data)
 	})
 
-	// when the haptic state has been changed (either to enabled or disabled)
+	// listen for updates to 'isLeftOscillation' to know when
+	// it's time to switch between left and right motion controller haptics
 	useEffect(() => {
-		// prevent this useEffect from being run on page load
-		// (because the xrControllerHapticEnabled state hasn't actually been set yet)
-		if (!isInitialRender.current) {
-			// make sure the "payload" (hapticOptions) from the websocket isn't null
-			if (hapticOptions !== null) {
-				// stop or start alternating between controllers which controller is "selected"
-				alternateBetweenXrControllers(leftXrController, rightXrController, hapticOptions)
-			} else {
-				console.error("hapticOptions variable is null and shouldn't be!")
-			}
-		} else {
-			isInitialRender.current = false
+		// only activate the haptics if this stimuli is not disabled
+		if (!options.isDisabled) {
+			// activate the haptics (but invert them so they better
+			// synchronize with the "bounce" of the visual stimuli)
+			activateHaptics(
+				!props.isLeftOscillation,
+				props.oscillationDuration,
+				getNumericHapticIntensity(options.intensity)
+			)
 		}
-	}, [hapticOptions, props.speed])
+	}, [props.isLeftOscillation])
 
-	// alternate between which controller is "selected"
-	function alternateBetweenXrControllers(
-		leftXrController: XRController | undefined,
-		rightXrController: XRController | undefined,
-		hapticOptions: HapticDefinition
-	) {
-		const alternationDuration = calculateDuration(props.speed, hapticMaxDuration)
-		let isLeftHandSelected = true
+	// activate the haptics for a particular motion controller
+	function activateHaptics(isLeftOscillation: boolean, duration: number, intensity: number) {
+		// only activate the haptics if this stimuli is not disabled
+		if (!options.isDisabled) {
+			// select the left or right motion controller
+			const xrController: XRController | undefined = isLeftOscillation ? leftXrController : rightXrController
 
-		// stop any existing timer (otherwise the new hapticOptions will just be played "over top" of the old ones)
-		clearInterval(xrControllerHapticIntervalRef.current as NodeJS.Timer)
-
-		// start a repeating timer that toggles which controller is "selected" (and vibrate that controller)
-		xrControllerHapticIntervalRef.current = setInterval(() => {
-			if (isLeftHandSelected) {
-				setControllerHapticActuator(leftXrController, hapticOptions)
-				console.log('left hand selected!', hapticOptions)
-			} else {
-				setControllerHapticActuator(rightXrController, hapticOptions)
-				console.log('right hand selected!', hapticOptions)
+			// if the selected motion controller doesn't exist, throw an error
+			if (xrController === undefined) {
+				console.error(
+					`The ${isLeftOscillation ? 'left' : 'right'} motion controller doesn't exist or isn't connected!`,
+					xrController
+				)
 			}
+			// if the selected motion controller does exist, proceed
+			else {
+				// select the haptic actuator for the motion controller (this is what we use to activate the haptics)
+				// (note: we have to coerce the 'xrControllerHapticActuator' into being the type 'GamepadHapticActuatorDefiniton'
+				// using the 'as' keyword because the official type definition for a gamepad doesn't include the 'playEffect'
+				// method at the time of writing)
+				const xrControllerHapticActuator: GamepadHapticActuatorDefinition | undefined = xrController.inputSource
+					.gamepad?.hapticActuators[0] as GamepadHapticActuatorDefinition | undefined
 
-			// switch which controller is "selected" for next time
-			isLeftHandSelected = !isLeftHandSelected
-		}, alternationDuration)
-	}
-
-	// vibrate a controller
-	function setControllerHapticActuator(xrController: XRController | undefined, hapticOptions: HapticDefinition) {
-		// make a "local copy" of the hapticOptions so that if the
-		// hapticOptions state changes mid-cycle, the current cycle
-		// can persist with the currentHapticOptions instead of being interrupted
-		const currentHapticOptions = hapticOptions
-
-		const xrControllerHapticActuator = xrController?.inputSource.gamepad
-			?.hapticActuators[0] as gamepadHapticActuator
-		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
-
-		if (!currentHapticOptions.isDisabled) {
-			xrControllerHapticActuator.playEffect('dual-rumble', {
-				startDelay: 0,
-				duration: hapticDuration,
-				weakMagnitude: 0,
-				strongMagnitude: getNumericHapticIntensity(currentHapticOptions.intensity),
-			})
+				// if the motion controller object has no haptic actuator, throw an error
+				if (xrControllerHapticActuator === undefined) {
+					console.error(
+						`The ${isLeftOscillation ? 'left' : 'right'} motion controller has no haptic actuators!`,
+						xrControllerHapticActuator
+					)
+				}
+				// if the motion controller does have a haptic actuator, proceed
+				else {
+					// activate the motion controller haptics
+					xrControllerHapticActuator.playEffect('dual-rumble', {
+						startDelay: 0,
+						duration: duration,
+						weakMagnitude: 0,
+						strongMagnitude: intensity,
+					})
+				}
+			}
 		}
 	}
 
