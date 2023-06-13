@@ -12,7 +12,9 @@ export function calculateDuration(speed: number, maxDuration: number) {
 	return speedInverse * maxDuration
 }
 
-export function makeVector3(x: number, y: number, z: number): Vector3 {
+export function makeAnimatableVector3(x: number, y: number, z: number) {
+	// this is the solution for making the 'Vector3' type work in React Spring animations as per the offical GitHub
+	// See this relevant issue - https://github.com/pmndrs/react-spring/issues/1205#issuecomment-802150675
 	return [x, y, z] as any as Vector3
 }
 
