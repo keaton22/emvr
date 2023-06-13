@@ -59,10 +59,10 @@ export default function MotionControllers(props: Props) {
 
 	// listen for new 'haptic' Pusher messages
 	useEffect(() => {
-		const hapticChannel = pusherClient.subscribe(props.roomId)
+		const passengerChannel = pusherClient.subscribe(props.roomId)
 
 		// update the state of the haptic options with the new data
-		hapticChannel.bind(HapticKey, function (message: MessageDefinition<HapticKeyDefinition>) {
+		passengerChannel.bind(HapticKey, function (message: MessageDefinition<HapticKeyDefinition>) {
 			setHapticOptions(message.payload.data)
 		})
 
