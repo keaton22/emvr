@@ -13,7 +13,6 @@ import { MutableRefObject, useEffect, useState, useRef } from 'react'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
-	isInitialRender: MutableRefObject<boolean>
 	roomId: string | undefined
 }
 

@@ -10,6 +10,10 @@ import {
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 
+interface Props {
+	roomId: string | undefined
+}
+
 async function visualStimuliHandler(
 	roomId: string,
 	isVisualDisabled: boolean,
@@ -42,11 +46,6 @@ async function visualStimuliHandler(
 	} catch {
 		console.error('Error in POST request to update visual stimuli')
 	}
-}
-
-interface Props {
-	isInitialRender: MutableRefObject<boolean>
-	roomId: string | undefined
 }
 
 export default function VisualControlPanel(props: Props) {
