@@ -12,7 +12,7 @@ interface Props {
 
 export default function Rooms(props: Props) {
 	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
-	const [isPilot, setIsPilot] = useState<boolean>(!props.isXrDevice)
+	const [isPilot] = useState<boolean>(!props.isXrDevice)
 
 	// once the websocket connection is established, get the list of room 'occupancy' data
 	useEffect(() => {
