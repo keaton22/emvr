@@ -80,9 +80,9 @@ export default function PassengerHome() {
 	// 	setSpeedOptions(message.payload.data)
 	// })
 
-    // subscribe to the Pusher room channel based on the roomId in the params
-    // useEffect(() => {
-    //     if (roomId !== undefined) {
+	// subscribe to the Pusher room channel based on the roomId in the params
+	// useEffect(() => {
+	//     if (roomId !== undefined) {
 	// 		pusherClient.subscribe(roomId)
 	// 		// to prevent duplicate connections
 	// 		return () => {
@@ -92,7 +92,7 @@ export default function PassengerHome() {
 	// 		console.error('roomId is undefined')
 	// 	}
 
-    // })
+	// })
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
@@ -100,18 +100,23 @@ export default function PassengerHome() {
 	}
 
 	return (
-        <>
-		<h1>hello</h1>
-        <Canvas>
-<XR>
-
+		<>
+			<h1>hello</h1>
+			<Canvas>
+				<XR>
 					<MotionControllers
 						speed={speedOptions.speed}
+						roomId={roomId}
+					/>
+					<VisualControllers
+						position={null}
+						speed={speedOptions.speed}
+						isInitialRender={isInitialRender}
                         roomId={roomId}
 					/>
-</XR>
-</Canvas>
-        </>
+				</XR>
+			</Canvas>
+		</>
 
 		// <>
 		// 	<VRButton onClick={() => setIsImmersionStarted(true)} />

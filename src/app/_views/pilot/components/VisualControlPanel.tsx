@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject, useRef } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,
@@ -9,16 +9,40 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { pusherClient } from '~/lib/pusher'
-import  stimuliHandler from '~/utils/stimuli'
 
-// async function getConnectionProps() {
-//     const res = await fetch('~/api/connection')
-//     .then((response) => response.json())
-//     .then((data) => {
-//         console.log('response >>', data)
-//     })
-// }
+async function visualStimuliHandler(
+	roomId: string,
+	isVisualDisabled: boolean,
+	debouncedVisualColor: ColorOptionsDefinition
+) {
+	const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+		sender: 'PILOT',
+		recipient: 'SERVER',
+		action: 'REQUEST',
+		payload: {
+			stimuliKey: VisualKey,
+			roomId: roomId,
+			data: {
+				...defaultVisualDefinition,
+				isDisabled: isVisualDisabled,
+				color: debouncedVisualColor,
+			},
+		},
+	}
+	try {
+		const response = await fetch('/api/pusher/stimuli', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(visualPusherMessage),
+		})
+		const message = await response.json()
+		console.log(message)
+	} catch {
+		console.error('Error in POST request to update visual stimuli')
+	}
+}
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -26,6 +50,7 @@ interface Props {
 }
 
 export default function VisualControlPanel(props: Props) {
+	let isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
 	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
@@ -45,72 +70,18 @@ export default function VisualControlPanel(props: Props) {
 		setVisualColor(newVisualColorOption as ColorOptionsDefinition)
 	}
 
-	// ! For testing purposes - this should go to the Passenger
-	useEffect(() => {
-		const channel = pusherClient.subscribe(VisualKey)
-
-        // pusherClient.connection.bind('state_change', function(states: any) {
-        //     const prevState = states.previous
-        //     const currState = states.current
-
-        //     console.log(prevState, currState)
-        // })
-
-		// * Update ts
-		channel.bind('REQUEST', function (data: any) {
-			const incomingMessage = JSON.stringify(data)
-			console.log('payload >>> ', incomingMessage)
-		})
-
-		return () => {
-			pusherClient.unsubscribe(VisualKey)
-			pusherClient.unbind('REQUEST')
-		}
-	}, [])
-
 	// when visual settings are changed
 	useEffect(() => {
-		!props.isInitialRender.current
-			? // if the roomId is not valid
-			  props.roomId === undefined
-				? // throw an error
-				  console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-				: // ELSE trigger the function to send a POST request to Pusher
-				  visualStimuliHandler(isVisualDisabled, debouncedVisualColor)
-			: (props.isInitialRender.current = false)
-	}, [isVisualDisabled, debouncedVisualColor])
-
-	async function visualStimuliHandler(isVisualDisabled: boolean, debouncedVisualColor: ColorOptionsDefinition) {
-		const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-			sender: 'PILOT',
-			recipient: 'SERVER',
-			action: 'REQUEST',
-			stimuliKey: VisualKey,
-			payload: {
-				roomId: props.roomId!,
-				data: {
-					...defaultVisualDefinition,
-					isDisabled: isVisualDisabled,
-					color: debouncedVisualColor,
-				},
-			},
+		if (!isInitialRender.current) {
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+			} else {
+				visualStimuliHandler(props.roomId, isVisualDisabled, debouncedVisualColor)
+			}
+		} else {
+			isInitialRender.current = false
 		}
-
-		await fetch('api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(visualPusherMessage),
-		})
-			.then((response) => response.json())
-			.then((data) => {
-				console.log('successful POST request for visual state change', data)
-			})
-			.catch((error) => {
-				console.error('Error in POST request', error)
-			})
-	}
+	}, [isVisualDisabled, debouncedVisualColor])
 
 	return (
 		<div className="flex flex-col items-center gap-4">

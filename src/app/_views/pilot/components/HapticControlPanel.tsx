@@ -6,13 +6,11 @@ import {
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
-import { MessageDefinition, StimuliPayloadDefinition } from '~/definitions/webSocketsApi/message'
-import { MutableRefObject, useEffect, useState } from 'react'
-import { Socket } from 'socket.io-client'
+import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MutableRefObject, useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'usehooks-ts'
-import { pusherClient } from '~/lib/pusher'
 
 interface Props {
 	isInitialRender: MutableRefObject<boolean>
@@ -20,42 +18,41 @@ interface Props {
 }
 
 async function hapticStimuliHandler(
-    roomId: string,
-    isHapticsDisabled: boolean,
-    debouncedHapticsIntensity: HapticIntensityOptionsDefinition
+	roomId: string,
+	isHapticsDisabled: boolean,
+	debouncedHapticsIntensity: HapticIntensityOptionsDefinition
 ) {
-    const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
-        sender: 'PILOT',
-        recipient: 'SERVER',
-        action: 'REQUEST',
-        payload: {
-            stimuliKey: HapticKey,
-            roomId: roomId,
-            data: {
-                ...defaultHapticDefinition,
-                isDisabled: isHapticsDisabled,
-                intensity: debouncedHapticsIntensity,
-            },
-        },
-    }
-    try {
-        const response =
-        await fetch('/api/pusher/stimuli', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(hapticPusherMessage),
-        })
-        const message = await response.json()
-        console.log(message)
-    } catch {
-        console.error('Error in POST request to update haptic stimuli')
-    }
+	const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+		sender: 'PILOT',
+		recipient: 'SERVER',
+		action: 'REQUEST',
+		payload: {
+			stimuliKey: HapticKey,
+			roomId: roomId,
+			data: {
+				...defaultHapticDefinition,
+				isDisabled: isHapticsDisabled,
+				intensity: debouncedHapticsIntensity,
+			},
+		},
+	}
+	try {
+		const response = await fetch('/api/pusher/stimuli', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(hapticPusherMessage),
+		})
+		const message = await response.json()
+		console.log(message)
+	} catch {
+		console.error('Error in POST request to update haptic stimuli')
+	}
 }
 
-
 export default function HapticControlPanel(props: Props) {
+	let isInitialRender = useRef(true)
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
@@ -82,16 +79,16 @@ export default function HapticControlPanel(props: Props) {
 
 	// when haptics settings are changed
 	useEffect(() => {
-		!props.isInitialRender.current
-			? // if the roomId is not valid
-			  props.roomId === undefined
-				? // throw an error
-				  console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-				: // ELSE trigger the function to send a POST request to Pusher
-				  hapticStimuliHandler(props.roomId, isHapticsDisabled, debouncedHapticsIntensity)
-			: (props.isInitialRender.current = false)
+		if (!isInitialRender.current) {
+			if (props.roomId === undefined) {
+				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+			} else {
+				hapticStimuliHandler(props.roomId, isHapticsDisabled, debouncedHapticsIntensity)
+			}
+		} else {
+			isInitialRender.current = false
+		}
 	}, [isHapticsDisabled, debouncedHapticsIntensity, hapticsIntensity])
-
 
 	return (
 		<div className="flex flex-col items-center gap-4">
