@@ -7,108 +7,86 @@ import {
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
-import { MutableRefObject, useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'usehooks-ts'
+import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
 }
 
-async function hapticStimuliHandler(
-	roomId: string,
-	isHapticsDisabled: boolean,
-	debouncedHapticsIntensity: HapticIntensityOptionsDefinition
-) {
-	const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
-		sender: 'PILOT',
-		recipient: 'SERVER',
-		action: 'REQUEST',
-		payload: {
-			stimuliKey: HapticKey,
-			roomId: roomId,
-			data: {
-				...defaultHapticDefinition,
-				isDisabled: isHapticsDisabled,
-				intensity: debouncedHapticsIntensity,
-			},
-		},
-	}
-	try {
-		const response = await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(hapticPusherMessage),
-		})
-		const message = await response.json()
-		console.log(message)
-	} catch {
-		console.error('Error in POST request to update haptic stimuli')
-	}
-}
-
 export default function HapticControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
-	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
-	const [isHapticsDisabled, setIsHapticsDisabled] = useState<boolean>(true)
+	const defaultIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
+	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	// make a state variable to track the index of the selected intensity (we will need this when working with the SteppedSlider)
-	const [hapticsIntensityOptionIndex, setHapticsIntensityOptionIndex] = useState<number>(
-		defaultHapticsIntensityOptionIndex
-	)
-	const [hapticsIntensity, setHapticsIntensity] = useState<HapticIntensityOptionsDefinition>(
-		defaultHapticDefinition.intensity
-	)
-	const debouncedHapticsIntensity = useDebounce(hapticsIntensity, 400)
+	const [intensityOptionIndex, setIntensityOptionIndex] = useState<number>(defaultIntensityOptionIndex)
+	const [intensity, setIntensity] = useState<HapticIntensityOptionsDefinition>(defaultHapticDefinition.intensity)
+	const debouncedIntensity = useDebounce(intensity, 400)
 
 	// handle toggled (on/off)
-	function handleHapticsIsToggledChange(isSelected: boolean) {
-		setIsHapticsDisabled(!isSelected)
+	function handleIsToggledChange(isSelected: boolean) {
+		setIsDisabled(!isSelected)
 	}
 
 	// handle intensity
-	function handleHapticsIntensityChange(options: HapticIntensityOptionsDefinition[], value: number) {
-		setHapticsIntensityOptionIndex(value)
+	function handleIntensityChange(options: HapticIntensityOptionsDefinition[], value: number) {
+		setIntensityOptionIndex(value)
 		const newHapticIntensityOption = options[value]
-		setHapticsIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
+		setIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
 	}
 
-	// when haptics settings are changed
+	// when  settings are changed
 	useEffect(() => {
 		if (!isInitialRender.current) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				hapticStimuliHandler(props.roomId, isHapticsDisabled, debouncedHapticsIntensity)
+				const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+					sender: 'PILOT',
+					recipient: 'SERVER',
+					action: 'REQUEST',
+					payload: {
+						stimuliKey: HapticKey,
+						roomId: props.roomId,
+						data: {
+							...defaultHapticDefinition,
+							isDisabled: isDisabled,
+							intensity: debouncedIntensity,
+						},
+					},
+				}
+				// call the stimuliHandler in the `actions` directory to make a POST request
+				stimuliHandler(hapticPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isHapticsDisabled, debouncedHapticsIntensity, hapticsIntensity])
+	}, [isDisabled, debouncedIntensity, intensity])
 
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Haptic Control Panel</h4>
-			<button onClick={() => setIsHapticsDisabled((e) => !e)}>Haptic Toggle</button>
-			<button onClick={(e) => setHapticsIntensity('LOW')}>Haptic Intensity</button>
+			<button onClick={() => setIsDisabled((e) => !e)}>Haptic Toggle</button>
+			<button onClick={(e) => setIntensity('LOW')}>Haptic Intensity</button>
 		</div>
 
 		// <div>
 		// 	<ControlPanel
 		// 		name={HapticKey}
-		// 		isToggleSelected={!isHapticsDisabled}
-		// 		onIsToggledChanged={handleHapticsIsToggledChange}
+		// 		isToggleSelected={!isDisabled}
+		// 		onIsToggledChanged={handleIsToggledChange}
 		// 		settings={[
 		// 			<SteppedSlider
 		// 				name="Haptic Intensity"
 		// 				aria-label="Haptic Intensity"
-		// 				value={hapticsIntensityOptionIndex}
+		// 				value={intensityOptionIndex}
 		// 				options={defaultHapticIntensityOptions}
-		// 				onChange={(value) => handleHapticsIntensityChange(defaultHapticIntensityOptions, value)}
-		// 				isDisabled={isHapticsDisabled}
+		// 				onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
+		// 				isDisabled={isDisabled}
 		// 			/>,
 		// 		]}
 		// 	/>

@@ -5,41 +5,11 @@ import {useEffect, useState, useRef } from 'react'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
+import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
 }
-
-async function audioStimuliHandler(roomId: string, isDisabled: boolean, debouncedVolume: number) {
-    const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-        sender: 'PILOT',
-        recipient: 'SERVER',
-        action: 'REQUEST',
-        payload: {
-            stimuliKey: AudioKey,
-            roomId: roomId,
-            data: {
-                ...defaultAudioDefinition,
-                isDisabled: isDisabled,
-                volume: debouncedVolume,
-            },
-        },
-    }
-	try {
-		const response = await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(audioPusherMessage),
-		})
-		const message = await response.json()
-		console.log(message)
-	} catch {
-		console.error('Error in POST request to update speed stimuli')
-	}
-}
-
 
 export default function AudioControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
@@ -62,7 +32,22 @@ export default function AudioControlPanel(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-                audioStimuliHandler(props.roomId, isDisabled, debouncedVolume)
+                const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+                    sender: 'PILOT',
+                    recipient: 'SERVER',
+                    action: 'REQUEST',
+                    payload: {
+                        stimuliKey: AudioKey,
+                        roomId: props.roomId,
+                        data: {
+                            ...defaultAudioDefinition,
+                            isDisabled: isDisabled,
+                            volume: debouncedVolume,
+                        },
+                    },
+                }
+                // call the stimuliHandler in the `actions` directory to make a POST request
+                stimuliHandler(audioPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

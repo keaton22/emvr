@@ -9,98 +9,81 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
+import stimuliHandler from '../actions/stimuliHandler'
+
 
 interface Props {
 	roomId: string | undefined
 }
 
-async function visualStimuliHandler(
-	roomId: string,
-	isVisualDisabled: boolean,
-	debouncedVisualColor: ColorOptionsDefinition
-) {
-	const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-		sender: 'PILOT',
-		recipient: 'SERVER',
-		action: 'REQUEST',
-		payload: {
-			stimuliKey: VisualKey,
-			roomId: roomId,
-			data: {
-				...defaultVisualDefinition,
-				isDisabled: isVisualDisabled,
-				color: debouncedVisualColor,
-			},
-		},
-	}
-	try {
-		const response = await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(visualPusherMessage),
-		})
-		const message = await response.json()
-		console.log(message)
-	} catch {
-		console.error('Error in POST request to update visual stimuli')
-	}
-}
 
 export default function VisualControlPanel(props: Props) {
 	let isInitialRender = useRef(true)
-	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultVisualDefinition.color)
-	const defaultVisualColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
-	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(true)
+	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultDefinition.color)
+	const defaultColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
+	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	// make a state variable to track the index of the selected color (we will need this when working with the SteppedSlider)
-	const [visualColorOptionIndex, setVisualColorOptionIndex] = useState<number>(defaultVisualColorOptionIndex)
-	const [visualColor, setVisualColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
-	const debouncedVisualColor = useDebounce(visualColor, 400)
+	const [ColorOptionIndex, setColorOptionIndex] = useState<number>(defaultColorOptionIndex)
+	const [Color, setColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
+	const debouncedColor = useDebounce(Color, 400)
 
-	function handleVisualIsToggledChange(isSelected: boolean) {
-		setIsVisualDisabled(!isSelected)
-		console.log('is visual disabled?', isVisualDisabled)
+	function handleIsToggledChange(isSelected: boolean) {
+		setIsDisabled(!isSelected)
 	}
 
-	function handleVisualColorChange(options: ColorOptionsDefinition[], value: number) {
-		setVisualColorOptionIndex(value)
-		const newVisualColorOption = options[value]
-		setVisualColor(newVisualColorOption as ColorOptionsDefinition)
+	function handleColorChange(options: ColorOptionsDefinition[], value: number) {
+		setColorOptionIndex(value)
+		const newColorOption = options[value]
+		setColor(newColorOption as ColorOptionsDefinition)
 	}
 
-	// when visual settings are changed
+	// when  settings are changed
 	useEffect(() => {
 		if (!isInitialRender.current) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				visualStimuliHandler(props.roomId, isVisualDisabled, debouncedVisualColor)
+                const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+                    sender: 'PILOT',
+                    recipient: 'SERVER',
+                    action: 'REQUEST',
+                    payload: {
+                        stimuliKey: VisualKey,
+                        roomId: props.roomId,
+                        data: {
+                            ...defaultVisualDefinition,
+                            isDisabled: isDisabled,
+                            color: debouncedColor,
+                        },
+                    },
+                }
+                // call the stimuliHandler in the `actions` directory to make a POST request
+				stimuliHandler(visualPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isVisualDisabled, debouncedVisualColor])
+	}, [isDisabled, debouncedColor])
 
 	return (
 		<div className="flex flex-col items-center gap-4">
-			<h4>Visual Control Panel</h4>
-			<button onClick={() => setIsVisualDisabled((e) => !e)}>Visual Toggle</button>
-			<button onClick={(e) => setVisualColor('FF0000')}>Visual Color</button>
+			<h4> Control Panel</h4>
+			<button onClick={() => setIsDisabled((e) => !e)}> Toggle</button>
+			<button onClick={(e) => setColor('FF0000')}> Color</button>
 		</div>
 
 		//     <ControlPanel
-		//     name={VisualKey}
-		//     isToggleSelected={!isVisualDisabled}
-		//     onIsToggledChanged={handleVisualIsToggledChange}
+		//     name={Key}
+		//     isToggleSelected={!isDisabled}
+		//     onIsToggledChanged={handleIsToggledChange}
 		//     settings={[
 		//         <SteppedSlider
-		//             name="Visual Color"
-		//             aria-label="Visual Color"
-		//             value={visualColorOptionIndex}
-		//             options={defaultVisualColorOptions}
-		//             onChange={(value) => handleVisualColorChange(defaultVisualColorOptions, value)}
-		//             isDisabled={isVisualDisabled}
+		//             name=" Color"
+		//             aria-label=" Color"
+		//             value={ColorOptionIndex}
+		//             options={defaultColorOptions}
+		//             onChange={(value) => handleColorChange(defaultColorOptions, value)}
+		//             isDisabled={isDisabled}
 		//         />,
 		//     ]}
 		// />

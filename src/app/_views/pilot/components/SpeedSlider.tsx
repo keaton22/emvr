@@ -4,39 +4,10 @@ import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 // import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { useDebounce } from 'usehooks-ts'
+import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
-}
-
-async function speedStimuliHandler(roomId: string, debouncedSpeed: number) {
-	const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
-		sender: 'PILOT',
-		recipient: 'SERVER',
-		action: 'REQUEST',
-		payload: {
-			stimuliKey: SpeedKey,
-			roomId: roomId,
-			data: {
-				...defaultSpeedDefinition,
-				isDisabled: defaultSpeedDefinition.isDisabled,
-				speed: debouncedSpeed,
-			},
-		},
-	}
-	try {
-		const response = await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(speedPusherMessage),
-		})
-		const message = await response.json()
-		console.log(message)
-	} catch {
-		console.error('Error in POST request to update speed stimuli')
-	}
 }
 
 export default function SpeedSlider(props: Props) {
@@ -53,8 +24,21 @@ export default function SpeedSlider(props: Props) {
             if (props.roomId === undefined) {
                 console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-                console.log('deb speed', debouncedSpeed)
-				speedStimuliHandler(props.roomId, debouncedSpeed)
+                const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
+                    sender: 'PILOT',
+                    recipient: 'SERVER',
+                    action: 'REQUEST',
+                    payload: {
+                        stimuliKey: SpeedKey,
+                        roomId: props.roomId,
+                        data: {
+                            ...defaultSpeedDefinition,
+                            isDisabled: defaultSpeedDefinition.isDisabled,
+                            speed: debouncedSpeed,
+                        },
+                    },
+                }
+				stimuliHandler(speedPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

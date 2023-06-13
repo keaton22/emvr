@@ -50,5 +50,5 @@ export async function POST(request: Request) {
     // trigger a response to the requested room to the specific stimuli component with the updated changes
     await pusherServer.trigger(incomingMessage.payload.roomId, incomingMessage.payload.stimuliKey, outgoingMessage)
 
-	return NextResponse.json({ message: 'sucessfully triggered a stimuli message to the PASSENGER' })
+	return NextResponse.json({ success: `${incomingMessage.payload.stimuliKey} message to the PASSENGER` })
 }
