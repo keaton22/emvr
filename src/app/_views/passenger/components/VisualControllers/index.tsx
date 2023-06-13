@@ -59,7 +59,7 @@ export default function VisualControllers(props: Props) {
 		}
 	}
 
-	// listen for new 'haptic' Pusher messages
+	// listen for new 'visual' Pusher messages
 	useEffect(() => {
 		const passengerChannel = pusherClient.subscribe(props.roomId)
 

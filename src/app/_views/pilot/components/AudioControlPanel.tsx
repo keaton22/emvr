@@ -1,6 +1,5 @@
 'use client'
-import { MutableRefObject, useEffect, useState } from 'react'
-import { Socket } from 'socket.io-client'
+import {useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
@@ -8,11 +7,42 @@ import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { useDebounce } from 'usehooks-ts'
 
 interface Props {
-	isInitialRender: MutableRefObject<boolean>
 	roomId: string | undefined
 }
 
+async function audioStimuliHandler(roomId: string, isDisabled: boolean, debouncedVolume: number) {
+    const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+        sender: 'PILOT',
+        recipient: 'SERVER',
+        action: 'REQUEST',
+        payload: {
+            stimuliKey: AudioKey,
+            roomId: roomId,
+            data: {
+                ...defaultAudioDefinition,
+                isDisabled: isDisabled,
+                volume: debouncedVolume,
+            },
+        },
+    }
+	try {
+		const response = await fetch('/api/pusher/stimuli', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(audioPusherMessage),
+		})
+		const message = await response.json()
+		console.log(message)
+	} catch {
+		console.error('Error in POST request to update speed stimuli')
+	}
+}
+
+
 export default function AudioControlPanel(props: Props) {
+	let isInitialRender = useRef(true)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
@@ -28,54 +58,16 @@ export default function AudioControlPanel(props: Props) {
     }
 	// when any 'settings' are changed
 	useEffect(() => {
-		// prevent this useEffect from being run on page load
-		if (!props.isInitialRender.current) {
-			// if the roomId is not valid
+		if (!isInitialRender.current) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-			}
-			// if the roomId is valid
-			else {
-                audioStimuliHandler(isDisabled, debouncedVolume)
+			} else {
+                audioStimuliHandler(props.roomId, isDisabled, debouncedVolume)
 			}
 		} else {
-			props.isInitialRender.current = false
+			isInitialRender.current = false
 		}
 	}, [isDisabled, debouncedVolume])
-
-    async function audioStimuliHandler(isDisabled: boolean, debouncedVolume: number) {
-		const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-			sender: 'PILOT',
-			recipient: 'SERVER',
-			action: 'REQUEST',
-			stimuliKey: AudioKey,
-			payload: {
-				roomId: props.roomId!,
-				data: {
-					...defaultAudioDefinition,
-					isDisabled: isDisabled,
-					volume: debouncedVolume,
-				},
-			},
-		}
-
-        await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(audioPusherMessage),
-		})
-			.then((response) => response.json())
-			.then((data) => {
-				console.log('successful POST request for audio state change', data)
-			})
-			.catch((error) => {
-				console.error('Error in POST request', error)
-			})
-
-    }
-
 
 	return (
 		<div className="flex flex-col items-center gap-4">
