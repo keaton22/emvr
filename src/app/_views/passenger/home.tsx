@@ -105,13 +105,13 @@ export default function PassengerHome() {
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
 			<Canvas>
 				<XR foveation={0}>
-					{/* {isImmersionStarted ? (
+					{isImmersionStarted ? (
 						<VirtualHeadphones
 							isImmersionStarted={isImmersionStarted}
 							speed={speedOptions.speed}
                             roomId={roomId}
 						/>
-					) : null} */}
+					) : null}
 					<VisualControllers
 						position={null}
 						speed={speedOptions.speed}
