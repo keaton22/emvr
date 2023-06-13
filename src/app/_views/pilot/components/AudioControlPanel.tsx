@@ -72,7 +72,7 @@ export default function AudioControlPanel(props: Props) {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Audio Control Panel</h4>
-			<button onClick={(e) => setIsDisabled(false)}>Audio Toggle</button>
+			<button onClick={() => setIsDisabled((e) => !e)}>Audio Toggle</button>
 			<button onClick={(e) => setVolume(0.6)}>Audio Volume</button>
 		</div>
 

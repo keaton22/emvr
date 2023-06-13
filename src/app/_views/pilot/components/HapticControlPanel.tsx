@@ -92,7 +92,7 @@ export default function HapticControlPanel(props: Props) {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Haptic Control Panel</h4>
-			<button onClick={(e) => handleHapticsIsToggledChange(true)}>Haptic Toggle</button>
+			<button onClick={() => setIsHapticsDisabled((e) => !e)}>Haptic Toggle</button>
 			<button onClick={(e) => setHapticsIntensity('LOW')}>Haptic Intensity</button>
 		</div>
 
