@@ -1,11 +1,7 @@
 import { Socket } from 'socket.io-client'
 import { Link } from 'react-router-dom'
 
-interface Props {
-	webSocket: Socket | null
-}
-
-export default function Home(props: Props) {
+export default function Home() {
 	return (
 		<div>
 			<h1>Hello World! 🌎 I am your home page.</h1>
