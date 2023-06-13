@@ -1,7 +1,7 @@
 import '~/app/global.css'
 import { Poppins } from '@next/font/google'
 
-import Menu from './components/common/Menu'
+import Menu from '~/components/common/Menu'
 
 export const metadata = {
 	title: 'EMVR',
@@ -21,8 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			lang="en"
 			className={`${poppins.variable}`}
 		>
-			<body className="px-12 py-8">
-				<header>
+			<body className="px-8 py-12 lg:px-52">
+				<header className="mb-14 lg:mb-24">
 					<Menu />
 				</header>
 				<main>{children}</main>
