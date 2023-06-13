@@ -1,100 +1,94 @@
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState } from 'react'
 import { Socket } from 'socket.io-client'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '@definitions/stimuli/visual'
 import { MessageDefinition } from '@definitions/webSocketsApi/message'
-import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
-import { Vector3 } from 'three'
-import { calculateDuration, makeVector3 } from '~/utils'
-import { Lookup } from '@react-spring/types'
-import { AnimationResult } from '@react-spring/core/dist/declarations/src/types/objects'
-import Sphere from '~/components/passenger/VisualControllers/sphere'
+import { useSpring, animated } from '@react-spring/three'
+import { makeAnimatableVector3 } from '~/utils'
 
 interface Props {
 	webSocket: Socket | null
-	isInitialRender: MutableRefObject<boolean>
-	position: SpringValue<THREE.Vector3> | null
-	speed: number
+	isLeftOscillation: boolean
+	oscillationDuration: number
 }
 
 export default function VisualControllers(props: Props) {
-	const { webSocket, isInitialRender, position, speed } = props
-
-	const [isActive, setIsActive] = useState(false)
-	const [isPaused, setIsPaused] = useState(false)
-	const [visualOptions, setVisualOptions] = useState<VisualDefinition | null>(null)
-	const [color, setColor] = useState<number | string>(defaultVisualDefinition.color)
-	const [spherePosition] = useState(() => new Vector3())
-
-	const visualMaxDuration = 2000
-	const middlePosition = makeVector3(0, 0, -30)
-	const leftPosition = makeVector3(-8, 0, -30)
-	const rightPosition = makeVector3(8, 0, -30)
-
-	const springApi = useSpringRef()
-	const [spring] = useSpring(
+	const { webSocket, isLeftOscillation, oscillationDuration } = props
+	const [options, setOptions] = useState<VisualDefinition>(defaultVisualDefinition)
+	const leftPosition = makeAnimatableVector3(-8, 0, -30)
+	const rightPosition = makeAnimatableVector3(8, 0, -30)
+	const defaultPosition = leftPosition
+	const visibleScale = 1
+	const hiddenScale = 0
+	const defaultScale = hiddenScale
+	const defaultScaleduration = 100
+	const [positionSpring, setPositionSpring] = useSpring(
 		() => ({
-			ref: springApi,
-			position: middlePosition,
-			to: [{ position: rightPosition }, { position: leftPosition }],
-			onChange: ({ value }: AnimationResult<SpringValue<Vector3>>) => {
-				spherePosition.set(value.x, value.y, value.z)
-			},
-			loop: {
-				reverse: true,
-			},
+			position: defaultPosition,
+			loop: false,
+		}),
+		[]
+	)
+	const [scaleSpring, setScaleSpring] = useSpring(
+		() => ({
+			scale: defaultScale,
+			loop: false,
 			config: {
-				precision: 0.001,
+				duration: defaultScaleduration,
 			},
 		}),
 		[]
 	)
 
-	springApi.start()
-
-	function handleVisualToggle() {
-		if (visualOptions?.isDisabled) {
-			setIsPaused(true)
-		} else {
-			setIsActive(true)
-			setColor(Number('0x' + visualOptions?.color))
-			setIsPaused(false)
-		}
-	}
-
+	// listen for incoming 'visual' websocket messages
 	webSocket?.on(VisualKey, (message: MessageDefinition<VisualKeyDefinition>) => {
-		setVisualOptions(message.payload.data)
+		// update the state of the visualOptions
+		setOptions(message.payload.data)
 	})
 
+	// listen for the stimuli to be enabled or disabled
 	useEffect(() => {
-		if (!isInitialRender.current) {
-			if (visualOptions !== null) {
-				handleVisualToggle()
-			} else {
-				console.error("visualOptions variable is null and shouldn't be!")
-			}
-		} else {
-			isInitialRender.current = false
-		}
-	}, [visualOptions])
+		// show or hide the sphere (by changing its scale)
+		setScaleSpring.start({
+			scale: options.isDisabled ? hiddenScale : visibleScale,
+		})
+	}, [options.isDisabled])
 
-	// Update the duration of time it will take for the sphere to reach the left and right spring position
-	// dependant on the state of the speed variable, causing the sphere to speed up and slow down upon speed change
+	// listen for updates to 'isLeftOscillation' to know when
+	// it's time to move the sphere left or right
 	useEffect(() => {
-		if (speed !== null) {
-			let inverseSpeed = calculateDuration(speed, visualMaxDuration)
-			springApi.start({
-				config: {
-					duration: inverseSpeed,
-				},
-			})
+		// only move the sphere if this stimuli is not disabled
+		if (!options.isDisabled) {
+			moveSphere(isLeftOscillation, oscillationDuration)
 		}
-	}, [speed])
+	}, [isLeftOscillation])
 
-	return isActive ? (
-		<Sphere
-			color={color}
-			position={spring.position}
-			isPaused={isPaused}
-		/>
-	) : null
+	// tell the sphere to animate to the left or to the right
+	function moveSphere(isLeftOscillation: boolean, duration: number) {
+		setPositionSpring.start({
+			position: isLeftOscillation ? leftPosition : rightPosition,
+			config: {
+				duration: duration,
+			},
+		})
+	}
+
+	return (
+		<animated.mesh
+			castShadow
+			position={positionSpring.position}
+			scale={scaleSpring.scale}
+		>
+			<sphereGeometry
+				attach="geometry"
+				args={[1, 16, 16]}
+			/>
+
+			<meshStandardMaterial
+				attach="material"
+				color={`#${options.color}`}
+				roughness={0.7}
+				metalness={0.7}
+			/>
+		</animated.mesh>
+	)
 }
