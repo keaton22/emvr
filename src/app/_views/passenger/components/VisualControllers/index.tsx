@@ -19,7 +19,7 @@ export default function VisualControllers(props: Props) {
 
 	const [isActive, setIsActive] = useState(false)
 	const [isPaused, setIsPaused] = useState(false)
-	const [visualOptions, setVisualOptions] = useState<VisualDefinition | null>(null)
+	const [visualOptions, setVisualOptions] = useState<VisualDefinition>(defaultVisualDefinition)
 	const [color, setColor] = useState<number | string>(defaultVisualDefinition.color)
 	const [spherePosition] = useState(() => new Vector3())
 
@@ -65,6 +65,7 @@ export default function VisualControllers(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(VisualKey, function (message: MessageDefinition<VisualKeyDefinition>) {
+            console.log(`${message.payload.stimuliKey} message received`)
 			setVisualOptions(message.payload.data)
 		})
 
@@ -75,20 +76,17 @@ export default function VisualControllers(props: Props) {
 		}
 	}, [])
 
+    // 
 	useEffect(() => {
 		if (!isInitialRender.current) {
-			if (visualOptions !== null) {
 				handleVisualToggle()
-			} else {
-				console.error("visualOptions variable is null and shouldn't be!")
-			}
 		} else {
 			isInitialRender.current = false
 		}
 	}, [visualOptions])
 
-	// Update the duration of time it will take for the sphere to reach the left and right spring position
-	// dependant on the state of the speed variable, causing the sphere to speed up and slow down upon speed change
+	// listen for updates to speed and set the 'duration' of how long it will take for
+    // the sphere to hit the left & right position based on the inverted number
 	useEffect(() => {
 		if (speed !== null) {
 			let inverseSpeed = calculateDuration(speed, visualMaxDuration)

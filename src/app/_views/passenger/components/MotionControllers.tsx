@@ -6,6 +6,7 @@ import {
 	HapticKey,
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
+    defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
 import { pusherClient } from '~/lib/pusher'
 import { calculateDuration } from '~/utils/index'
@@ -32,7 +33,7 @@ export default function MotionControllers(props: Props) {
 	const leftXrController = useController('left')
 	const rightXrController = useController('right')
 	const xrControllerHapticIntervalRef = useRef<NodeJS.Timer | null>(null)
-	const [hapticOptions, setHapticOptions] = useState<HapticDefinition | null>(null)
+	const [hapticOptions, setHapticOptions] = useState<HapticDefinition>(defaultHapticDefinition)
 	const hapticMaxDuration = 3000
 	const hapticDefaultIntensity = 0
 	const hapticLowIntensity = 0.3
@@ -63,6 +64,7 @@ export default function MotionControllers(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(HapticKey, function (message: MessageDefinition<HapticKeyDefinition>) {
+            console.log(`${message.payload.stimuliKey} message received`)
 			setHapticOptions(message.payload.data)
 		})
 
@@ -73,18 +75,13 @@ export default function MotionControllers(props: Props) {
 		}
 	}, [])
 
-	// when the haptic state has been changed (either to enabled or disabled)
+	// when the haptic state has been updated
 	useEffect(() => {
 		// prevent this useEffect from being run on page load
 		// (because the xrControllerHapticEnabled state hasn't actually been set yet)
 		if (!isInitialRender.current) {
-			// make sure the "payload" (hapticOptions) from the websocket isn't null
-			if (hapticOptions !== null) {
 				// stop or start alternating between controllers which controller is "selected"
 				alternateBetweenXrControllers(leftXrController, rightXrController, hapticOptions)
-			} else {
-				console.error("hapticOptions variable is null and shouldn't be!")
-			}
 		} else {
 			isInitialRender.current = false
 		}

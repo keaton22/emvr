@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import toneAsset from '~/assets/sounds/tone/tone.mp3'
+// import toneAsset from '/assets/sounds/tone/tone.mp3'
 import { useInterval } from 'usehooks-ts'
 import { calculateDuration } from '~/utils'
 import { useState, useEffect } from 'react'
@@ -15,6 +15,8 @@ interface Props {
 	speed: number
 	roomId: string
 }
+
+const toneAsset = '/assets/sounds/tone/tone.mp3'
 
 export default function VirtualHeadphones(props: Props) {
 	const audioListener = new THREE.AudioListener()
@@ -35,7 +37,8 @@ export default function VirtualHeadphones(props: Props) {
 
 		// update the state of the haptic options with the new data
 		passengerChannel.bind(AudioKey, function (message: MessageDefinition<AudioKeyDefinition>) {
-			setAudioOptions(message.payload.data)
+            console.log(`${message.payload.stimuliKey} message received`)
+            setAudioOptions(message.payload.data)
 		})
 
 		// unsubscribe from the channel to prevent duplicate connections
