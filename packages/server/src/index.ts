@@ -14,7 +14,7 @@ import { HapticKey } from '../../definitions/src/stimuli/haptic'
 import { SpeedKey } from '../../definitions/src/stimuli/speed'
 import { StimuliKeyDefinition } from '../../definitions/src/stimuli/_stimuli'
 import { ConnectionKeyDefinition, ConnectionKey } from '../../definitions/src/connection/_connection'
-import { RoomDefinition, defaultRoomDefinition } from '../../definitions/dist/room/_room'
+import { RoomDefinition, defaultRoomDefinition } from '../../definitions/src/room/_room'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '../../definitions/src/occupancy/_occupancy'
 
 const app: Application = express()
