@@ -2,7 +2,7 @@ import Button from '../../Button'
 import { RoomIndicator } from './RoomIndicator'
 import { RoomCardDefinition } from '~/definitions/layout/room'
 
-export function RoomCard(props: RoomCardDefinition) {
+export default function RoomCard(props: RoomCardDefinition) {
 	return (
 		<div className="shadow-emvr-box-shadow flex flex-col items-center gap-6 rounded-[25px] p-8">
 			<h4 className="font-poppins text-emvr-gray-500 text-xl font-semibold uppercase">{props.heading}</h4>
@@ -14,7 +14,7 @@ export function RoomCard(props: RoomCardDefinition) {
 			</div>
 			<Button
 				intent={'primary'}
-				size={'fullWidth'}
+				size={'small'}
 			>
 				Start Session
 			</Button>
