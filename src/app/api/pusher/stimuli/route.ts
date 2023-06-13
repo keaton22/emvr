@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { pusherServer } from '~/app/lib/pusher'
+import { pusherServer } from '~/lib/pusher'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 
@@ -15,7 +15,6 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 				sender: 'SERVER',
 				recipient: 'PASSENGER',
 				action: 'REQUEST',
-				stimuliKey: stimuliKey,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -25,7 +24,6 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 				sender: 'SERVER',
 				recipient: 'PILOT',
 				action: 'RESPOND',
-				stimuliKey: stimuliKey,
 				payload: incomingMessage.payload,
 			}
 			break
@@ -36,7 +34,6 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 			outgoingMessage = {
 				sender: 'SERVER',
 				recipient: incomingMessage.sender,
-				stimuliKey: stimuliKey,
 				action: 'ERROR',
 				payload: incomingMessage.payload,
 			}
@@ -46,14 +43,12 @@ function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage:
 }
 
 export async function POST(request: Request) {
-	const { stimuliKey, ...data } = await request.json()
+	const  incomingMessage  = await request.json()
 
-	const outgoingMessage = createStimuliMessage(stimuliKey, data)
-	console.log('outgoing message >>> ', outgoingMessage)
+	const outgoingMessage = createStimuliMessage(incomingMessage.payload.stimuliKey, incomingMessage)
+	
+    // trigger a response to the requested room to the specific stimuli component with the updated changes
+    await pusherServer.trigger(incomingMessage.payload.roomId, incomingMessage.payload.stimuliKey, outgoingMessage)
 
-	// // //! SEND THIS TO THE SPECIFIC ROOM DEFINED IN ROOMID PARAMS
-	// trigger a response to the requested stimuli key change
-	await pusherServer.trigger(stimuliKey, outgoingMessage.action, outgoingMessage)
-
-	return NextResponse.json({ message: 'YES' })
+	return NextResponse.json({ message: 'sucessfully triggered a stimuli message to the PASSENGER' })
 }

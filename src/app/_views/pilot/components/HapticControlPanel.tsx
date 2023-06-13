@@ -19,6 +19,42 @@ interface Props {
 	roomId: string | undefined
 }
 
+async function hapticStimuliHandler(
+    roomId: string,
+    isHapticsDisabled: boolean,
+    debouncedHapticsIntensity: HapticIntensityOptionsDefinition
+) {
+    const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+        sender: 'PILOT',
+        recipient: 'SERVER',
+        action: 'REQUEST',
+        payload: {
+            stimuliKey: HapticKey,
+            roomId: roomId,
+            data: {
+                ...defaultHapticDefinition,
+                isDisabled: isHapticsDisabled,
+                intensity: debouncedHapticsIntensity,
+            },
+        },
+    }
+    try {
+        const response =
+        await fetch('/api/pusher/stimuli', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(hapticPusherMessage),
+        })
+        const message = await response.json()
+        console.log(message)
+    } catch {
+        console.error('Error in POST request to update haptic stimuli')
+    }
+}
+
+
 export default function HapticControlPanel(props: Props) {
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultHapticsIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
@@ -44,22 +80,6 @@ export default function HapticControlPanel(props: Props) {
 		setHapticsIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
 	}
 
-	// ! For testing purposes - this should go to the Passenger
-	useEffect(() => {
-		const channel = pusherClient.subscribe(HapticKey)
-
-		// * Update ts
-		channel.bind('REQUEST', function (data: any) {
-			const incomingMessage = JSON.stringify(data)
-			console.log('incoming message >>> ', incomingMessage)
-		})
-
-		return () => {
-			pusherClient.unsubscribe(HapticKey)
-			pusherClient.unbind('REQUEST')
-		}
-	}, [])
-
 	// when haptics settings are changed
 	useEffect(() => {
 		!props.isInitialRender.current
@@ -68,48 +88,15 @@ export default function HapticControlPanel(props: Props) {
 				? // throw an error
 				  console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 				: // ELSE trigger the function to send a POST request to Pusher
-				  hapticStimuliHandler(isHapticsDisabled, debouncedHapticsIntensity)
+				  hapticStimuliHandler(props.roomId, isHapticsDisabled, debouncedHapticsIntensity)
 			: (props.isInitialRender.current = false)
-	}, [isHapticsDisabled, debouncedHapticsIntensity])
+	}, [isHapticsDisabled, debouncedHapticsIntensity, hapticsIntensity])
 
-	async function hapticStimuliHandler(
-		isHapticsDisabled: boolean,
-		debouncedHapticsIntensity: HapticIntensityOptionsDefinition
-	) {
-		const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
-			sender: 'PILOT',
-			recipient: 'SERVER',
-			action: 'REQUEST',
-			stimuliKey: HapticKey,
-			payload: {
-				roomId: props.roomId!,
-				data: {
-					...defaultHapticDefinition,
-					isDisabled: isHapticsDisabled,
-					intensity: debouncedHapticsIntensity,
-				},
-			},
-		}
-		await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(hapticPusherMessage),
-		})
-			.then((response) => response.json())
-			.then((data) => {
-				console.log('successful POST request for haptic state change', data)
-			})
-			.catch((error) => {
-				console.error('Error in POST request', error)
-			})
-	}
 
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Haptic Control Panel</h4>
-			<button onClick={(e) => handleHapticsIsToggledChange(false)}>Haptic Toggle</button>
+			<button onClick={(e) => handleHapticsIsToggledChange(true)}>Haptic Toggle</button>
 			<button onClick={(e) => setHapticsIntensity('LOW')}>Haptic Intensity</button>
 		</div>
 

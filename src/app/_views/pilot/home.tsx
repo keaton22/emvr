@@ -4,7 +4,7 @@ import HapticControlPanel from './components/HapticControlPanel'
 import AudioControlPanel from './components/AudioControlPanel'
 import SpeedSlider from './components/SpeedSlider'
 
-// import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 // export async function stimuliApiHandler(pusherMessage: any) {
 //     await fetch('/api/pusher/stimuli', {
@@ -24,14 +24,11 @@ import SpeedSlider from './components/SpeedSlider'
 
 // }
 
+// ! Fix: get rid of isInitialRender and place in client-side components
 
 export default function PilotHome() {
 	let isInitialRender = useRef(true)
-	// ! FIX THIS
-	// const { roomId } = useParams()
-
-	const roomId = '1'
-	console.log(roomId)
+	const { roomId } = useParams()
 
 	return (
 		<div className="flex flex-col items-center gap-4">
