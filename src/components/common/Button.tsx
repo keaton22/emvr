@@ -24,8 +24,8 @@ const cvaButton = cva('button font-poppins rounded-full uppercase', {
 		},
 		size: {
 			large: 'w-56 px-8 py-4 text-base font-semibold',
-			small: 'w-36 px-4 py-3 text-xs font-semibold',
-			fullWidth: 'w-full',
+			small: 'w-36 px-3 py-2 text-xs font-semibold',
+			fullWidth: 'w-full px-4 py-3',
 		},
 	},
 })
