@@ -25,7 +25,7 @@ export default function RoomCard(props: RoomCardDefinition) {
 					Start Session
 				</Button>
 			</span>
-			<div className="text-emvr-gray-400 col-start-2 my-4 grid grid-cols-2 gap-1.5 text-[10px] font-semibold uppercase lg:col-start-auto">
+			<div className="text-emvr-gray-400 col-start-2 my-4 grid grid-cols-2 gap-1.5 text-[10px] font-semibold uppercase lg:col-start-auto lg:w-28 lg:justify-self-end">
 				<p className="justify-self-end">pilot:</p>
 				<RoomIndicator isOccupied={props.occupancy.isPilotConnected} />
 				<p className="justify-self-end">passenger:</p>
