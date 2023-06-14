@@ -65,17 +65,21 @@ export default function Rooms() {
 
 	// listen for any changes to the 'occupancy' on the channel
 	// then setRooms with the updated data
+    useEffect(() => {
+        const occupancyChannel = pusherClient.subscribe(OccupancyKey)
+    
+        occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
+            setRooms(message.payload.occupancy)
+            console.log('OCCUPANCY EVENT', message.payload.occupancy)
+        })
 
-    const occupancyChannel = pusherClient.subscribe(OccupancyKey)
+        return () => {
+            pusherClient.unsubscribe(OccupancyKey)
+            pusherClient.unsubscribe('OCCUPANCY EVENT')
+        }
 
-    occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
-        setRooms(message.payload.occupancy)
-        console.log('OCCUPANCY EVENT', message.payload, 'new room state >>', rooms)
+
     })
-
-	// // // props.webSocket?.on(OccupancyKey, (message: MessageDefinition<OccupancyKeyDefinition>) => {
-	// // // 	setRooms(message.payload.occupancy)
-	// // // })
 
 	return (
 		<div>

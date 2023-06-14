@@ -1,5 +1,5 @@
 // TYPES
-export const OccupancyKey = 'ROOM'
+export const OccupancyKey = 'OCCUPANCY'
 export type OccupancyKeyDefinition = typeof OccupancyKey
 export interface OccupancyDefinition {
 	id: string

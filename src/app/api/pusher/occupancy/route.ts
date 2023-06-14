@@ -1,155 +1,363 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
 import {
 	OccupancyDefinition,
 	OccupancyKey,
 	OccupancyKeyDefinition,
 	defaultOccupancyDefinition,
 } from '~/definitions/occupancy/_occupancy'
+import { pusherServer } from '~/lib/pusher'
 
-const rooms: OccupancyDefinition[] = [
+import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
+import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/webSocketsApi/message'
+import { RoomDefinition, defaultRoomDefinition } from '~/definitions/room/_room'
+
+let rooms: RoomDefinition[] = [
 	{
 		id: '1',
-		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
-		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
+		connectedPilotId: defaultRoomDefinition.connectedPilotId,
+		connectedPassengerId: defaultRoomDefinition.connectedPassengerId,
 	},
 	{
 		id: '2',
-		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
-		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
+		connectedPilotId: defaultRoomDefinition.connectedPilotId,
+		connectedPassengerId: defaultRoomDefinition.connectedPassengerId,
 	},
 	{
 		id: '3',
-		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
-		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
+		connectedPilotId: defaultRoomDefinition.connectedPilotId,
+		connectedPassengerId: defaultRoomDefinition.connectedPassengerId,
 	},
 	{
 		id: '4',
-		isPassengerConnected: defaultOccupancyDefinition.isPassengerConnected,
-		isPilotConnected: defaultOccupancyDefinition.isPilotConnected,
+		connectedPilotId: defaultRoomDefinition.connectedPilotId,
+		connectedPassengerId: defaultRoomDefinition.connectedPassengerId,
 	},
 ]
 
 // let the client (pilot or passenger) connect or disconnect from a room
-// function updateConnection(
-// 	socket: Socket,
-// 	shouldConnect: boolean,
-// 	sender: NounDefinition,
-// 	roomId: string,
-// 	callback: (success: boolean) => void
-// ) {
-// 	// track whether this function succeeds or fails
-// 	let success: boolean = false
-// 	// get the index of the 'room' from the 'rooms' array whose 'id' matches the incoming 'roomId'
-// 	let roomIndex: number = rooms.findIndex((room) => room.id === roomId)
+function updateConnection(
+	desiredAction: ConnectionVerbDefinition,
+	sender: SenderNounDefinition,
+	roomId: string,
+	clientId: number,
+	callback: (success: boolean) => void
+) {
+	// track whether this function succeeds or fails
+	let success: boolean = false
+	// get the index of the 'room' from the 'rooms' array whose 'id' matches the incoming 'roomId'
+	let roomIndex: number = rooms.findIndex((room) => room.id === roomId)
 
-// 	// if no 'room' has a matching 'id', throw an error and bail
-// 	if (roomIndex === -1) {
-// 		console.error(`no 'room' in the 'rooms' array has an 'id' matching '${roomId}'`)
-// 		return
-// 	}
+	// if no 'room' has a matching 'id', throw an error and bail
+	if (roomIndex === -1) {
+		console.error(`no 'room' in the 'rooms' array has an 'id' matching '${roomId}'`)
+		return
+	}
+	// update the 'rooms' array based on the connection changes
+	switch (sender) {
+		// if the incoming client is a pilot
+		case 'PILOT':
+			switch (desiredAction) {
+				// if the incoming client is trying to connect to the room
+				case 'CONNECT':
+					// if the room already has a pilot in it
+					if (rooms[roomIndex]!.connectedPilotId !== null) {
+						// throw an error and prevent the incoming pilot from proceeding
+						console.error(
+							`A pilot tried to connect to room ${roomId}, but was blocked because there's already a pilot in this room!`
+						)
+						success = false
+					}
+					// if the room doesn't have a pilot in it yet
+					else {
+						// mark this room as being occupied by the incoming pilot and allow them to proceed
+						rooms[roomIndex]!.connectedPilotId = clientId
+						success = true
+					}
+					break
+				// if the incoming client is trying to disconnect from the room
+				case 'DISCONNECT':
+					console.log('here I am in the route.ts')
+					// if the room is occupied by a different pilot
+					if (rooms[roomIndex]!.connectedPilotId !== clientId) {
+						// throw an error (because this pilot doesn't have jurisdiction to make
+						// changes in this room) and prevent the outgoing pilot from proceeding
+						console.error(
+							`A pilot tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
+						)
+						success = false
+					}
+					// if the current pilot is in the current room
+					else {
+						// mark this room as being unoccupied by any pilot and proceed
+						rooms[roomIndex]!.connectedPilotId = null
+						success = true
+					}
+					break
+				// if the incoming client does any other action, ignore it
+				default:
+					break
+			}
+			break
+		// if the incoming client is a passenger
+		case 'PASSENGER':
+			switch (desiredAction) {
+				// if the incoming client is trying to connect to the room
+				case 'CONNECT':
+					// if the room already has a passenger in it
+					if (rooms[roomIndex]!.connectedPassengerId !== null) {
+						// throw an error and prevent the incoming passenger from proceeding
+						console.error(
+							`A passenger tried to connect to room ${roomId}, but was blocked because there's already a passenger in this room!`
+						)
+						success = false
+					}
+					// if the room doesn't have a passenger in it yet
+					else {
+						// mark this room as being occupied by the incoming passenger and allow them to proceed
+						rooms[roomIndex]!.connectedPassengerId = clientId
+						success = true
+					}
+					break
+				// if the incoming client is trying to disconnect from the room
+				case 'DISCONNECT':
+					// if the room is occupied by a different passenger
+					if (rooms[roomIndex]!.connectedPassengerId !== clientId) {
+						// throw an error (because this passenger doesn't have jurisdiction to make
+						// changes in this room) and prevent the outgoing passenger from proceeding
+						console.error(
+							`A passenger tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
+						)
+						success = false
+					}
+					// if the current passenger is in the current room
+					else {
+						// mark this room as being unoccupied by any passenger and proceed
+						rooms[roomIndex]!.connectedPassengerId = null
+						success = true
+					}
+					break
+				// if the incoming client does any other action, ignore it
+				default:
+					break
+			}
+			break
+		// if the incoming client is any other client type, ignore them
+		default:
+			break
+	}
 
-// 	// update the 'rooms' array based on the connection changes
-// 	switch (sender) {
-// 		case 'PASSENGER':
-// 			// if the incoming passenger wants to join this room, but there's already a passenger
-// 			// in this room, then don't allow the incoming passenger to join this room
-// 			if (shouldConnect === true && rooms[roomIndex].isPassengerConnected === true) {
-// 				console.error(
-// 					`A passenger tried to join room ${roomId}, but was blocked because there's already a passenger in this room!`
-// 				)
-// 				success = false
-// 			}
-// 			// if there is not already a passenger in this room, or if the current passenger is trying
-// 			// to leave the room, then allow the passenger to join or leave the room
-// 			else {
-// 				rooms[roomIndex].isPassengerConnected = shouldConnect
-// 				success = true
-// 			}
-// 			break
-// 		case 'PILOT':
-// 			// if the incoming pilot wants to join this room, but there's already a pilot
-// 			// in this room, then don't allow the incoming pilot to join this room
-// 			if (shouldConnect === true && rooms[roomIndex].isPilotConnected === true) {
-// 				console.error(
-// 					`A pilot tried to join room ${roomId}, but was blocked because there's already a pilot in this room!`
-// 				)
-// 				success = false
-// 			}
-// 			// if there is not already a pilot in this room, or if the current pilot is trying
-// 			// to leave the room, then allow the pilot to join or leave the room
-// 			else {
-// 				rooms[roomIndex].isPilotConnected = shouldConnect
-// 				success = true
-// 			}
-// 			break
-// 		default:
-// 			console.error("the 'sender' argument in the webSocket message is invalid")
-// 			break
-// 	}
+	// if there were no issues with the code above
+	// if (success) {
+	// 	// if the client is trying to connect to the room, go ahead and get them connected
+	// 	// if (desiredAction === 'CONNECT') {
+	// 	// 	// 	// forcefully disconnect from any previous rooms (just in case)
+	// 	// 	// 	rooms.forEach((room) => {
+	// 	// 	// 		socket.leave(room.id)
+	// 	// 	// 	})
+	// 	// 	// 	// join the desired room
+	// 	// 	// 	socket.join(roomId)
+	//     //     // pusherServer.trigger('CONNECT', 'ROOM', 'STUFF')
+	//     //     // const outgoingOccupancyMessage = createOccupancyMessage({
+	//     //     //     sender: 'PILOT',
+	//     //     //     recipient: 'SERVER',
+	//     //     //     action: 'LIST',
+	//     //     //     payload: {
+	//     //     //         occupancy: convertRoomsToOccupancy(rooms),
+	//     //     //     },
+	//     //     // })
+	//     //     // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
 
-// 	// if there were no issues with the code above
-// 	if (success) {
-// 		// if 'shouldConnect' is true, connect the client to the room
-// 		if (shouldConnect) {
-// 			// forcefully disconnect from any previous rooms (just in case)
-// 			rooms.forEach((room) => {
-// 				socket.leave(room.id)
-// 			})
-// 			// join the desired room
-// 			socket.join(roomId)
-// 		}
-// 		// if 'shouldConnect' is false, disconnect the client from the room
-// 		else {
-// 			// leave the current room
-// 			socket.leave(roomId)
-// 		}
-// 	}
+	// 	// }
+	// 	// if the client is trying to disconnect from the room, go ahead and disconnect them
+	// 	if (desiredAction === 'DISCONNECT') {
+	//         rooms[roomIndex]!.connectedPilotId = null
+	//         // console.log('I GOT HERE')
+	//         // // pusherServer.trigger('DISCONNECT', 'ROOM', 'STUFF')
+	//         // const outgoingOccupancyMessage = createOccupancyMessage({
+	//         //     sender: 'PILOT',
+	//         //     recipient: 'SERVER',
+	//         //     action: 'LIST',
+	//         //     payload: {
+	//         //         occupancy: convertRoomsToOccupancy(rooms),
+	//         //     },
+	//         // })
 
-// 	// tell the calling function whether this function ran successfully or not
-// 	callback(success)
-// }
+	//         // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
 
-// function createOccupancyMessage(incomingMessage: MessageDefinition<OccupancyKeyDefinition>) {
-// 	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
-// 	let outgoingMessage: MessageDefinition<OccupancyKeyDefinition>
+	// 		// // leave the current room
+	// 		// socket.leave(roomId)
+	// 	}
+	// 	// ignore any other 'desiredAction' types
+	// }
 
-// 	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
-// 	switch (incomingMessage.action) {
-// 		// if it's a 'list', then it's heading back to the original sender with the 'rooms' array data
-// 		case 'LIST':
-// 			outgoingMessage = {
-// 				sender: 'SERVER',
-// 				recipient: incomingMessage.sender,
-// 				action: 'LIST',
-// 				payload: {
-// 					occupancy: rooms,
-// 				},
-// 			}
-// 			break
-// 		// else, it's an error
-// 		default:
-// 			console.error("The 'action' sent in the websocket message isn't valid")
-// 			// create a custom error message to send back to the original sender
-// 			outgoingMessage = {
-// 				sender: 'SERVER',
-// 				recipient: incomingMessage.sender,
-// 				action: 'ERROR',
-// 				payload: {
-// 					// pass an empty array to satisfy the 'OccupancyPayloadDefinition' requirements
-// 					occupancy: [],
-// 				},
-// 			}
-// 			break
-// 	}
-// 	return outgoingMessage
-// }
+	// tell the calling function whether this function ran successfully or not
+	callback(success)
+}
 
+function createConnectionMessage(incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
+	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
+	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition>
 
-export async function GET(request: Request) {
-    // const data = await request.json()
-    // console.log('occupancy data >>> ', data)
-    // console.log('rooms', rooms)
+	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
+	switch (incomingMessage.action) {
+		// if it's a 'connect', then it's heading back to the original sender for confirmation
+		case 'CONNECT':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'CONNECT',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+					clientId: incomingMessage.payload.clientId,
+				},
+			}
+			break
+		// if it's a 'disconnect', then it's heading back to the original sender for confirmation
+		case 'DISCONNECT':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'DISCONNECT',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+					clientId: incomingMessage.payload.clientId,
+				},
+			}
+			break
+		// else, it's an error
+		default:
+			console.error("The 'action' sent in the websocket message isn't valid")
+			// create a custom error message to send back to the original sender
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'ERROR',
+				payload: {
+					roomId: incomingMessage.payload.roomId,
+					clientId: incomingMessage.payload.clientId,
+				},
+			}
+			break
+	}
+	return outgoingMessage
+}
 
-    // pusher trigger response
-    return NextResponse.json(rooms)
+// convert the 'rooms' type to the 'occupancy' type for delivery to the Rooms page
+export function convertRoomsToOccupancy(rooms: RoomDefinition[]): OccupancyDefinition[] {
+	return rooms.map((room) => ({
+		id: room.id,
+		isPilotConnected: room.connectedPilotId !== null,
+		isPassengerConnected: room.connectedPassengerId !== null,
+	}))
+}
+
+function createOccupancyMessage(incomingMessage: MessageDefinition<OccupancyKeyDefinition>) {
+	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
+	let outgoingMessage: MessageDefinition<OccupancyKeyDefinition>
+
+	// structure the outgoingMessage differently depending on what the incomingMessage's 'action' was
+	switch (incomingMessage.action) {
+		// if it's a 'list', then it's heading back to the original sender with the 'rooms' array data
+		case 'LIST':
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'LIST',
+				payload: {
+					occupancy: convertRoomsToOccupancy(rooms),
+				},
+			}
+			break
+		// else, it's an error
+		default:
+			console.error("The 'action' sent in the websocket message isn't valid")
+			// create a custom error message to send back to the original sender
+			outgoingMessage = {
+				sender: 'SERVER',
+				recipient: incomingMessage.sender,
+				action: 'ERROR',
+				payload: {
+					// pass an empty array to satisfy the 'OccupancyPayloadDefinition' requirements
+					occupancy: [],
+				},
+			}
+			break
+	}
+	return outgoingMessage
+}
+
+export async function POST(request: Request) {
+	const incomingMessage = await request.json()
+
+    // create an empty variable to hold the response message upon completion of the function
+	let responseMessage = {}
+	// create a plain-english string whose value is either 'connect'
+	// or 'disconnect' (for use with the console messaging)
+	const connectionVerb = incomingMessage.action.toLowerCase()
+	// create a plain-english string whose value is either 'to' or
+	// 'from' (depending on the value of 'connectionVerb')
+	const connectionPreposition = connectionVerb === 'connect' ? 'to' : 'from'
+
+	// if the incoming message had an error
+	if (incomingMessage.action === 'ERROR') {
+		return (responseMessage = NextResponse.json({
+			ERROR: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
+			incomingMessage,
+		}))
+	} else {
+		// otherwise update the connection status for the room
+		updateConnection(
+			incomingMessage.action,
+			incomingMessage.sender,
+			incomingMessage.payload.roomId,
+			incomingMessage.payload.clientId,
+			(wasConnectionUpdateSuccessful) => {
+				// if the connection was not succesful
+				if (!wasConnectionUpdateSuccessful) {
+					// construct an error message to send back to the original sender
+					const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
+						sender: 'SERVER',
+						recipient: incomingMessage.sender,
+						action: 'ERROR',
+						payload: incomingMessage.payload,
+					}
+					// send the error message back to the original sender
+					return (responseMessage = NextResponse.json({
+						ERROR: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
+						outgoingMessage,
+					}))
+				}
+				// if there were no issues with the connection updates
+				else {
+					// construct a room 'occupancy' message (this will be sent to the 'Rooms' page to update the room occupancy data)
+					const outgoingOccupancyMessage = createOccupancyMessage({
+						sender: 'PILOT',
+						recipient: 'SERVER',
+						action: 'LIST',
+						payload: {
+							occupancy: convertRoomsToOccupancy(rooms),
+						},
+					})
+					// send the outgoingOccupancyMessage to anyone viewing the 'Rooms' page
+					pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
+					console.log("Just sent a room 'occupancy' message to any clients on the 'Rooms' page!")
+
+					// construct the successful outgoingMessage
+					const outgoingConnectionMessage = createConnectionMessage(incomingMessage)
+
+					// send the outgoingMessage back to the original sender as a confirmation
+					return (responseMessage = NextResponse.json({
+						SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
+						outgoingConnectionMessage,
+					}))
+				}
+			}
+		)
+	}
+
+	return responseMessage
+}
+
+export async function GET() {
+	return NextResponse.json(convertRoomsToOccupancy(rooms))
 }

@@ -65,7 +65,7 @@ export default function VisualControlPanel(props: Props) {
 
 	return (
 		<div className="flex flex-col items-center gap-4">
-			<h4> Control Panel</h4>
+			<h4> Visual Control Panel</h4>
 			<button onClick={() => setIsDisabled((e) => !e)}> Toggle</button>
 			<button onClick={(e) => setColor('FF0000')}> Color</button>
 		</div>

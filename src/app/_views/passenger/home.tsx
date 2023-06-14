@@ -8,41 +8,8 @@ import MotionControllers from './components/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
-import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { pusherClient } from '~/lib/pusher'
-
-const connectionURL = 'http://localhost:3000/api/pusher/connection'
-
-async function connectionHandler(
-	roomId: string,
-	sender: SenderNounDefinition,
-	recipient: SenderNounDefinition,
-	action: ConnectionVerbDefinition
-) {
-	const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
-		sender: sender,
-		recipient: recipient,
-		action: action,
-		payload: {
-			roomId: roomId,
-		},
-	}
-	try {
-		const response = await fetch(connectionURL, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(outgoingMessage),
-		})
-		const responseData: any = await response.json()
-		console.log('response data', responseData)
-		return responseData
-	} catch {
-		console.error('Error in POST request to update connection')
-	}
-}
 
 export default function PassengerHome() {
 	let isInitialRender = useRef(true)
@@ -50,7 +17,7 @@ export default function PassengerHome() {
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 
-	// when the page loads, send a websocket message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
+	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
 		// if the roomId is not valid
 		if (roomId === undefined) {
@@ -58,22 +25,24 @@ export default function PassengerHome() {
 		}
 		// if the roomId is valid
 		else {
-			// updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'CONNECT')
-			connectionHandler(roomId, 'PASSENGER', 'SERVER', 'CONNECT')
+			// updateConnection(props.pusher, roomId, 'PASSENGER', 'SERVER', 'CONNECT')
+			updateConnection(roomId, 'PASSENGER', 'SERVER', 'CONNECT')
 		}
 	}, [roomId])
 
-	// // when leaving the page, send a websocket message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
-	// useBackButton(() => {
-	// 	// if the roomId is not valid
-	// 	if (roomId === undefined) {
-	// 		console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
-	// 	}
-	// 	// if the roomId is valid
-	// 	else {
-	// 		updateConnection(props.webSocket, roomId, 'PASSENGER', 'SERVER', 'DISCONNECT')
-	// 	}
-	// })
+	// when leaving the page, send a pusher message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
+	useBackButton(() => {
+		// if the roomId is not valid
+		if (roomId === undefined) {
+			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+		}
+		// if the roomId is valid
+		else {
+			updateConnection(roomId, 'PASSENGER', 'SERVER', 'DISCONNECT')
+			pusherClient.unsubscribe(roomId)
+			pusherClient.unsubscribe(SpeedKey)
+		}
+	})
 
 	// subscribe listen for updates to the 'speed' stimuli
 	useEffect(() => {
@@ -84,7 +53,7 @@ export default function PassengerHome() {
 			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
 				setSpeedOptions(message.payload.data)
 			})
-			// to prevent duplicate connections
+			// to prevent duplicate connections & unsubscribe the client from the channel upon leaving the page
 			return () => {
 				pusherClient.unsubscribe(roomId)
 				pusherClient.unsubscribe(SpeedKey)

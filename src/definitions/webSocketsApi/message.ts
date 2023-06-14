@@ -70,6 +70,7 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 }
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
 	roomId: string
+    clientId: number
 }
 export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
 	// make this property optional so the client can omit it when requesting 'occupancy' data
