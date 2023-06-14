@@ -21,11 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			lang="en"
 			className={`${poppins.variable}`}
 		>
-			<body className="px-8 py-12 lg:px-52">
-				<header className="mb-14 lg:mb-24">
-					<Menu />
-				</header>
-				<main>{children}</main>
+			<body className="px-8 py-12 md:px-24">
+				<div className="mx-auto max-w-6xl">
+					<header className="mb-14 lg:mb-24">
+						<Menu />
+					</header>
+					<main>{children}</main>
+				</div>
 			</body>
 		</html>
 	)
