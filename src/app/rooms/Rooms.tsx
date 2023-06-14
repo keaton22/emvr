@@ -11,7 +11,8 @@ export default function Rooms() {
 	const [room4, setRoom4] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
 
 	return (
-		<div className="flex justify-center gap-4">
+		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
+			{/* flex justify-center gap-4 */}
 			<RoomCard
 				heading={roomsData[0]!.heading}
 				imageUrl={roomsData[0]!.imageUrl}
