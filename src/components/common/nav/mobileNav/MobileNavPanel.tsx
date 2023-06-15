@@ -13,7 +13,7 @@ export default function MobileNavPanel({ isOpen, handleClose }: MobileNavDefinit
 	return (
 		<nav
 			aria-label="mobile menu"
-			className={`bg-emvr-green-50 fixed left-0 right-0 top-[127px] flex justify-center pb-[50px] pt-[50px]  transition-all duration-300 ease-in-out ${
+			className={`fixed left-0 right-0 top-[127px] z-50 flex justify-center bg-emvr-green-50 pb-[50px] pt-[50px]  transition-all duration-300 ease-in-out ${
 				isOpen ? 'translate-x-0 opacity-100' : 'translate-x-[-100%] opacity-0'
 			}`}
 		>
