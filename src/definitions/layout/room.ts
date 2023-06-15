@@ -7,6 +7,7 @@ export interface RoomOccupancyDefinition {
 export interface RoomCardDefinition {
 	heading: string
 	imageUrl: string
+	roomUrl: string
 	alt: string
 	occupancy: RoomOccupancyDefinition
 }
@@ -24,6 +25,7 @@ export const defaultRoomOccupancyDefinition: RoomOccupancyDefinition = {
 export const defaultRoomCardDefinition: RoomCardDefinition = {
 	heading: '',
 	imageUrl: '',
+	roomUrl: '',
 	alt: '',
 	occupancy: defaultRoomOccupancyDefinition,
 }

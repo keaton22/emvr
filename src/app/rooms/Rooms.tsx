@@ -17,24 +17,28 @@ export default function Rooms() {
 				heading={roomsData[0]!.heading}
 				imageUrl={roomsData[0]!.imageUrl}
 				alt={roomsData[0]!.alt}
+				roomUrl={roomsData[0]!.roomUrl}
 				occupancy={room1}
 			/>
 			<RoomCard
 				heading={roomsData[1]!.heading}
 				imageUrl={roomsData[1]!.imageUrl}
 				alt={roomsData[1]!.alt}
+				roomUrl={roomsData[1]!.roomUrl}
 				occupancy={room2}
 			/>
 			<RoomCard
 				heading={roomsData[2]!.heading}
 				imageUrl={roomsData[2]!.imageUrl}
 				alt={roomsData[2]!.alt}
+				roomUrl={roomsData[2]!.roomUrl}
 				occupancy={room3}
 			/>
 			<RoomCard
 				heading={roomsData[3]!.heading}
 				imageUrl={roomsData[3]!.imageUrl}
 				alt={roomsData[3]!.alt}
+				roomUrl={roomsData[3]!.roomUrl}
 				occupancy={room4}
 			/>
 		</div>
