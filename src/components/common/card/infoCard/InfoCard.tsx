@@ -1,6 +1,6 @@
 import { InfoCardDefinition } from '~/definitions/layout/infoCard'
 
-export default function InfoCard({ imageUrl, heading, text }: InfoCardDefinition) {
+export default function InfoCard({ imageUrl, alt, heading, text }: InfoCardDefinition) {
 	return (
 		<div className="@container">
 			<div

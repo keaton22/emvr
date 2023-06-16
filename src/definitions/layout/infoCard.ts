@@ -1,6 +1,7 @@
 // TYPES
 export interface InfoCardDefinition {
 	imageUrl: string
+	alt: string
 	heading: string
 	text: string
 }
@@ -8,6 +9,7 @@ export interface InfoCardDefinition {
 // DEFAULTS
 export const defaultInfoCardDefinition: InfoCardDefinition = {
 	imageUrl: '',
+	alt: '',
 	heading: '',
 	text: '',
 }

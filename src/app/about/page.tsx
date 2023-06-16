@@ -54,6 +54,7 @@ export default function AboutPage() {
 													emvrData.map((item) => (
 														<InfoCard
 															imageUrl={item.imageUrl}
+															alt={item.alt}
 															heading={item.title}
 															text={item.body}
 														/>
@@ -62,6 +63,7 @@ export default function AboutPage() {
 													emdrData.map((item) => (
 														<InfoCard
 															imageUrl={item.imageUrl}
+															alt={item.alt}
 															heading={item.title}
 															text={item.body}
 														/>
@@ -101,6 +103,7 @@ export default function AboutPage() {
 										<InfoCard
 											key={index}
 											imageUrl={item.imageUrl}
+											alt={item.alt}
 											heading={item.title}
 											text={item.body}
 										/>
@@ -118,6 +121,7 @@ export default function AboutPage() {
 										<InfoCard
 											key={index}
 											imageUrl={item.imageUrl}
+											alt={item.alt}
 											heading={item.title}
 											text={item.body}
 										/>
