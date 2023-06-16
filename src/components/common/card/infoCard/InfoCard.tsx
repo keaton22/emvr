@@ -5,20 +5,22 @@ export default function InfoCard({ imageUrl, alt, heading, text }: InfoCardDefin
 	return (
 		<div className="@container">
 			<div
-				className={`grid h-full w-full grid-cols-3 gap-x-4 rounded-2xl bg-white p-6 font-poppins shadow-emvr-inner-shadow lg:grid-cols-1`}
+				className={`grid h-full w-full grid-cols-3 gap-x-4 gap-y-6 rounded-2xl bg-white p-6 font-poppins shadow-emvr-inner-shadow lg:grid-cols-1 lg:justify-items-center lg:gap-5`}
 			>
-				{/* <img
-					src={imageUrl}
-					className="justify-self-center"
-				/> */}
-				<Image
-					src={'/public/images/accesible-platform.png'}
-					alt={alt}
-					width={100}
-					height={100}
-				/>
-				<h4 className="row-start-2 text-center text-sm text-emvr-green-400">{heading}</h4>
-				<p className="col-span-2 row-span-2 self-center text-left text-xs font-normal leading-snug">{text}</p>
+				<span className="justify-self-center">
+					<Image
+						src={imageUrl}
+						alt={alt}
+						width={100}
+						height={100}
+					/>
+				</span>
+				<h4 className="row-start-2 text-center text-xs text-emvr-green-400 md:text-base lg:text-lg lg:font-semibold">
+					{heading}
+				</h4>
+				<p className="col-span-2 row-span-2 self-center text-left text-xs font-normal leading-snug lg:text-center lg:leading-6">
+					{text}
+				</p>
 			</div>
 		</div>
 	)
