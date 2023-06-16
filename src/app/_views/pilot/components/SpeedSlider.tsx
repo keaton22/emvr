@@ -8,6 +8,7 @@ import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
+	isConnected: boolean
 }
 
 export default function SpeedSlider(props: Props) {
@@ -24,21 +25,26 @@ export default function SpeedSlider(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
-					sender: 'PILOT',
-					recipient: 'SERVER',
-					action: 'REQUEST',
-					payload: {
-						stimuliKey: SpeedKey,
-						roomId: props.roomId,
-						data: {
-							...defaultSpeedDefinition,
-							isDisabled: defaultSpeedDefinition.isDisabled,
-							speed: debouncedSpeed,
+				// if the connection to the room is established
+				if (props.isConnected) {
+					const speedPusherMessage: MessageDefinition<SpeedKeyDefinition> = {
+						sender: 'PILOT',
+						recipient: 'SERVER',
+						action: 'REQUEST',
+						payload: {
+							stimuliKey: SpeedKey,
+							roomId: props.roomId,
+							data: {
+								...defaultSpeedDefinition,
+								isDisabled: defaultSpeedDefinition.isDisabled,
+								speed: debouncedSpeed,
+							},
 						},
-					},
+					}
+					stimuliHandler(speedPusherMessage)
+				} else {
+					console.error('client isnt connected to the room')
 				}
-				stimuliHandler(speedPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

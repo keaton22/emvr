@@ -6,7 +6,7 @@ import PassengerHome from '~/app/_views/passenger/home'
 
 export default function singleRoomPage() {
     let isInitialRender = useRef(true)
-    const [isPusherConnected, setIsPusherConnected] = useState<boolean>(false)
+    // const [isPusherConnected, setIsPusherConnected] = useState<boolean>(false)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 	const [isViewLoaded, setIsViewLoaded] = useState<boolean>(false)
 
@@ -27,36 +27,27 @@ export default function singleRoomPage() {
 		})
 	}, [])
 
-	// bind the client to any state changes in the connection event
-	pusherClient.connection.bind('state_change', function (state: any) {
-		console.log('current client connection:', state.current)
-		state.current === 'connected' ? setIsPusherConnected(true) : setIsPusherConnected(false)
-	})
-
-
     // ! move this to loading.tsx
-	// useEffect(() => {
-    //     if (!isInitialRender.current) {
-    //         // if we've determined if this device is an XR device or not, and the pusher connection has been established
-    //         if (isXrDevice !== null && isPusherConnected === true) {
-    //             setIsViewLoaded(true)
-    //             console.log('done')
-    //         } else {
-    //             console.error('isXR and pusher connection not established')
-    //         }
-    //     } else {
-    //         isInitialRender.current = false
-    //     }
-	// }, [isXrDevice, isPusherConnected])
+	useEffect(() => {
+        if (!isInitialRender.current) {
+            console.log('is pusher connected?', pusherClient.connection.state)
+            // if we've determined if this device is an XR device or not, and the pusher connection has been established
+            if (isXrDevice !== null) {
+                setIsViewLoaded(true) 
+            }
+            // if isXr is still null, leave the loading state
+        } else {
+            isInitialRender.current = false
+        }
+	}, [isXrDevice])
 
-	// // if we're still waiting on state stuff to load > this will migrate to `loading.tsx` page in future dev
-	// if (!isViewLoaded) {
-	// 	return <span>loading...</span>
-	// }
+	// if we're still waiting on state stuff to load > this will migrate to `loading.tsx` page in future dev
+	if (!isViewLoaded) {
+		return <span>loading...</span>
+	}
     
 
     return (
-        // <h1>hello</h1>
         isXrDevice ? <PassengerHome /> : <PilotHome />
     )
   

@@ -15,6 +15,7 @@ import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
+	isConnected: boolean
 }
 
 export default function HapticControlPanel(props: Props) {
@@ -45,22 +46,27 @@ export default function HapticControlPanel(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
-					sender: 'PILOT',
-					recipient: 'SERVER',
-					action: 'REQUEST',
-					payload: {
-						stimuliKey: HapticKey,
-						roomId: props.roomId,
-						data: {
-							...defaultHapticDefinition,
-							isDisabled: isDisabled,
-							intensity: debouncedIntensity,
+				// if the connection to the room is established
+				if (props.isConnected) {
+					const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+						sender: 'PILOT',
+						recipient: 'SERVER',
+						action: 'REQUEST',
+						payload: {
+							stimuliKey: HapticKey,
+							roomId: props.roomId,
+							data: {
+								...defaultHapticDefinition,
+								isDisabled: isDisabled,
+								intensity: debouncedIntensity,
+							},
 						},
-					},
+					}
+					// call the stimuliHandler in the `actions` directory to make a POST request
+					stimuliHandler(hapticPusherMessage)
+				} else {
+					console.error('client isnt connected to the room')
 				}
-				// call the stimuliHandler in the `actions` directory to make a POST request
-				stimuliHandler(hapticPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

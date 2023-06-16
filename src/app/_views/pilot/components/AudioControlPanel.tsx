@@ -9,6 +9,7 @@ import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
+	isConnected: boolean
 }
 
 export default function AudioControlPanel(props: Props) {
@@ -32,22 +33,27 @@ export default function AudioControlPanel(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-					sender: 'PILOT',
-					recipient: 'SERVER',
-					action: 'REQUEST',
-					payload: {
-						stimuliKey: AudioKey,
-						roomId: props.roomId,
-						data: {
-							...defaultAudioDefinition,
-							isDisabled: isDisabled,
-							volume: debouncedVolume,
+				// if the connection to the room is established
+				if (props.isConnected) {
+					const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+						sender: 'PILOT',
+						recipient: 'SERVER',
+						action: 'REQUEST',
+						payload: {
+							stimuliKey: AudioKey,
+							roomId: props.roomId,
+							data: {
+								...defaultAudioDefinition,
+								isDisabled: isDisabled,
+								volume: debouncedVolume,
+							},
 						},
-					},
+					}
+					// call the stimuliHandler in the `actions` directory to make a POST request
+					stimuliHandler(audioPusherMessage)
+				} else {
+					console.error('client isnt connected to the room')
 				}
-				// call the stimuliHandler in the `actions` directory to make a POST request
-				stimuliHandler(audioPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

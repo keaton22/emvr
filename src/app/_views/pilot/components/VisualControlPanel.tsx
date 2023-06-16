@@ -13,6 +13,7 @@ import stimuliHandler from '../actions/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined
+	isConnected: boolean
 }
 
 export default function VisualControlPanel(props: Props) {
@@ -41,22 +42,27 @@ export default function VisualControlPanel(props: Props) {
 			if (props.roomId === undefined) {
 				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
 			} else {
-				const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-					sender: 'PILOT',
-					recipient: 'SERVER',
-					action: 'REQUEST',
-					payload: {
-						stimuliKey: VisualKey,
-						roomId: props.roomId,
-						data: {
-							...defaultVisualDefinition,
-							isDisabled: isDisabled,
-							color: debouncedColor,
+				// if the connection to the room is established
+				if (props.isConnected) {
+					const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+						sender: 'PILOT',
+						recipient: 'SERVER',
+						action: 'REQUEST',
+						payload: {
+							stimuliKey: VisualKey,
+							roomId: props.roomId,
+							data: {
+								...defaultVisualDefinition,
+								isDisabled: isDisabled,
+								color: debouncedColor,
+							},
 						},
-					},
+					}
+					// call the stimuliHandler in the `actions` directory to make a POST request
+					stimuliHandler(visualPusherMessage)
+				} else {
+					console.error('client isnt connected to the room')
 				}
-				// call the stimuliHandler in the `actions` directory to make a POST request
-				stimuliHandler(visualPusherMessage)
 			}
 		} else {
 			isInitialRender.current = false

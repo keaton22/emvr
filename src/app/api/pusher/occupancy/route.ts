@@ -146,49 +146,33 @@ function updateConnection(
 			break
 	}
 
-	// if there were no issues with the code above
-	// if (success) {
-	// 	// if the client is trying to connect to the room, go ahead and get them connected
-	// 	// if (desiredAction === 'CONNECT') {
-	// 	// 	// 	// forcefully disconnect from any previous rooms (just in case)
-	// 	// 	// 	rooms.forEach((room) => {
-	// 	// 	// 		socket.leave(room.id)
-	// 	// 	// 	})
-	// 	// 	// 	// join the desired room
-	// 	// 	// 	socket.join(roomId)
-	//     //     // pusherServer.trigger('CONNECT', 'ROOM', 'STUFF')
-	//     //     // const outgoingOccupancyMessage = createOccupancyMessage({
-	//     //     //     sender: 'PILOT',
-	//     //     //     recipient: 'SERVER',
-	//     //     //     action: 'LIST',
-	//     //     //     payload: {
-	//     //     //         occupancy: convertRoomsToOccupancy(rooms),
-	//     //     //     },
-	//     //     // })
-	//     //     // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
+    if (success) {
+		// if the client is trying to connect to the room, go ahead and get them connected
+		if (desiredAction === 'CONNECT') {
+				//? forcefully disconnect from any previous rooms (just in case)
+        const outgoingMessage = {
+            sender: sender,
+            roomId: roomId
+        }
+        pusherServer.trigger(ConnectionKey, 'CONNECT', outgoingMessage)
+		}
+		// if the client is trying to disconnect from the room, go ahead and disconnect them
+		else if (desiredAction === 'DISCONNECT') {
+	        rooms[roomIndex]!.connectedPilotId = null
+            // add the client ID in here to disconnect from the room?? 
+            const outgoingMessage = {
+                sender: sender,
+                roomId: roomId
+            }
+    
+            pusherServer.trigger(ConnectionKey, 'DISCONNECT', outgoingMessage)
 
-	// 	// }
-	// 	// if the client is trying to disconnect from the room, go ahead and disconnect them
-	// 	if (desiredAction === 'DISCONNECT') {
-	//         rooms[roomIndex]!.connectedPilotId = null
-	//         // console.log('I GOT HERE')
-	//         // // pusherServer.trigger('DISCONNECT', 'ROOM', 'STUFF')
-	//         // const outgoingOccupancyMessage = createOccupancyMessage({
-	//         //     sender: 'PILOT',
-	//         //     recipient: 'SERVER',
-	//         //     action: 'LIST',
-	//         //     payload: {
-	//         //         occupancy: convertRoomsToOccupancy(rooms),
-	//         //     },
-	//         // })
 
-	//         // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
-
-	// 		// // leave the current room
-	// 		// socket.leave(roomId)
-	// 	}
-	// 	// ignore any other 'desiredAction' types
-	// }
+            // * trigger a pusher message to 'DISCONNECT' from the channel
+	        // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
+		}
+		// ignore any other 'desiredAction' types
+	}
 
 	// tell the calling function whether this function ran successfully or not
 	callback(success)

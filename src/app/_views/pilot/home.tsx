@@ -7,14 +7,14 @@ import { useParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 import { pusherClient } from '~/lib/pusher'
 import { useBackButton, updateConnection } from '~/utils'
-
-
+import { ConnectionKey } from '~/definitions/connection/_connection'
 
 export default function PilotHome() {
-    let isInitialRender = useRef(true)
+	let isInitialRender = useRef(true)
 	const { roomId } = useParams()
+	const [isConnected, setIsConnected] = useState<boolean>(false)
 
-    	// when the page loads, send a websocket message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
+	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
 		// if the roomId is not valid
 		if (roomId === undefined) {
@@ -26,7 +26,7 @@ export default function PilotHome() {
 		}
 	}, [roomId])
 
-	// when leaving the page, send a websocket message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
+	// when leaving the page, send a pusher message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
 	useBackButton(() => {
 		// if the roomId is not valid
 		if (roomId === undefined) {
@@ -35,38 +35,56 @@ export default function PilotHome() {
 		// if the roomId is valid
 		else {
 			updateConnection(roomId, 'PILOT', 'SERVER', 'DISCONNECT')
-            pusherClient.unsubscribe(roomId)
-        }
+			pusherClient.unsubscribe(roomId)
+		}
 	})
 
-	// subscribe listen for updates to the 'speed' stimuli
-	// useEffect(() => {
-	// 	if (roomId !== undefined) {
-	// 		const pilotChannel = pusherClient.subscribe(roomId)
+	// create a CONNECTION event listener
+	useEffect(() => {
+		if (roomId !== undefined) {
+			const connectionChannel = pusherClient.subscribe(ConnectionKey)
 
-	// 		// listen for updates to 'speed' stimuli
-	// 		// to prevent duplicate connections & unsubscribe the client from the channel upon leaving the page
-	// 		return () => {
-	// 			pusherClient.unsubscribe(roomId)
-	// 		}
-	// 	} else {
-	// 		console.error('roomId is undefined')
-	// 	}
-	// }, [])
+			// listen for a trigger from the server to connect to the room
+			connectionChannel.bind('CONNECT', function (incomingMessage: any) {
+                // if the incoming message roomId equals the roomId of the params
+				if (incomingMessage.roomId === roomId) {
+					setIsConnected(true)
+				} else {
+					console.error('The attempted connection to the room and the URL parameters do not match')
+				}
+			})
+
+			// listen for a trigger from the server to disconnect from the room
+			connectionChannel.bind('DISCONNECT', function (incomingMessage: any) {
+				// once the call is made to connect, set the state of connection to FALSE
+				if (incomingMessage.roomId === roomId) {
+					setIsConnected(false)
+                    pusherClient.unbind_all()
+				} else {
+					console.error('The attempted connection to the room and the URL parameters do not match')
+				}
+			})
+
+            return () => {
+                pusherClient.unsubscribe(ConnectionKey)
+                pusherClient.unbind_all()
+            }
+		}
+	}, [isConnected])
+
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
 		return <span>Invalid Room</span>
 	}
 
-
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
-			<VisualControlPanel roomId={roomId} />
-			<AudioControlPanel roomId={roomId} />
-			<HapticControlPanel roomId={roomId} />
-			<SpeedSlider roomId={roomId} />
+			<VisualControlPanel roomId={roomId} isConnected={isConnected} />
+			<AudioControlPanel roomId={roomId} isConnected={isConnected} />
+			<HapticControlPanel roomId={roomId} isConnected={isConnected}/>
+			<SpeedSlider roomId={roomId} isConnected={isConnected}/>
 		</div>
 	)
 }

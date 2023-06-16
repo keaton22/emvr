@@ -10,12 +10,14 @@ import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/webSocketsApi/message'
 import { pusherClient } from '~/lib/pusher'
+import { ConnectionKey } from '~/definitions/connection/_connection'
 
 export default function PassengerHome() {
 	let isInitialRender = useRef(true)
 	const { roomId } = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
+	const [isConnected, setIsConnected] = useState<boolean>(false)
 
 	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
@@ -25,7 +27,6 @@ export default function PassengerHome() {
 		}
 		// if the roomId is valid
 		else {
-			// updateConnection(props.pusher, roomId, 'PASSENGER', 'SERVER', 'CONNECT')
 			updateConnection(roomId, 'PASSENGER', 'SERVER', 'CONNECT')
 		}
 	}, [roomId])
@@ -44,24 +45,65 @@ export default function PassengerHome() {
 		}
 	})
 
+    	// create a CONNECTION event listener
+	useEffect(() => {
+		if (roomId !== undefined) {
+			const connectionChannel = pusherClient.subscribe(ConnectionKey)
+
+			// listen for a trigger from the server to connect to the room
+			connectionChannel.bind('CONNECT', function (incomingMessage: any) {
+				// if the incoming message roomId equals the roomId of the params
+				if (incomingMessage.roomId === roomId) {
+					setIsConnected(true)
+				} else {
+					console.error('The attempted connection to the room and the URL parameters do not match')
+				}
+			})
+
+			// listen for a trigger from the server to disconnect from the room
+			connectionChannel.bind('DISCONNECT', function (incomingMessage: any) {
+				// once the call is made to connect, set the state of connection to FALSE
+				if (incomingMessage.roomId === roomId) {
+					setIsConnected(false)
+                    // unsubscribe from the room
+                    pusherClient.unsubscribe(roomId)
+				} else {
+					console.error('The attempted connection to the room and the URL parameters do not match')
+				}
+			})
+
+            return () => {
+                pusherClient.unsubscribe(ConnectionKey)
+                pusherClient.unbind_all()
+            }
+		}
+	}, [])
+
+
 	// subscribe listen for updates to the 'speed' stimuli
 	useEffect(() => {
 		if (roomId !== undefined) {
-			const passengerChannel = pusherClient.subscribe(roomId)
-
-			// listen for updates to 'speed' stimuli
-			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-				setSpeedOptions(message.payload.data)
-			})
-			// to prevent duplicate connections & unsubscribe the client from the channel upon leaving the page
-			return () => {
-				pusherClient.unsubscribe(roomId)
-				pusherClient.unsubscribe(SpeedKey)
-			}
+            // if the client's connection is approved
+            if (isConnected) {
+                // subscribe to the room
+                const passengerChannel = pusherClient.subscribe(roomId)
+    
+                // listen for updates to 'speed' stimuli
+                passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+                    setSpeedOptions(message.payload.data)
+                })
+                // to prevent duplicate connections & a second way to unsubscribe the client from the channel upon leaving the page
+                return () => {
+                    pusherClient.unsubscribe(roomId)
+                    pusherClient.unsubscribe(SpeedKey)
+                    pusherClient.unbind_all()
+                }
+            }
+            // else do nothing
 		} else {
 			console.error('roomId is undefined')
 		}
-	}, [])
+	}, [isConnected])
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
