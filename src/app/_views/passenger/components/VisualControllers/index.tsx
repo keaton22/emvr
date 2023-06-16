@@ -1,6 +1,6 @@
 import { useEffect, useState, MutableRefObject } from 'react'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
 import { Vector3 } from 'three'
 import { calculateDuration, makeVector3 } from '~/utils'

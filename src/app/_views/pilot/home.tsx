@@ -7,7 +7,8 @@ import { useParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 import { pusherClient } from '~/lib/pusher'
 import { useBackButton, updateConnection } from '~/utils'
-import { ConnectionKey } from '~/definitions/connection/_connection'
+import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 
 export default function PilotHome() {
 	let isInitialRender = useRef(true)
@@ -46,7 +47,7 @@ export default function PilotHome() {
 			const connectionChannel = pusherClient.subscribe(ConnectionKey)
 
 			// listen for a trigger from the server to connect to the room
-			connectionChannel.bind('CONNECT', function (incomingMessage: any) {
+			connectionChannel.bind('CONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
 				// if the incoming message roomId equals the roomId of the params
 				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(true)
@@ -56,7 +57,7 @@ export default function PilotHome() {
 			})
 
 			// listen for a trigger from the server to disconnect from the room
-			connectionChannel.bind('DISCONNECT', function (incomingMessage: any) {
+			connectionChannel.bind('DISCONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
 				// once the call is made to connect, set the state of connection to FALSE
 				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(false)

@@ -6,7 +6,7 @@ import {
 	HapticIntensityOptionsDefinition,
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'

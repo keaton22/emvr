@@ -8,9 +8,9 @@ import MotionControllers from './components/MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { pusherClient } from '~/lib/pusher'
-import { ConnectionKey } from '~/definitions/connection/_connection'
+import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 
 export default function PassengerHome() {
 	let isInitialRender = useRef(true)
@@ -50,7 +50,7 @@ export default function PassengerHome() {
 			const connectionChannel = pusherClient.subscribe(ConnectionKey)
 
 			// listen for a trigger from the server to connect to the room
-			connectionChannel.bind('CONNECT', function (incomingMessage: any) {
+			connectionChannel.bind('CONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
 				// if the incoming message roomId equals the roomId of the params
 				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(true)
@@ -60,7 +60,7 @@ export default function PassengerHome() {
 			})
 
 			// listen for a trigger from the server to disconnect from the room
-			connectionChannel.bind('DISCONNECT', function (incomingMessage: any) {
+			connectionChannel.bind('DISCONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
 				// once the call is made to connect, set the state of connection to FALSE
 				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(false)

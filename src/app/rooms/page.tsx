@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, use } from 'react'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
 // import { isXrDeviceSupported } from '~/utils/actions'

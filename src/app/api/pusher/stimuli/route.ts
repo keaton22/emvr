@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { pusherServer } from '~/lib/pusher'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 
 function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage: MessageDefinition<typeof stimuliKey>) {

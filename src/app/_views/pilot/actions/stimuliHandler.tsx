@@ -1,4 +1,4 @@
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 
 export default async function stimuliHandler(pusherMessage: MessageDefinition<StimuliKeyDefinition>) {

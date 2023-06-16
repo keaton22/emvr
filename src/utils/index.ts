@@ -1,5 +1,5 @@
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/webSocketsApi/message'
+import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
 import { useEffect } from 'react'
 import { Vector3 } from 'three'
 import { pusherClient } from '~/lib/pusher'

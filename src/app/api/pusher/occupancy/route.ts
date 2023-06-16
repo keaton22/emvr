@@ -3,7 +3,7 @@ import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/def
 import { pusherServer } from '~/lib/pusher'
 
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/webSocketsApi/message'
+import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
 import { RoomDefinition, defaultRoomDefinition } from '~/definitions/room/_room'
 
 let rooms: RoomDefinition[] = [

@@ -7,7 +7,7 @@ import {
 	ColorOptionsDefinition,
 	defaultVisualColorOptions,
 } from '~/definitions/stimuli/visual'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../actions/stimuliHandler'
 

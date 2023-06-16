@@ -1,4 +1,4 @@
-import { ClientNounDefinition } from '../webSocketsApi/message'
+import { ClientNounDefinition } from '../pusherApi/message'
 
 // TYPES
 export interface OccupantDefinition {

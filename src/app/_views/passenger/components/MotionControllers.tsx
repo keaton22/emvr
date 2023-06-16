@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Controllers, useController, XRController } from '@react-three/xr'
-import { MessageDefinition } from '~/definitions/webSocketsApi/message'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import {
 	HapticDefinition,
 	HapticKey,
