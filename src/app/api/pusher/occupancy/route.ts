@@ -1,10 +1,5 @@
 import { NextResponse } from 'next/server'
-import {
-	OccupancyDefinition,
-	OccupancyKey,
-	OccupancyKeyDefinition,
-	defaultOccupancyDefinition,
-} from '~/definitions/occupancy/_occupancy'
+import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
 import { pusherServer } from '~/lib/pusher'
 
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
@@ -59,8 +54,11 @@ function updateConnection(
 			switch (desiredAction) {
 				// if the incoming client is trying to connect to the room
 				case 'CONNECT':
-					// if the room already has a pilot in it
-					if (rooms[roomIndex]!.connectedPilotId !== null) {
+					// if the room already has a pilot in it AND it is not the current client
+					if (
+						rooms[roomIndex]!.connectedPilotId !== null &&
+						rooms[roomIndex]!.connectedPilotId !== clientId
+					) {
 						// throw an error and prevent the incoming pilot from proceeding
 						console.error(
 							`A pilot tried to connect to room ${roomId}, but was blocked because there's already a pilot in this room!`
@@ -76,9 +74,11 @@ function updateConnection(
 					break
 				// if the incoming client is trying to disconnect from the room
 				case 'DISCONNECT':
-					console.log('here I am in the route.ts')
-					// if the room is occupied by a different pilot
-					if (rooms[roomIndex]!.connectedPilotId !== clientId) {
+					// if the room is occupied by a different pilot OR the room is already empty
+					if (
+						rooms[roomIndex]!.connectedPilotId !== clientId ||
+						rooms[roomIndex]!.connectedPilotId === null
+					) {
 						// throw an error (because this pilot doesn't have jurisdiction to make
 						// changes in this room) and prevent the outgoing pilot from proceeding
 						console.error(
@@ -103,8 +103,11 @@ function updateConnection(
 			switch (desiredAction) {
 				// if the incoming client is trying to connect to the room
 				case 'CONNECT':
-					// if the room already has a passenger in it
-					if (rooms[roomIndex]!.connectedPassengerId !== null) {
+					// if the room already has a passenger in it AND it is not the current client
+					if (
+						rooms[roomIndex]!.connectedPassengerId !== null &&
+						rooms[roomIndex]!.connectedPassengerId !== clientId
+					) {
 						// throw an error and prevent the incoming passenger from proceeding
 						console.error(
 							`A passenger tried to connect to room ${roomId}, but was blocked because there's already a passenger in this room!`
@@ -120,8 +123,11 @@ function updateConnection(
 					break
 				// if the incoming client is trying to disconnect from the room
 				case 'DISCONNECT':
-					// if the room is occupied by a different passenger
-					if (rooms[roomIndex]!.connectedPassengerId !== clientId) {
+					// if the room is occupied by a different passenger OR the room is already empty
+					if (
+						rooms[roomIndex]!.connectedPassengerId !== clientId ||
+						rooms[roomIndex]!.connectedPassengerId === null
+					) {
 						// throw an error (because this passenger doesn't have jurisdiction to make
 						// changes in this room) and prevent the outgoing passenger from proceeding
 						console.error(
@@ -144,34 +150,6 @@ function updateConnection(
 		// if the incoming client is any other client type, ignore them
 		default:
 			break
-	}
-
-    if (success) {
-		// if the client is trying to connect to the room, go ahead and get them connected
-		if (desiredAction === 'CONNECT') {
-				//? forcefully disconnect from any previous rooms (just in case)
-        const outgoingMessage = {
-            sender: sender,
-            roomId: roomId
-        }
-        pusherServer.trigger(ConnectionKey, 'CONNECT', outgoingMessage)
-		}
-		// if the client is trying to disconnect from the room, go ahead and disconnect them
-		else if (desiredAction === 'DISCONNECT') {
-	        rooms[roomIndex]!.connectedPilotId = null
-            // add the client ID in here to disconnect from the room?? 
-            const outgoingMessage = {
-                sender: sender,
-                roomId: roomId
-            }
-    
-            pusherServer.trigger(ConnectionKey, 'DISCONNECT', outgoingMessage)
-
-
-            // * trigger a pusher message to 'DISCONNECT' from the channel
-	        // pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
-		}
-		// ignore any other 'desiredAction' types
 	}
 
 	// tell the calling function whether this function ran successfully or not
@@ -273,7 +251,7 @@ function createOccupancyMessage(incomingMessage: MessageDefinition<OccupancyKeyD
 export async function POST(request: Request) {
 	const incomingMessage = await request.json()
 
-    // create an empty variable to hold the response message upon completion of the function
+	// create an empty variable to hold the response message upon completion of the function
 	let responseMessage = {}
 	// create a plain-english string whose value is either 'connect'
 	// or 'disconnect' (for use with the console messaging)
@@ -313,6 +291,9 @@ export async function POST(request: Request) {
 				}
 				// if there were no issues with the connection updates
 				else {
+					// construct the successful outgoingMessage to trigger the CONNECTION event for the Pilot and Passenger
+					const outgoingConnectionMessage = createConnectionMessage(incomingMessage)
+
 					// construct a room 'occupancy' message (this will be sent to the 'Rooms' page to update the room occupancy data)
 					const outgoingOccupancyMessage = createOccupancyMessage({
 						sender: 'PILOT',
@@ -322,23 +303,37 @@ export async function POST(request: Request) {
 							occupancy: convertRoomsToOccupancy(rooms),
 						},
 					})
-					// send the outgoingOccupancyMessage to anyone viewing the 'Rooms' page
-					pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
-					console.log("Just sent a room 'occupancy' message to any clients on the 'Rooms' page!")
-
-					// construct the successful outgoingMessage
-					const outgoingConnectionMessage = createConnectionMessage(incomingMessage)
-
-					// send the outgoingMessage back to the original sender as a confirmation
-					return (responseMessage = NextResponse.json({
-						SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
-						outgoingConnectionMessage,
-					}))
+					// if the client is trying to connect to the room, go ahead and get them connected
+					if (incomingMessage.action === 'CONNECT') {
+						// trigger a CONNECTION event that is listened to on the Pilot and Passenger home page
+						// that will set their connection state to TRUE and allow them to send and receive messages on the channel
+						pusherServer.trigger(ConnectionKey, 'CONNECT', outgoingConnectionMessage)
+						// send the outgoingOccupancyMessage to anyone viewing the 'Rooms' page
+						pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
+						// send the outgoingMessage back to the original sender as a confirmation
+						return (responseMessage = NextResponse.json({
+							SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
+							outgoingConnectionMessage,
+						}))
+					}
+					// if the client is trying to disconnect from the room, go ahead and disconnect them
+					else if (incomingMessage.action === 'DISCONNECT') {
+						// trigger a DISCONNECTION event that is listened to on the Pilot and Passenger home page
+						// that will set their connection state to FALSE and unsubscribe them from the channel
+						pusherServer.trigger(ConnectionKey, 'DISCONNECT', outgoingConnectionMessage)
+						// send the outgoingOccupancyMessage to anyone viewing the 'Rooms' page
+						pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
+						// send the outgoingMessage back to the original sender as a confirmation
+						return (responseMessage = NextResponse.json({
+							SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
+							outgoingConnectionMessage,
+						}))
+					}
 				}
 			}
 		)
 	}
-
+	// return the response back to the original sender
 	return responseMessage
 }
 

@@ -43,7 +43,7 @@ export default function SpeedSlider(props: Props) {
 					}
 					stimuliHandler(speedPusherMessage)
 				} else {
-					console.error('client isnt connected to the room')
+					console.error('client isnt connected to the room yet')
 				}
 			}
 		} else {

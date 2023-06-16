@@ -4,9 +4,8 @@ import { pusherClient } from '~/lib/pusher'
 import PilotHome from '~/app/_views/pilot/home'
 import PassengerHome from '~/app/_views/passenger/home'
 
-export default function singleRoomPage() {
+export default function SingleRoomPage() {
     let isInitialRender = useRef(true)
-    // const [isPusherConnected, setIsPusherConnected] = useState<boolean>(false)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 	const [isViewLoaded, setIsViewLoaded] = useState<boolean>(false)
 
@@ -30,12 +29,11 @@ export default function singleRoomPage() {
     // ! move this to loading.tsx
 	useEffect(() => {
         if (!isInitialRender.current) {
-            console.log('is pusher connected?', pusherClient.connection.state)
-            // if we've determined if this device is an XR device or not, and the pusher connection has been established
+            // if we've determined if this device is an XR device or not
             if (isXrDevice !== null) {
                 setIsViewLoaded(true) 
             }
-            // if isXr is still null, leave the loading state
+            // if isXr is still null, leave the loading state and do nothing
         } else {
             isInitialRender.current = false
         }

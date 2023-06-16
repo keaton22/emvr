@@ -65,7 +65,7 @@ export default function HapticControlPanel(props: Props) {
 					// call the stimuliHandler in the `actions` directory to make a POST request
 					stimuliHandler(hapticPusherMessage)
 				} else {
-					console.error('client isnt connected to the room')
+					console.error('client isnt connected to the room yet')
 				}
 			}
 		} else {

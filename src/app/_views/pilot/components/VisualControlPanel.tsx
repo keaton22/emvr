@@ -61,7 +61,7 @@ export default function VisualControlPanel(props: Props) {
 					// call the stimuliHandler in the `actions` directory to make a POST request
 					stimuliHandler(visualPusherMessage)
 				} else {
-					console.error('client isnt connected to the room')
+					console.error('client isnt connected to the room yet')
 				}
 			}
 		} else {

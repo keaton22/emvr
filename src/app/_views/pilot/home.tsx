@@ -35,6 +35,7 @@ export default function PilotHome() {
 		// if the roomId is valid
 		else {
 			updateConnection(roomId, 'PILOT', 'SERVER', 'DISCONNECT')
+			// unsubscribe from the room
 			pusherClient.unsubscribe(roomId)
 		}
 	})
@@ -46,8 +47,8 @@ export default function PilotHome() {
 
 			// listen for a trigger from the server to connect to the room
 			connectionChannel.bind('CONNECT', function (incomingMessage: any) {
-                // if the incoming message roomId equals the roomId of the params
-				if (incomingMessage.roomId === roomId) {
+				// if the incoming message roomId equals the roomId of the params
+				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(true)
 				} else {
 					console.error('The attempted connection to the room and the URL parameters do not match')
@@ -57,21 +58,20 @@ export default function PilotHome() {
 			// listen for a trigger from the server to disconnect from the room
 			connectionChannel.bind('DISCONNECT', function (incomingMessage: any) {
 				// once the call is made to connect, set the state of connection to FALSE
-				if (incomingMessage.roomId === roomId) {
+				if (incomingMessage.payload.roomId === roomId) {
 					setIsConnected(false)
-                    pusherClient.unbind_all()
+					// unsubscribe from the room
+					pusherClient.unsubscribe(roomId)
 				} else {
 					console.error('The attempted connection to the room and the URL parameters do not match')
 				}
 			})
 
-            return () => {
-                pusherClient.unsubscribe(ConnectionKey)
-                pusherClient.unbind_all()
-            }
+			return () => {
+				pusherClient.unsubscribe(ConnectionKey)
+			}
 		}
 	}, [isConnected])
-
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
@@ -81,10 +81,22 @@ export default function PilotHome() {
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h2 className="text-center">Pilot Controls</h2>
-			<VisualControlPanel roomId={roomId} isConnected={isConnected} />
-			<AudioControlPanel roomId={roomId} isConnected={isConnected} />
-			<HapticControlPanel roomId={roomId} isConnected={isConnected}/>
-			<SpeedSlider roomId={roomId} isConnected={isConnected}/>
+			<VisualControlPanel
+				roomId={roomId}
+				isConnected={isConnected}
+			/>
+			<AudioControlPanel
+				roomId={roomId}
+				isConnected={isConnected}
+			/>
+			<HapticControlPanel
+				roomId={roomId}
+				isConnected={isConnected}
+			/>
+			<SpeedSlider
+				roomId={roomId}
+				isConnected={isConnected}
+			/>
 		</div>
 	)
 }

@@ -52,7 +52,7 @@ export default function AudioControlPanel(props: Props) {
 					// call the stimuliHandler in the `actions` directory to make a POST request
 					stimuliHandler(audioPusherMessage)
 				} else {
-					console.error('client isnt connected to the room')
+					console.error('client isnt connected to the room yet')
 				}
 			}
 		} else {
