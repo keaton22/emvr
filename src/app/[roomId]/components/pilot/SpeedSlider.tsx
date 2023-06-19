@@ -4,7 +4,7 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 // import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../actions/stimuliHandler'
+import stimuliHandler from '../../../../utils/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined

@@ -2,9 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
-import VirtualHeadphones from './components/VirtualHeadphones'
-import VisualControllers from './components/VisualControllers'
-import MotionControllers from './components/MotionControllers'
+import VirtualHeadphones from './VirtualHeadphones'
+import VisualControllers from './Sphere'
+import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
@@ -100,6 +100,11 @@ export default function PassengerHome() {
 			console.error('roomId is undefined')
 		}
 	}, [isConnected])
+
+    pusherClient.connection.bind('disconnected', () => {
+        updateConnection(roomId!, 'PASSENGER', 'SERVER', 'DISCONNECT')
+    })
+
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {

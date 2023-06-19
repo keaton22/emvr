@@ -4,46 +4,72 @@ import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/def
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
+import PusherClient from 'pusher-js'
 // import { isXrDeviceSupported } from '~/utils/actions'
 
 // fetch the initial room data
 async function roomDataHandler() {
-    try {
-        const response = await fetch('api/pusher/occupancy', {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-        const roomData: OccupancyDefinition[] = await response.json()
-        return roomData
-    } catch {
-        	console.error('Error in GET request to retrieve room data')
-    }
+	try {
+		const response = await fetch('api/pusher/occupancy', {
+			method: 'GET',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+		})
+		const roomData: OccupancyDefinition[] = await response.json()
+		return roomData
+	} catch {
+		console.error('Error in GET request to retrieve room data')
+	}
+}
+
+// ! For testing DISCONNECT && AUTH
+async function testingAuth(testerMessage: any) {
+	try {
+		const response = await fetch('api/pusher/user-auth', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(testerMessage),
+		})
+		const data: any = await response.json()
+		console.log('responded data', data)
+		return data
+	} catch (error) {
+		console.error('Error ERROR', error)
+	}
 }
 
 // set the value to a variable that can be used in the main component
 const roomData = roomDataHandler()
 
 export default function Rooms() {
-    const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
-    const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
+	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
+	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
 
-    // get the initial room data
-    const roomArray = use(roomData)
-    
-    useEffect(() => {
-        if (roomArray !== null) {
-            setRooms(roomArray!)
-            console.log('room state', roomArray)
-        } else {
-            console.error('error in retrieving room data')
-        }
-    }, [])
-    
-    // ? check if the user has XR session support
-    // const isXrDevice = use(isXrDeviceSupported)
-    // console.log('is XR supported:', isXrDevice)
+	// get the initial room data
+	const roomArray = use(roomData)
+
+	// ! For testing DISCONNECT
+	// console.log(pusherClient.connection.socket_id)
+	useEffect(() => {
+		if (roomArray !== null) {
+			setRooms(roomArray!)
+			console.log('room state', roomArray)
+			if (pusherClient.connection.socket_id !== undefined) {
+				const message = { socket_id: pusherClient.connection.socket_id }
+				console.log('message', message)
+				testingAuth(message)
+			}
+		} else {
+			console.error('error in retrieving room data')
+		}
+	}, [pusherClient.connection.socket_id])
+
+	// ? check if the user has XR session support
+	// const isXrDevice = use(isXrDeviceSupported)
+	// console.log('is XR supported:', isXrDevice)
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -61,25 +87,41 @@ export default function Rooms() {
 			console.log('XR Session Support', xrSessionSupport)
 		})
 	}, [])
-    
 
 	// listen for any changes to the 'occupancy' on the channel
 	// then setRooms with the updated data
-    useEffect(() => {
-        const occupancyChannel = pusherClient.subscribe(OccupancyKey)
-    
-        occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
-            setRooms(message.payload.occupancy)
-            console.log('OCCUPANCY EVENT', message.payload.occupancy)
-        })
+	useEffect(() => {
+		const occupancyChannel = pusherClient.subscribe(OccupancyKey)
 
-        return () => {
-            pusherClient.unsubscribe(OccupancyKey)
-            pusherClient.unsubscribe('OCCUPANCY EVENT')
-        }
+		occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
+			setRooms(message.payload.occupancy)
+			console.log('OCCUPANCY EVENT', message.payload.occupancy)
+		})
 
+		return () => {
+			pusherClient.unsubscribe(OccupancyKey)
+			pusherClient.unsubscribe('OCCUPANCY EVENT')
+		}
+	}, [])
 
-    })
+	// ! For testing DISCONNECT
+	useEffect(() => {
+		const channel = pusherClient.subscribe('presence-channel')
+
+		channel.bind('test', () => {
+			console.log('presence channel succeeded')
+		})
+		// when a new member successfully subscribes to the channel
+		channel.bind('pusher:subscription_succeeded', (members: any) => {
+			console.log('members subscribed', members.count)
+			// total subscribed
+			console.log('pusher subscription SUCCEEDED')
+		})
+
+		return () => {
+			pusherClient.unsubscribe('presence-channel')
+		}
+	}, [])
 
 	return (
 		<div>
@@ -105,7 +147,7 @@ export default function Rooms() {
 								key={`room${index}`}
 								className="mt-5"
 							>
-								<Link href={`rooms/${room.id}`}>
+								<Link href={`${room.id}`}>
 									<button
 										disabled={!isRoomOpen}
 										className={isRoomOpen ? '' : 'text-gray-400 line-through'}

@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from 'react'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../actions/stimuliHandler'
+import stimuliHandler from '../../../../utils/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined

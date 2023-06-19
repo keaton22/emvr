@@ -11,7 +11,7 @@ import { useEffect, useState, useRef } from 'react'
 // import ControlPanel from '~/components/pilot/ControlPanel'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../actions/stimuliHandler'
+import stimuliHandler from '../../../../utils/stimuliHandler'
 
 interface Props {
 	roomId: string | undefined

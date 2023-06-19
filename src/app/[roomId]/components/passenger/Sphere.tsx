@@ -1,10 +1,9 @@
 import { useEffect, useState, MutableRefObject } from 'react'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useSpring, SpringValue, useSpringRef } from '@react-spring/three'
+import { useSpring, SpringValue, useSpringRef, animated } from '@react-spring/three'
 import { Vector3 } from 'three'
 import { calculateDuration, makeVector3 } from '~/utils'
-import Sphere from './sphere'
 import { pusherClient } from '~/lib/pusher'
 
 interface Props {
@@ -99,10 +98,22 @@ export default function VisualControllers(props: Props) {
 	}, [speed])
 
 	return isActive ? (
-		<Sphere
-			color={color}
-			position={spring.position}
-			isPaused={isPaused}
-		/>
+		<animated.mesh
+			castShadow
+			position={spring.position as any as Vector3}
+			scale={isPaused ? 0.000001 : 1}
+		>
+			<sphereGeometry
+				attach="geometry"
+				args={[1, 16, 16]}
+			/>
+
+			<meshStandardMaterial
+				attach="material"
+				color={color}
+				roughness={0.7}
+				metalness={0.7}
+			/>
+		</animated.mesh>
 	) : null
 }

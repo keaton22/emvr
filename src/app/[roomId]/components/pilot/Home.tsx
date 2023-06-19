@@ -1,8 +1,8 @@
 'use client'
-import VisualControlPanel from './components/VisualControlPanel'
-import HapticControlPanel from './components/HapticControlPanel'
-import AudioControlPanel from './components/AudioControlPanel'
-import SpeedSlider from './components/SpeedSlider'
+import VisualControlPanel from './VisualControlPanel'
+import HapticControlPanel from './HapticControlPanel'
+import AudioControlPanel from './AudioControlPanel'
+import SpeedSlider from './SpeedSlider'
 import { useParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
 import { pusherClient } from '~/lib/pusher'
@@ -57,22 +57,30 @@ export default function PilotHome() {
 			})
 
 			// listen for a trigger from the server to disconnect from the room
-			connectionChannel.bind('DISCONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
-				// once the call is made to connect, set the state of connection to FALSE
-				if (incomingMessage.payload.roomId === roomId) {
-					setIsConnected(false)
-					// unsubscribe from the room
-					pusherClient.unsubscribe(roomId)
-				} else {
-					console.error('The attempted connection to the room and the URL parameters do not match')
+			connectionChannel.bind(
+				'DISCONNECT',
+				function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
+					// once the call is made to connect, set the state of connection to FALSE
+					if (incomingMessage.payload.roomId === roomId) {
+						setIsConnected(false)
+						// unsubscribe from the room
+						pusherClient.unsubscribe(roomId)
+					} else {
+						console.error('The attempted connection to the room and the URL parameters do not match')
+					}
 				}
-			})
+			)
 
 			return () => {
 				pusherClient.unsubscribe(ConnectionKey)
 			}
 		}
 	}, [isConnected])
+
+	// ! For testing DISCONNECT
+	pusherClient.connection.bind('disconnected', () => {
+		updateConnection(roomId!, 'PILOT', 'SERVER', 'DISCONNECT')
+	})
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
