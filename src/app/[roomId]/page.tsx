@@ -1,16 +1,12 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
-import { pusherClient } from '~/lib/pusher'
 import PilotHome from './components/pilot/Home'
 import PassengerHome from './components/passenger/Home'
-import { useBackButton, updateConnection } from '~/utils'
-import { useParams } from 'next/navigation'
 
 export default function SingleRoomPage() {
 	let isInitialRender = useRef(true)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 	const [isViewLoaded, setIsViewLoaded] = useState<boolean>(false)
-	const { roomId } = useParams()
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -42,10 +38,6 @@ export default function SingleRoomPage() {
 		}
 	}, [isXrDevice])
 
-	// ! For testing DISCONNECT
-	pusherClient.connection.bind('disconnected', () => {
-		updateConnection(roomId!, 'PASSENGER', 'SERVER', 'DISCONNECT')
-	})
 
 	// if we're still waiting on state stuff to load > this will migrate to `loading.tsx` page in future dev
 	if (!isViewLoaded) {

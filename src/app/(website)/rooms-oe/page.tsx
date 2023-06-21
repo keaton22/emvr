@@ -5,9 +5,8 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
 import PusherClient from 'pusher-js'
-// import { isXrDeviceSupported } from '~/utils/actions'
 
-// fetch the initial room data
+// GET the initial room data
 async function roomDataHandler() {
 	try {
 		const response = await fetch('api/pusher/occupancy', {
@@ -23,24 +22,6 @@ async function roomDataHandler() {
 	}
 }
 
-// ! For testing DISCONNECT && AUTH
-async function testingAuth(testerMessage: any) {
-	try {
-		const response = await fetch('api/pusher/user-auth', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(testerMessage),
-		})
-		const data: any = await response.json()
-		console.log('responded data', data)
-		return data
-	} catch (error) {
-		console.error('Error ERROR', error)
-	}
-}
-
 // set the value to a variable that can be used in the main component
 const roomData = roomDataHandler()
 
@@ -51,21 +32,14 @@ export default function Rooms() {
 	// get the initial room data
 	const roomArray = use(roomData)
 
-	// ! For testing DISCONNECT
-	// console.log(pusherClient.connection.socket_id)
 	useEffect(() => {
 		if (roomArray !== null) {
 			setRooms(roomArray!)
 			console.log('room state', roomArray)
-			if (pusherClient.connection.socket_id !== undefined) {
-				const message = { socket_id: pusherClient.connection.socket_id }
-				console.log('message', message)
-				testingAuth(message)
-			}
 		} else {
-			console.error('error in retrieving room data')
+			console.error('ERROR in retrieving room data')
 		}
-	}, [pusherClient.connection.socket_id])
+	}, [roomArray])
 
 	// ? check if the user has XR session support
 	// const isXrDevice = use(isXrDeviceSupported)
@@ -100,28 +74,11 @@ export default function Rooms() {
 
 		return () => {
 			pusherClient.unsubscribe(OccupancyKey)
-			pusherClient.unsubscribe('OCCUPANCY EVENT')
 		}
 	}, [])
 
-	// ! For testing DISCONNECT
-	useEffect(() => {
-		const channel = pusherClient.subscribe('presence-channel')
-
-		channel.bind('test', () => {
-			console.log('presence channel succeeded')
-		})
-		// when a new member successfully subscribes to the channel
-		channel.bind('pusher:subscription_succeeded', (members: any) => {
-			console.log('members subscribed', members.count)
-			// total subscribed
-			console.log('pusher subscription SUCCEEDED')
-		})
-
-		return () => {
-			pusherClient.unsubscribe('presence-channel')
-		}
-	}, [])
+	// * Testing: Ensure that all clients are disconnected from their respective 'rooms' when on this page
+	pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN ROOMS PAGE', channel.name))
 
 	return (
 		<div>

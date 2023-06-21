@@ -9,11 +9,13 @@ import { pusherClient } from '~/lib/pusher'
 import { useBackButton, updateConnection } from '~/utils'
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { Channel, PresenceChannel } from 'pusher-js'
 
 export default function PilotHome() {
 	let isInitialRender = useRef(true)
 	const { roomId } = useParams()
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const [activeChannel, setActiveChannel] = useState<Channel | null>(null)
 
 	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
@@ -23,7 +25,42 @@ export default function PilotHome() {
 		}
 		// if the roomId is valid
 		else {
-			updateConnection(roomId, 'PILOT', 'SERVER', 'CONNECT')
+			updateConnection(roomId, 'PILOT', 'SERVER', 'CONNECT', (callback) => {
+				console.log('callback in pilot!', callback.status)
+				if (callback.status === 200) {
+					// set the state to TRUE so that the Pilot is allowed to send Pusher updates
+					setIsConnected(true)
+
+					const channel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
+					channel.bind('pusher:subscription_succeeded', (attendance: any) => {
+                        console.log('members subscribed', attendance.count)
+						// total subscribed
+					})
+                    
+					// when a new member joins the chat
+					channel.bind('pusher:member_added', (members: any) => {
+						console.log('count', members)
+						console.log('updated count', channel.members.count)
+						// setOnlineUsersCount(channel.members.count);
+					})
+
+					// when a member leaves the chat
+					channel.bind('pusher:member_removed', (member: any) => {
+						console.log('removed member', channel.members.count)
+					})
+
+					channel.members.each(function (member: any) {
+						const userId = member.id
+						console.log('userId for each member', userId)
+						// const userInfo = member.info
+					})
+					return () => {
+						pusherClient.unsubscribe('presence-' + roomId)
+					}
+				} else {
+					console.error('Pusher client connection failed status: ' + callback.status)
+				}
+			})
 		}
 	}, [roomId])
 
@@ -35,56 +72,27 @@ export default function PilotHome() {
 		}
 		// if the roomId is valid
 		else {
-			updateConnection(roomId, 'PILOT', 'SERVER', 'DISCONNECT')
-			// unsubscribe from the room
-			pusherClient.unsubscribe(roomId)
-		}
-	})
-
-	// create a CONNECTION event listener
-	useEffect(() => {
-		if (roomId !== undefined) {
-			const connectionChannel = pusherClient.subscribe(ConnectionKey)
-
-			// listen for a trigger from the server to connect to the room
-			connectionChannel.bind('CONNECT', function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
-				// if the incoming message roomId equals the roomId of the params
-				if (incomingMessage.payload.roomId === roomId) {
-					setIsConnected(true)
+			updateConnection(roomId, 'PILOT', 'SERVER', 'DISCONNECT', (callback) => {
+				console.log('callback in pilot!', callback)
+				if (callback.status === 200) {
+					// unsubscribe from the room
+					pusherClient.unsubscribe('presence-' + roomId)
+					setIsConnected(false)
 				} else {
-					console.error('The attempted connection to the room and the URL parameters do not match')
+					console.error('Pusher client disconnection failed status: ' + callback.status)
 				}
 			})
-
-			// listen for a trigger from the server to disconnect from the room
-			connectionChannel.bind(
-				'DISCONNECT',
-				function (incomingMessage: MessageDefinition<ConnectionKeyDefinition>) {
-					// once the call is made to connect, set the state of connection to FALSE
-					if (incomingMessage.payload.roomId === roomId) {
-						setIsConnected(false)
-						// unsubscribe from the room
-						pusherClient.unsubscribe(roomId)
-					} else {
-						console.error('The attempted connection to the room and the URL parameters do not match')
-					}
-				}
-			)
-
-			return () => {
-				pusherClient.unsubscribe(ConnectionKey)
-			}
 		}
-	}, [isConnected])
-
-	// ! For testing DISCONNECT
-	pusherClient.connection.bind('disconnected', () => {
-		updateConnection(roomId!, 'PILOT', 'SERVER', 'DISCONNECT')
 	})
+
+	pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN PILOT', channel.name))
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
 		return <span>Invalid Room</span>
+	}
+	if (!isConnected) {
+		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 
 	return (

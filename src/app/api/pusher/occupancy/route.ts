@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
-import { pusherServer } from '~/lib/pusher'
+import { pusherClient, pusherServer } from '~/lib/pusher'
 
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
@@ -74,24 +74,26 @@ function updateConnection(
 					break
 				// if the incoming client is trying to disconnect from the room
 				case 'DISCONNECT':
+                    // ! FIX THIS
 					// if the room is occupied by a different pilot OR the room is already empty
-					if (
-						rooms[roomIndex]!.connectedPilotId !== clientId ||
-						rooms[roomIndex]!.connectedPilotId === null
-					) {
-						// throw an error (because this pilot doesn't have jurisdiction to make
-						// changes in this room) and prevent the outgoing pilot from proceeding
-						console.error(
-							`A pilot tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
-						)
-						success = false
-					}
-					// if the current pilot is in the current room
-					else {
+					// if (
+					// 	rooms[roomIndex]!.connectedPilotId !== clientId
+					// 	// ||
+					// 	// rooms[roomIndex]!.connectedPilotId === null
+					// ) {
+					// 	// throw an error (because this pilot doesn't have jurisdiction to make
+					// 	// changes in this room) and prevent the outgoing pilot from proceeding
+					// 	console.error(
+					// 		`A pilot tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
+					// 	)
+					// 	success = false
+					// }
+					// // if the current pilot is in the current room
+					// else {
 						// mark this room as being unoccupied by any pilot and proceed
 						rooms[roomIndex]!.connectedPilotId = null
 						success = true
-					}
+					// }
 					break
 				// if the incoming client does any other action, ignore it
 				default:
@@ -118,29 +120,36 @@ function updateConnection(
 					else {
 						// mark this room as being occupied by the incoming passenger and allow them to proceed
 						rooms[roomIndex]!.connectedPassengerId = clientId
+                        console.log('client id', clientId)
+                        console.log('room passenger Id', rooms[roomIndex]!.connectedPassengerId)
+
 						success = true
 					}
 					break
 				// if the incoming client is trying to disconnect from the room
 				case 'DISCONNECT':
+                    // ! FIX THIS
 					// if the room is occupied by a different passenger OR the room is already empty
-					if (
-						rooms[roomIndex]!.connectedPassengerId !== clientId ||
-						rooms[roomIndex]!.connectedPassengerId === null
-					) {
-						// throw an error (because this passenger doesn't have jurisdiction to make
-						// changes in this room) and prevent the outgoing passenger from proceeding
-						console.error(
-							`A passenger tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
-						)
-						success = false
-					}
-					// if the current passenger is in the current room
-					else {
+					// if (
+					// 	rooms[roomIndex]!.connectedPassengerId !== clientId
+					// 	//  ||
+					// 	// rooms[roomIndex]!.connectedPassengerId === null
+					// ) {
+					// 	// throw an error (because this passenger doesn't have jurisdiction to make
+					// 	// changes in this room) and prevent the outgoing passenger from proceeding
+					// 	console.error(
+					// 		`A passenger tried to disconnect from room ${roomId}, but was ignored because they weren't in the room to begin with!`
+					// 	)
+                    //     console.log('client id', clientId)
+                    //     console.log('room passenger Id', rooms[roomIndex]!.connectedPassengerId)
+					// 	success = false
+					// }
+					// // if the current passenger is in the current room
+					// else {
 						// mark this room as being unoccupied by any passenger and proceed
 						rooms[roomIndex]!.connectedPassengerId = null
 						success = true
-					}
+					// }
 					break
 				// if the incoming client does any other action, ignore it
 				default:
@@ -150,6 +159,33 @@ function updateConnection(
 		// if the incoming client is any other client type, ignore them
 		default:
 			break
+	}
+
+	// if there were no issues with the code above
+	if (success) {
+		// if the client is trying to connect to the room, go ahead and get them connected
+		if (desiredAction === 'CONNECT') {
+			// forcefully disconnect from any previous rooms (just in case)
+			pusherClient.allChannels().forEach((channel) => {
+				pusherClient.unsubscribe(channel.name)
+			})
+
+			// console.log('ALL SUBSCRIBED CHANNELS BEFORE ROOM ID CONNECT', pusherClient.allChannels())
+
+			//! join the desired room && send back for the Passenger to use??
+			// pusherClient.subscribe('presence-' + roomId)
+			// pusherClient.allChannels().forEach((channel) => {
+			// 	console.log('ALL SUBSCRIBED CHANNELS AFTER ROOM ID CONNECTION', channel.name)
+			// })
+		}
+		// if the client is trying to disconnect from the room, go ahead and disconnect them
+		else if (desiredAction === 'DISCONNECT') {
+			// rooms[roomIndex].connectedPilotId = null
+			// // leave the current room
+			// socket.leave(roomId)
+			pusherClient.unsubscribe('presence-' + roomId)
+		}
+		// ignore any other 'desiredAction' types
 	}
 
 	// tell the calling function whether this function ran successfully or not
@@ -263,7 +299,8 @@ export async function POST(request: Request) {
 	// if the incoming message had an error
 	if (incomingMessage.action === 'ERROR') {
 		return (responseMessage = NextResponse.json({
-			ERROR: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
+            status: 404,
+			message: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
 			incomingMessage,
 		}))
 	} else {
@@ -285,7 +322,8 @@ export async function POST(request: Request) {
 					}
 					// send the error message back to the original sender
 					return (responseMessage = NextResponse.json({
-						ERROR: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
+						status: 404,
+						message: `There was an error with ${connectionVerb}ing ${connectionPreposition} the room!`,
 						outgoingMessage,
 					}))
 				}
@@ -312,7 +350,8 @@ export async function POST(request: Request) {
 						pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
 						// send the outgoingMessage back to the original sender as a confirmation
 						return (responseMessage = NextResponse.json({
-							SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
+							status: 200,
+							message: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
 							outgoingConnectionMessage,
 						}))
 					}
@@ -325,7 +364,8 @@ export async function POST(request: Request) {
 						pusherServer.trigger(OccupancyKey, 'OCCUPANCY EVENT', outgoingOccupancyMessage)
 						// send the outgoingMessage back to the original sender as a confirmation
 						return (responseMessage = NextResponse.json({
-							SUCCESS: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
+							status: 200,
+							message: `Successfully ${connectionVerb}ed ${connectionPreposition} roomId '${incomingMessage.payload.roomId}'!`,
 							outgoingConnectionMessage,
 						}))
 					}

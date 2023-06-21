@@ -3,6 +3,7 @@ import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } fro
 import { useEffect } from 'react'
 import { Vector3 } from 'three'
 import { pusherClient } from '~/lib/pusher'
+import Callback from 'pusher-js/types/src/core/events/callback'
 
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases
@@ -30,7 +31,9 @@ export function updateConnection(
 	roomId: string,
 	sender: SenderNounDefinition,
 	recipient: SenderNounDefinition,
-	action: ConnectionVerbDefinition
+	action: ConnectionVerbDefinition,
+    // ! Update type defs
+    callback: (wasItSuccessful : any) => void
 ) {
 	// if the 'action' verb is not valid, throw an error and bail
 	if (action !== 'CONNECT' && action !== 'DISCONNECT') {
@@ -42,10 +45,12 @@ export function updateConnection(
 			action: 'ERROR',
 			payload: {
 				roomId: roomId,
-				clientId: pusherClient.sessionID,
+				clientId: pusherClient.connection.socket_id,
 			},
 		}
-		occupancyHandler(outgoingMessage)
+		occupancyHandler(outgoingMessage, (wasItSuccessful) => {
+            callback(wasItSuccessful)
+        })
 	} else {
 		// construct the request
 		const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
@@ -54,15 +59,18 @@ export function updateConnection(
 			action: action,
 			payload: {
 				roomId: roomId,
-				clientId: pusherClient.sessionID,
+				clientId: pusherClient.connection.socket_id,
 			},
 		}
 		// send a POST request to the pusher server with the constructed message
-		occupancyHandler(outgoingMessage)
+        // ! ADD TYPE DEFINITION FOR CALLBACK
+		occupancyHandler(outgoingMessage, (wasItSuccessful) => {
+            callback(wasItSuccessful)
+        })
 	}
 }
 
-export async function occupancyHandler(outgoingMessage: MessageDefinition<ConnectionKeyDefinition>) {
+export async function occupancyHandler(outgoingMessage: MessageDefinition<ConnectionKeyDefinition>, callback: (wasItSuccessful : boolean) => void) {
 	try {
 		const response = await fetch('/api/pusher/occupancy', {
 			method: 'POST',
@@ -72,7 +80,7 @@ export async function occupancyHandler(outgoingMessage: MessageDefinition<Connec
 			body: JSON.stringify(outgoingMessage),
 		})
 		const message = await response.json()
-		console.log(message)
+        callback(message)
 	} catch (err) {
 		console.error(`Error in POST request to update connection for room ${outgoingMessage.payload.roomId}`, err)
 	}
