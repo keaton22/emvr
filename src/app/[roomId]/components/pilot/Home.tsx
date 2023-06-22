@@ -5,17 +5,27 @@ import AudioControlPanel from './AudioControlPanel'
 import SpeedSlider from './SpeedSlider'
 import { useParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
-import { pusherClient } from '~/lib/pusher'
+// import { pusherClient } from '~/lib/pusher'
 import { useBackButton, updateConnection } from '~/utils'
 import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { Channel, PresenceChannel } from 'pusher-js'
+import { Channel, Members, PresenceChannel } from 'pusher-js'
+import PusherClient from 'pusher-js'
+
+// ! TODO: type defs
 
 export default function PilotHome() {
 	let isInitialRender = useRef(true)
 	const { roomId } = useParams()
 	const [isConnected, setIsConnected] = useState<boolean>(false)
-	const [activeChannel, setActiveChannel] = useState<Channel | null>(null)
+
+	const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+		cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+		forceTLS: true,
+		enabledTransports: ['ws'],
+		authEndpoint: `api/pusher/auth`,
+		auth: { params: { user_type: 'PILOT' } },
+	})
 
 	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
@@ -32,28 +42,44 @@ export default function PilotHome() {
 					setIsConnected(true)
 
 					const channel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
-					channel.bind('pusher:subscription_succeeded', (attendance: any) => {
-                        console.log('members subscribed', attendance.count)
+
+					channel.bind('pusher:subscription_succeeded', (members: Members) => {
+						console.log('member count after subscription_succeeded', members.count)
+
 						// total subscribed
+						const initialMembers: any[] = []
+
+						members.each((member: Record<string, any>) => {
+							const user = {
+								id: member.id,
+								type: member.info.user_type,
+							}
+							initialMembers.push(user)
+						})
+						console.log('INITIAL MEMBERS IN ACTIVE LIST', initialMembers)
 					})
-                    
+
 					// when a new member joins the chat
-					channel.bind('pusher:member_added', (members: any) => {
-						console.log('count', members)
-						console.log('updated count', channel.members.count)
-						// setOnlineUsersCount(channel.members.count);
+					channel.bind('pusher:member_added', (member: Record<string, any>) => {
+						console.log('updated count after member_added', channel.members)
+						console.log('member type!!', member.info.user_type)
+						const user = {
+							id: member.id,
+							type: member.info.user_type,
+						}
+						console.log('USER', user)
 					})
 
 					// when a member leaves the chat
-					channel.bind('pusher:member_removed', (member: any) => {
-						console.log('removed member', channel.members.count)
+					channel.bind('pusher:member_removed', (member: Record<string, any>) => {
+						console.log('updated count after member_removed', channel.members.count)
+						const user = {
+							id: member.id,
+							type: member.info.user_type,
+						}
+						console.log('USER', user)
 					})
 
-					channel.members.each(function (member: any) {
-						const userId = member.id
-						console.log('userId for each member', userId)
-						// const userInfo = member.info
-					})
 					return () => {
 						pusherClient.unsubscribe('presence-' + roomId)
 					}
@@ -85,7 +111,7 @@ export default function PilotHome() {
 		}
 	})
 
-	pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN PILOT', channel.name))
+	// pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN PILOT', channel.name))
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {

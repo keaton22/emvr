@@ -4,7 +4,7 @@ import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/def
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
-import PusherClient from 'pusher-js'
+import PusherClient, { Members, PresenceChannel } from 'pusher-js'
 
 // GET the initial room data
 async function roomDataHandler() {
@@ -21,14 +21,12 @@ async function roomDataHandler() {
 		console.error('Error in GET request to retrieve room data')
 	}
 }
-
 // set the value to a variable that can be used in the main component
 const roomData = roomDataHandler()
 
 export default function Rooms() {
 	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
-
 	// get the initial room data
 	const roomArray = use(roomData)
 
@@ -78,7 +76,15 @@ export default function Rooms() {
 	}, [])
 
 	// * Testing: Ensure that all clients are disconnected from their respective 'rooms' when on this page
-	pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN ROOMS PAGE', channel.name))
+	// pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN ROOMS PAGE', channel.name))
+
+	// useEffect(() => {
+	// const channelOne = pusherClient.subscribe('presence-1') as PresenceChannel
+
+	// const countOfMembers = channelOne.members.count
+	// console.log('channel count', countOfMembers)
+
+	// }, [])
 
 	return (
 		<div>
