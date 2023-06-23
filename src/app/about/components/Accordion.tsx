@@ -40,10 +40,10 @@ export default function () {
 								className={buttonStyles}
 							>
 								{item.title}
+								<span className="absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400">
+									{isOpen ? '-' : '+'}
+								</span>
 							</button>
-							<span className="absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400">
-								{isOpen ? '-' : '+'}
-							</span>
 						</h3>
 						<div {...api.getContentProps({ value: item.title })}>
 							<div>{item.content}</div>
