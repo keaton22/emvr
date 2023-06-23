@@ -1,6 +1,6 @@
 'use client'
 import { ReactNode } from 'react'
-import InfoCard from '~/components/common/card/infoCard/InfoCard'
+import InfoCard from './InfoCard'
 import { InfoCardDefinition } from '~/definitions/layout/infoCard'
 
 interface ContentProps {
