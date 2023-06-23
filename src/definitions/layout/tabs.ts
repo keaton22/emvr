@@ -9,6 +9,7 @@ export interface ItemDefinition {
 }
 
 export interface TabDefinition {
+	id: number
 	item: ItemDefinition
 	state: TabListState<object>
 }
