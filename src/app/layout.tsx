@@ -17,6 +17,15 @@ const poppins = Poppins({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
+		/*
+			(url)
+			'url === home' ||
+			'url === about' ||
+			'url === rooms' 
+			? output main header
+			: output secondary header
+		*/
+
 		<html
 			lang="en"
 			className={`${poppins.variable}`}
