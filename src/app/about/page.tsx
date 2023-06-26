@@ -1,5 +1,15 @@
-import { View } from './components/View'
+import Accordion from './components/Accordion'
+import AboutTabs from './components/Tabs'
 
 export default function Page() {
-	return <View />
+	return (
+		<>
+			<div className="block w-full lg:hidden">
+				<Accordion />
+			</div>
+			<div className="hidden lg:block">
+				<AboutTabs />
+			</div>
+		</>
+	)
 }

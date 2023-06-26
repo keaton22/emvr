@@ -4,8 +4,8 @@ import { InfoCardDefinition } from '~/definitions/layout/infoCard'
 export default function InfoCard(props: InfoCardDefinition) {
 	return (
 		<div
-			className="@container"
 			key={props.id}
+			className="@container"
 		>
 			<div
 				className={`grid h-full w-full grid-cols-3 gap-x-4 gap-y-6 rounded-2xl bg-white p-6 font-poppins shadow-emvr-inner-shadow lg:grid-cols-1 lg:justify-items-center lg:gap-5`}
