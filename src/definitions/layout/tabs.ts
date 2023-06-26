@@ -1,6 +1,6 @@
 import { Key, ReactNode } from 'react'
 import { AriaTabListOptions } from 'react-aria'
-import { TabListState } from 'react-stately'
+import { Node, TabListState } from 'react-stately'
 
 // TYPES
 export interface ItemDefinition {
@@ -9,7 +9,7 @@ export interface ItemDefinition {
 }
 
 export interface TabDefinition {
-	id: number
+	id: Key
 	item: ItemDefinition
 	state: TabListState<object>
 }
