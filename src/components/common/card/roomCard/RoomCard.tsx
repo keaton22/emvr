@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Button from '../../Button'
 import { RoomIndicator } from './RoomIndicator'
 import { RoomCardDefinition } from '~/definitions/layout/room'
-import { roomsData } from '~/app/rooms/data'
+import { roomsData } from '~/app/rooms-j/data'
 
 export default function RoomCard(props: RoomCardDefinition) {
 	return (

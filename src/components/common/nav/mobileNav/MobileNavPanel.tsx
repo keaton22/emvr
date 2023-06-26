@@ -26,7 +26,7 @@ export default function MobileNavPanel({ isOpen, handleClose }: MobileNavDefinit
 					Home
 				</MobileNavLink>
 				<MobileNavLink
-					href="/rooms"
+					href="/rooms-j"
 					pathname={pathname}
 					handleClose={handleClose}
 				>
