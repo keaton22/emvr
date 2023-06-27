@@ -1,7 +1,7 @@
 import '~/app/global.css'
 import { Poppins } from '@next/font/google'
 
-import Menu from '~/components/common/Menu'
+import Menu from '~/components/Menu'
 
 export const metadata = {
 	title: 'EMVR',
@@ -17,15 +17,6 @@ const poppins = Poppins({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
-		/*
-			(url)
-			'url === home' ||
-			'url === about' ||
-			'url === rooms' 
-			? output main header
-			: output secondary header
-		*/
-
 		<html
 			lang="en"
 			className={`${poppins.variable}`}
