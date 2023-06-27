@@ -1,6 +1,6 @@
-import StandardNavLink from './StandardNavLink'
+import StandardNavLink from './DesktopNavLink'
 
-export default function StandardNav() {
+export default function DesktopNav() {
 	return (
 		<div>
 			<ul className="flex gap-8">

@@ -1,10 +1,10 @@
-import Menu from '~/components/Menu'
+import Nav from '~/components/nav/Nav'
 
 export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<>
 			<header className="mb-14 lg:mb-24">
-				<Menu />
+				<Nav />
 			</header>
 			<main>{children}</main>
 		</>
