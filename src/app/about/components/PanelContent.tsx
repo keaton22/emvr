@@ -1,5 +1,3 @@
-'use client'
-import { ReactNode } from 'react'
 import InfoCard from './InfoCard'
 import { InfoCardDefinition } from '~/definitions/layout/infoCard'
 
