@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Image from 'next/image'
 import MobileNav from './mobileNav/MobileNav'
 import DesktopNav from './desktopNav/DesktopNav'
@@ -14,12 +15,14 @@ export default function Nav() {
 					<DesktopNav />
 				</div>
 				<div className="order-2 lg:order-1">
-					<Image
-						src={EmvrLogo}
-						alt="EMVR Logo"
-						width={150}
-						priority={true}
-					/>
+					<Link href={'/'}>
+						<Image
+							src={EmvrLogo}
+							alt="EMVR Logo"
+							width={150}
+							priority={true}
+						/>
+					</Link>
 				</div>
 			</div>
 		</>
