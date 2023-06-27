@@ -25,7 +25,7 @@ model User {
 }
 
 model Room {
-    roomId               Int     @id @default(autoincrement())
-    isPilotConnected     Boolean
-    isPassengerConnected Boolean
+    id                   String @id
+    connectedPilotId     String?
+    connectedPassengerId String?
 }

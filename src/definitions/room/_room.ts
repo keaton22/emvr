@@ -7,8 +7,8 @@ export interface OccupantDefinition {
 }
 export interface RoomDefinition {
 	id: string
-	connectedPilotId: number | null
-	connectedPassengerId: number | null
+	connectedPilotId: string | null
+	connectedPassengerId: string | null
 }
 
 // DEFAULTS

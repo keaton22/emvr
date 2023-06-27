@@ -1,38 +1,30 @@
 import { PrismaClient } from '@prisma/client'
-const prisma = new PrismaClient()
 
-async function main() {
-	// * Create the four main rooms
+export const prisma = new PrismaClient()
 
-    await prisma.room.deleteMany()
+async function seeds() {
+	// ! For testing purposes only, delete once moved to production
+	await prisma.room.deleteMany()
 
 	const rooms = await prisma.room.createMany({
 		data: [
 			{
-				roomId: 1,
-				isPilotConnected: false,
-				isPassengerConnected: false,
+				id: '1',
 			},
 			{
-				roomId: 2,
-				isPilotConnected: false,
-				isPassengerConnected: false,
+				id: '2',
 			},
 			{
-				roomId: 3,
-				isPilotConnected: false,
-				isPassengerConnected: false,
+				id: '3',
 			},
 			{
-				roomId: 4,
-				isPilotConnected: false,
-				isPassengerConnected: false,
+				id: '4',
 			},
 		],
 	})
 }
 
-main()
+seeds()
 	.catch((error) => {
 		console.error(error.message)
 	})
