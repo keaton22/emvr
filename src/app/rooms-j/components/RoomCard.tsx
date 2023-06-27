@@ -1,9 +1,7 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import Button from '../../Button'
-import { RoomIndicator } from './RoomIndicator'
+import RoomIndicator from './RoomIndicator'
 import { RoomCardDefinition } from '~/definitions/layout/room'
-import { roomsData } from '~/app/rooms-j/data'
+import RoomLink from './RoomLink'
 
 export default function RoomCard(props: RoomCardDefinition) {
 	return (
@@ -20,13 +18,7 @@ export default function RoomCard(props: RoomCardDefinition) {
 				/>
 			</div>
 			<span className="col-start-2 self-center justify-self-center text-xs lg:col-start-auto">
-				<Link href={props.imageUrl}>Start Session</Link>
-				{/* <Button
-					intent={'primary'}
-					size={'fullWidth'}
-				>
-					Start Session
-				</Button> */}
+				<RoomLink href={props.roomUrl}>Start Session</RoomLink>
 			</span>
 			<div className="col-start-2 my-4 grid grid-cols-2 gap-1.5 text-[10px] font-semibold uppercase text-emvr-gray-400 lg:col-start-auto lg:w-28 lg:justify-self-end">
 				<p className="justify-self-end">pilot:</p>

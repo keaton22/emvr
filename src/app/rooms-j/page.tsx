@@ -1,10 +1,10 @@
-import Rooms from './Rooms'
+import Rooms from './components/Rooms'
 
 export default function RoomsPage() {
 	// const myData = await data
 	return (
 		<div>
-			<h1 className="text-emvr-gray-500 font-poppins pb-20 text-4xl font-semibold uppercase">Select Your Room</h1>
+			<h1 className="pb-20 font-poppins text-4xl font-semibold uppercase text-emvr-gray-500">Select Your Room</h1>
 			<Rooms />
 		</div>
 	)

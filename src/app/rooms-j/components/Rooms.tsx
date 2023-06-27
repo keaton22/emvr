@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
-import RoomCard from '~/components/common/card/roomCard/RoomCard'
-import { roomsData } from './data'
+import RoomCard from './RoomCard'
+import { roomsData } from '../data'
 import { RoomOccupancyDefinition, defaultRoomOccupancyDefinition } from '~/definitions/layout/room'
 
 export default function Rooms() {

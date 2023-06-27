@@ -1,6 +1,6 @@
 import { RoomIndicatorDefinition } from '~/definitions/layout/room'
 
-export function RoomIndicator({ isOccupied }: RoomIndicatorDefinition) {
+export default function RoomIndicator({ isOccupied }: RoomIndicatorDefinition) {
 	return (
 		<div
 			className={`flex h-5 w-5 items-center justify-center rounded-full bg-white ${
