@@ -12,7 +12,7 @@ export default function Home() {
 			<p className="font-poppins text-lg font-semibold text-emvr-gray-500 lg:font-normal">
 				Begin your wellness journey today!
 			</p>
-			<Link href={'/rooms'}>
+			<Link href={'/rooms-j'}>
 				<Button
 					intent={'primary'}
 					size={'large'}
