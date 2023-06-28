@@ -1,0 +1,66 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import FooterLink from './FooterLink'
+import FooterButton from './FooterButton'
+
+export default function Footer() {
+	return (
+		<footer className="mt-28">
+			<hr className="h-1.5 rounded-full bg-emvr-gray-100" />
+			<div className="mt-3.5 flex items-center justify-end gap-10">
+				<div className="grid grid-rows-2 gap-1 font-poppins text-xs font-semibold text-emvr-gray-400">
+					<div className="self-end">emVR is powered</div>
+					<div className="flex gap-1">
+						<span className="self-end">by</span>
+						<Link
+							href={'https://aktiga.com/'}
+							target="_blank"
+						>
+							<Image
+								src={'/images/Aktiga_Wordmark_Horizontal.png'}
+								width={83}
+								height={24}
+								alt="Aktiga logo"
+							/>
+						</Link>
+					</div>
+				</div>
+
+				<div>
+					<ul className="flex gap-10">
+						<FooterLink href="https://linkedin.com/">
+							<FooterButton>
+								<Image
+									src={'/images/linkedin-icon.png'}
+									height={18}
+									width={18}
+									alt="LinkedIn logo"
+								/>
+							</FooterButton>
+						</FooterLink>
+						<FooterLink href="https://twitter.com/">
+							<FooterButton>
+								<Image
+									src={'/images/twitter-icon.png'}
+									height={16}
+									width={21}
+									alt="Twitter logo"
+								/>
+							</FooterButton>
+						</FooterLink>
+						<FooterLink href="https://youtube.com/">
+							<FooterButton>
+								<Image
+									src={'/images/youtube-icon.png'}
+									height={16}
+									width={21}
+									alt="YouTube logo"
+								/>
+							</FooterButton>
+						</FooterLink>
+					</ul>
+				</div>
+			</div>
+		</footer>
+	)
+}

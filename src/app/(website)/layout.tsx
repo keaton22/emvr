@@ -1,4 +1,5 @@
 import Nav from '~/components/nav/Nav'
+import Footer from '~/components/footer/Footer'
 
 export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
 	return (
@@ -7,6 +8,7 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
 				<Nav />
 			</header>
 			<main>{children}</main>
+			<Footer />
 		</>
 	)
 }
