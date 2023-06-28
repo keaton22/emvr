@@ -95,27 +95,27 @@ export default function PassengerHome() {
 	})
 
 	// ! A temporary solution to the disconnect problem
-	// window.onbeforeunload = () => {
-	// 	updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
-	// 		console.log('callback', callback)
-	// 		if (callback.status === 200) {
-	// 			setIsConnected(false)
-	// 		} else {
-	// 			console.error('error', callback.status)
-	// 		}
-	// 	})
-	// }
+	window.onbeforeunload = () => {
+		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
+			console.log('callback', callback)
+			if (callback.status === 200) {
+				setIsConnected(false)
+			} else {
+				console.error('error', callback.status)
+			}
+		})
+	}
 
-	// window.onunload = () => {
-	// 	updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
-	// 		console.log('callback', callback)
-	// 		if (callback.status === 200) {
-	// 			setIsConnected(false)
-	// 		} else {
-	// 			console.error('error', callback.status)
-	// 		}
-	// 	})
-	// }
+	window.onunload = () => {
+		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
+			console.log('callback', callback)
+			if (callback.status === 200) {
+				setIsConnected(false)
+			} else {
+				console.error('error', callback.status)
+			}
+		})
+	}
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
