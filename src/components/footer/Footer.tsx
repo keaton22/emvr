@@ -8,7 +8,7 @@ export default function Footer() {
 		<footer className="mt-28">
 			<hr className="h-1.5 rounded-full bg-emvr-gray-100" />
 			{/* footer container */}
-			<div className="mt-3.5 flex items-center justify-end gap-10">
+			<div className="mt-3.5 flex flex-row-reverse items-center justify-between md:flex-row md:justify-end md:gap-10">
 				{/* aktiga logo container */}
 				<div className="grid grid-rows-2 gap-1 font-poppins text-xs font-semibold text-emvr-gray-400">
 					<div className="self-end">emVR is powered</div>
@@ -30,7 +30,7 @@ export default function Footer() {
 
 				{/* social buttons */}
 				<div>
-					<ul className="flex gap-10">
+					<ul className="flex gap-4 lg:gap-10">
 						<FooterLink href="https://linkedin.com/">
 							<FooterButton>
 								<Image
