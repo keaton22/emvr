@@ -5,26 +5,33 @@ import AudioControlPanel from './AudioControlPanel'
 import SpeedSlider from './SpeedSlider'
 import { useParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
-// import { pusherClient } from '~/lib/pusher'
+import { pusherClient } from '~/lib/pusher'
 import { useBackButton, updateConnection } from '~/utils'
-import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { Channel, Members, PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
-
-// ! TODO: type defs
+import { PresenceChannel } from 'pusher-js'
+import { User } from '~/definitions/newDefs'
+import { NextResponse } from 'next/server'
+import { ResponseBody } from '~/definitions/newDefs'
 
 export default function PilotHome() {
 	let isInitialRender = useRef(true)
-	const { roomId } = useParams()
+	// ! How to fix this?
+	const { roomId }: any = useParams()
 	const [isConnected, setIsConnected] = useState<boolean>(false)
 
-	const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-		cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-		forceTLS: true,
-		enabledTransports: ['ws'],
-		authEndpoint: `api/pusher/auth`,
-		auth: { params: { user_type: 'PILOT' } },
+	// create a clientId holder for when the connection is established
+	let user: User = {
+		id: pusherClient.connection.socket_id,
+		sender: 'PILOT',
+	}
+
+	// BUG: clientId is null upon reload
+    // FIX: a 'loading state' occurs while the connection is reestablished
+	pusherClient.connection.bind('state_change', function (state: any) {
+		if (state === 'connected') {
+			user.id = pusherClient.connection.socket_id
+		} else {
+			setIsConnected(false)
+		}
 	})
 
 	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
@@ -35,60 +42,27 @@ export default function PilotHome() {
 		}
 		// if the roomId is valid
 		else {
-			updateConnection(roomId, 'PILOT', 'SERVER', 'CONNECT', (callback) => {
-				console.log('callback in pilot!', callback.status)
-				if (callback.status === 200) {
-					// set the state to TRUE so that the Pilot is allowed to send Pusher updates
-					setIsConnected(true)
+			// if the Pusher instance has not been initialized yet
+			if (user.id !== null) {
+				updateConnection(roomId, user, 'SERVER', 'CONNECT', (callback: NextResponse<ResponseBody>) => {
+					if (callback.status === 200) {
+						// set the state to TRUE so that the PILOT is allowed to send Pusher updates
+						setIsConnected(true)
 
-					const channel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
+						// subscribe to the room in case the PILOT needs to hear anything from the server
+						const pilotChannel = pusherClient.subscribe('room-' + roomId) as PresenceChannel
 
-					channel.bind('pusher:subscription_succeeded', (members: Members) => {
-						console.log('member count after subscription_succeeded', members.count)
-
-						// total subscribed
-						const initialMembers: any[] = []
-
-						members.each((member: Record<string, any>) => {
-							const user = {
-								id: member.id,
-								type: member.info.user_type,
-							}
-							initialMembers.push(user)
-						})
-						console.log('INITIAL MEMBERS IN ACTIVE LIST', initialMembers)
-					})
-
-					// when a new member joins the chat
-					channel.bind('pusher:member_added', (member: Record<string, any>) => {
-						console.log('updated count after member_added', channel.members)
-						console.log('member type!!', member.info.user_type)
-						const user = {
-							id: member.id,
-							type: member.info.user_type,
+						return () => {
+							pusherClient.unsubscribe('room-' + roomId)
 						}
-						console.log('USER', user)
-					})
-
-					// when a member leaves the chat
-					channel.bind('pusher:member_removed', (member: Record<string, any>) => {
-						console.log('updated count after member_removed', channel.members.count)
-						const user = {
-							id: member.id,
-							type: member.info.user_type,
-						}
-						console.log('USER', user)
-					})
-
-					return () => {
-						pusherClient.unsubscribe('presence-' + roomId)
+					} else {
+						console.error('Pusher client connection failed status: ' + callback.status)
 					}
-				} else {
-					console.error('Pusher client connection failed status: ' + callback.status)
-				}
-			})
+				})
+			} else {
+			}
 		}
-	}, [roomId])
+	}, [roomId, user])
 
 	// when leaving the page, send a pusher message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
 	useBackButton(() => {
@@ -98,11 +72,10 @@ export default function PilotHome() {
 		}
 		// if the roomId is valid
 		else {
-			updateConnection(roomId, 'PILOT', 'SERVER', 'DISCONNECT', (callback) => {
-				console.log('callback in pilot!', callback)
+			updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
 				if (callback.status === 200) {
 					// unsubscribe from the room
-					pusherClient.unsubscribe('presence-' + roomId)
+					pusherClient.unsubscribe('room-' + roomId)
 					setIsConnected(false)
 				} else {
 					console.error('Pusher client disconnection failed status: ' + callback.status)
@@ -111,7 +84,28 @@ export default function PilotHome() {
 		}
 	})
 
-	// pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN PILOT', channel.name))
+	// ! A temporary solution to the disconnect problem
+	window.onbeforeunload = () => {
+		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
+			if (callback.status === 200) {
+				setIsConnected(false)
+                pusherClient.unsubscribe('room-' + roomId)
+			} else {
+				console.error('error', callback.status)
+			}
+		})
+	}
+
+	window.onunload = () => {
+		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
+			if (callback.status === 200) {
+				setIsConnected(false)
+                pusherClient.unsubscribe('room-' + roomId)
+			} else {
+				console.error('error', callback.status)
+			}
+		})
+	}
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {

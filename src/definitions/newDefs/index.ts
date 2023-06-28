@@ -1,7 +1,9 @@
+import { ConnectionKeyDefinition } from './../connection/_connection';
+import { SenderNounDefinition } from '~/definitions/pusherApi/message'
 
 export interface ResponseBody {
     status: number,
-    message: string | any
+    message: string
 }
 
 export interface RoomConnectionData {
@@ -9,3 +11,7 @@ export interface RoomConnectionData {
     connectedPassengerId?: string | null,
 }
 
+export interface User {
+	id: string
+	sender: SenderNounDefinition
+}

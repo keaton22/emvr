@@ -1,9 +1,10 @@
-import { ConnectionKey, ConnectionKeyDefinition } from '~/definitions/connection/_connection'
+import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
 import { useEffect } from 'react'
 import { Vector3 } from 'three'
-import { pusherClient } from '~/lib/pusher'
-import Callback from 'pusher-js/types/src/core/events/callback'
+import { User } from '~/definitions/newDefs'
+import { NextResponse } from 'next/server'
+import { ResponseBody } from '~/definitions/newDefs'
 
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases
@@ -29,48 +30,51 @@ export function useBackButton(callback: () => void) {
 
 export function updateConnection(
 	roomId: string,
-	sender: SenderNounDefinition,
+	user: User,
 	recipient: SenderNounDefinition,
 	action: ConnectionVerbDefinition,
-    // ! Update type defs
-    callback: (wasItSuccessful : any) => void
+	callback: (responseMessage: NextResponse<ResponseBody>) => void
 ) {
+	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition>
 	// if the 'action' verb is not valid, throw an error and bail
 	if (action !== 'CONNECT' && action !== 'DISCONNECT') {
 		console.error(`The 'action' verb '${action}' is invalid!`)
 		// construct an error message to send back via the 'callback' function
-		const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
-			sender: sender,
+		outgoingMessage = {
+			sender: user.sender,
 			recipient: recipient,
 			action: 'ERROR',
 			payload: {
 				roomId: roomId,
-				clientId: pusherClient.connection.socket_id,
+				clientId: user.id,
 			},
 		}
-		occupancyHandler(outgoingMessage, (wasItSuccessful) => {
-            callback(wasItSuccessful)
-        })
+		// send a POST request to the pusher server with the constructed error message
+		connectionHandler(outgoingMessage, (responseMessage: NextResponse<ResponseBody>) => {
+			callback(responseMessage)
+		})
 	} else {
 		// construct the request
-		const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
-			sender: sender,
+		outgoingMessage = {
+			sender: user.sender,
 			recipient: recipient,
 			action: action,
 			payload: {
 				roomId: roomId,
-				clientId: pusherClient.connection.socket_id,
+				clientId: user.id,
 			},
 		}
 		// send a POST request to the pusher server with the constructed message
-        // ! ADD TYPE DEFINITION FOR CALLBACK
-		occupancyHandler(outgoingMessage, (wasItSuccessful) => {
-            callback(wasItSuccessful)
-        })
+		connectionHandler(outgoingMessage, (responseMessage: NextResponse<ResponseBody>) => {
+			callback(responseMessage)
+		})
 	}
 }
 
-export async function occupancyHandler(outgoingMessage: MessageDefinition<ConnectionKeyDefinition>, callback: (wasItSuccessful : boolean) => void) {
+export async function connectionHandler(
+	outgoingMessage: MessageDefinition<ConnectionKeyDefinition>,
+	callback: (responseMessage: NextResponse<ResponseBody>) => void
+) {
 	try {
 		const response = await fetch('/api/pusher/occupancy', {
 			method: 'POST',
@@ -79,9 +83,9 @@ export async function occupancyHandler(outgoingMessage: MessageDefinition<Connec
 			},
 			body: JSON.stringify(outgoingMessage),
 		})
-		const message = await response.json()
-        callback(message)
-	} catch (err) {
-		console.error(`Error in POST request to update connection for room ${outgoingMessage.payload.roomId}`, err)
+		const responseMessage: NextResponse<ResponseBody> = await response.json()
+		callback(responseMessage)
+	} catch (error) {
+		console.error(`Error in POST request to update connection for room ${outgoingMessage.payload.roomId}`, error)
 	}
 }

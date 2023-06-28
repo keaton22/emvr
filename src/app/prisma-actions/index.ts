@@ -37,7 +37,8 @@ export async function updateRoomById(
 	roomId: string,
 	sender: SenderNounDefinition,
 	desiredAction: ConnectionVerbDefinition,
-	clientId: string
+	clientId: string,
+    callback: (updatedRoom: RoomDefinition) => void
 ) {
 	let data: RoomConnectionData = {}
 	switch (desiredAction) {
@@ -74,8 +75,7 @@ export async function updateRoomById(
 				},
 				data,
 			})
-			console.log('updated room!', updatedRoom)
-			return updatedRoom
+			callback(updatedRoom)
 		} catch (error) {
 			console.error(`Error in updating room ${roomId}`, error)
 		}

@@ -4,12 +4,13 @@ import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/def
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
 import { pusherClient } from '~/lib/pusher'
-import PusherClient, { Members, PresenceChannel } from 'pusher-js'
 
+// using this fixes the INVALID URL error that randomly gets thrown when refreshing the page
+const dataURL = 'http://localhost:3000/api/pusher/occupancy'
 // GET the initial room data
 async function roomDataHandler() {
 	try {
-		const response = await fetch('api/pusher/occupancy', {
+		const response = await fetch(dataURL, {
 			method: 'GET',
 			headers: {
 				'Content-Type': 'application/json',
@@ -17,31 +18,30 @@ async function roomDataHandler() {
 		})
 		const roomData: OccupancyDefinition[] = await response.json()
 		return roomData
-	} catch {
-		console.error('Error in GET request to retrieve room data')
+	} catch (error) {
+		console.error('Error in GET request to retrieve room data', error)
 	}
 }
-// set the value to a variable that can be used in the main component
-const roomData = roomDataHandler()
 
 export default function Rooms() {
 	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
-	// get the initial room data
-	const roomArray = use(roomData)
 
+	// set up the initial room data on page load
+	// ! TODO: create a loading state for this
 	useEffect(() => {
-		if (roomArray !== null) {
-			setRooms(roomArray!)
-			console.log('room state', roomArray)
-		} else {
-			console.error('ERROR in retrieving room data')
-		}
-	}, [roomArray])
-
-	// ? check if the user has XR session support
-	// const isXrDevice = use(isXrDeviceSupported)
-	// console.log('is XR supported:', isXrDevice)
+		roomDataHandler()
+			.then((roomData) => {
+				if (roomData !== undefined) {
+					setRooms(roomData)
+				} else {
+					console.error('room data is undefined!')
+				}
+			})
+			.catch((error) => {
+				console.error('error in retrieving room data', error)
+			})
+	}, [])
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -60,31 +60,36 @@ export default function Rooms() {
 		})
 	}, [])
 
-	// listen for any changes to the 'occupancy' on the channel
-	// then setRooms with the updated data
+	// listen for any changes to the 'occupancy' on the channel then setRooms with the updated data
 	useEffect(() => {
 		const occupancyChannel = pusherClient.subscribe(OccupancyKey)
 
 		occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
-			setRooms(message.payload.occupancy)
-			console.log('OCCUPANCY EVENT', message.payload.occupancy)
+            // fetch the most updated room data
+			roomDataHandler()
+				.then((roomData) => {
+					if (roomData !== undefined) {
+						setRooms(roomData)
+					} else {
+						console.error('room data is undefined!')
+					}
+				})
+				.catch((error) => {
+					console.error('error in retrieving room data', error)
+				})
+
+			// ! Preferred to get it in the message, but it has bugs with sending the most updated data
+			// if (message.payload.occupancy !== null) {
+			// 	setRooms(message.payload.occupancy)
+			// } else {
+			// 	console.error('message is null')
+			// }
 		})
 
 		return () => {
 			pusherClient.unsubscribe(OccupancyKey)
 		}
 	}, [])
-
-	// * Testing: Ensure that all clients are disconnected from their respective 'rooms' when on this page
-	// pusherClient.allChannels().forEach((channel) => console.log('ALL SUBSCRIBED CHANNELS IN ROOMS PAGE', channel.name))
-
-	// useEffect(() => {
-	// const channelOne = pusherClient.subscribe('presence-1') as PresenceChannel
-
-	// const countOfMembers = channelOne.members.count
-	// console.log('channel count', countOfMembers)
-
-	// }, [])
 
 	return (
 		<div>
