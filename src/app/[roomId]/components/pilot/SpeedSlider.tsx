@@ -5,6 +5,7 @@ import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definiti
 // import SmoothSlider from '~/components/pilot/SmoothSlider'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../../../../utils/stimuliHandler'
+import SmoothSlider from 'components-oe/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -58,8 +59,8 @@ export default function SpeedSlider(props: Props) {
 		</div>
 
 		// <SmoothSlider
-		// 	name="Speed"
-		// 	aria-label="Speed"
+		// 	name="speed"
+		// 	aria-label="speed"
 		// 	value={speed}
 		// 	onChange={(value) => handleSpeedChange(value)}
 		// />

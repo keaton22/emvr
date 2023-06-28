@@ -1,6 +1,6 @@
-// import Toggle from '~/components/pilot/Toggle'
 import { ControlPanelDefinition } from '~/definitions/layout/controlPanel'
 import { useState } from 'react'
+import Toggle from 'components-oe/Toggle'
 
 export default function ControlPanel(props: ControlPanelDefinition) {
 	const [isToggleSelected, setIsToggleSelected] = useState<boolean>(props.isToggleSelected)
@@ -14,15 +14,15 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 		<>
 			<div className="grid w-80 grid-cols-6">
 				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					{/* <span className="normal-case">{props.name}</span> */}
-					{/* <Toggle
+					<span className="normal-case">{props.name}</span>
+					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}
 						isSelected={isToggleSelected}
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
 					>
 						{props.name}
-					</Toggle> */}
+					</Toggle>
 				</div>
 
 				<div className="col-span-4 flex flex-col items-center gap-5">

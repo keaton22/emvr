@@ -12,6 +12,8 @@ import { useEffect, useState, useRef } from 'react'
 // import SteppedSlider from '~/components/pilot/SteppedSlider'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../../../../utils/stimuliHandler'
+import ControlPanel from './ControlPanel'
+import SteppedSlider from 'components-oe/SteppedSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -62,7 +64,7 @@ export default function HapticControlPanel(props: Props) {
 							},
 						},
 					}
-					// call the stimuliHandler in the `actions` directory to make a POST request
+					// call the stimuliHandler in the `utils` directory to make a POST request
 					stimuliHandler(hapticPusherMessage)
 				} else {
 					console.error('client isnt connected to the room yet')
@@ -74,28 +76,28 @@ export default function HapticControlPanel(props: Props) {
 	}, [isDisabled, debouncedIntensity, intensity])
 
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<h4>Haptic Control Panel</h4>
-			<button onClick={() => setIsDisabled((e) => !e)}>Haptic Toggle</button>
-			<button onClick={(e) => setIntensity('LOW')}>Haptic Intensity</button>
-		</div>
+		<div>
+			<div className="flex flex-col items-center gap-4">
+				<h4>Haptic Control Panel</h4>
+				<button onClick={() => setIsDisabled((e) => !e)}>Haptic Toggle</button>
+				<button onClick={(e) => setIntensity('LOW')}>Haptic Intensity</button>
+			</div>
 
-		// <div>
-		// 	<ControlPanel
-		// 		name={HapticKey}
-		// 		isToggleSelected={!isDisabled}
-		// 		onIsToggledChanged={handleIsToggledChange}
-		// 		settings={[
-		// 			<SteppedSlider
-		// 				name="Haptic Intensity"
-		// 				aria-label="Haptic Intensity"
-		// 				value={intensityOptionIndex}
-		// 				options={defaultHapticIntensityOptions}
-		// 				onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
-		// 				isDisabled={isDisabled}
-		// 			/>,
-		// 		]}
-		// 	/>
-		// </div>
+			{/* <ControlPanel
+				name={HapticKey}
+				isToggleSelected={!isDisabled}
+				onIsToggledChanged={handleIsToggledChange}
+				settings={[
+					<SteppedSlider
+						name="intensity"
+						aria-label="intensity"
+						value={intensityOptionIndex}
+						options={defaultHapticIntensityOptions}
+						onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
+						isDisabled={isDisabled}
+					/>,
+				]}
+			/> */}
+		</div>
 	)
 }

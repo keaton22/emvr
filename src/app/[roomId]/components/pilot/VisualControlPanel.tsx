@@ -10,6 +10,8 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../../../../utils/stimuliHandler'
+import ControlPanel from './ControlPanel'
+import SteppedSlider from 'components-oe/SteppedSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -76,20 +78,22 @@ export default function VisualControlPanel(props: Props) {
 			<button onClick={(e) => setColor('FF0000')}> Color</button>
 		</div>
 
-		//     <ControlPanel
-		//     name={Key}
-		//     isToggleSelected={!isDisabled}
-		//     onIsToggledChanged={handleIsToggledChange}
-		//     settings={[
-		//         <SteppedSlider
-		//             name=" Color"
-		//             aria-label=" Color"
-		//             value={ColorOptionIndex}
-		//             options={defaultColorOptions}
-		//             onChange={(value) => handleColorChange(defaultColorOptions, value)}
-		//             isDisabled={isDisabled}
-		//         />,
-		//     ]}
-		// />
+		// <div>
+		// 	<ControlPanel
+		// 		name={VisualKey}
+		// 		isToggleSelected={!isDisabled}
+		// 		onIsToggledChanged={handleIsToggledChange}
+		// 		settings={[
+		// 			<SteppedSlider
+		// 				name="color"
+		// 				aria-label="color"
+		// 				value={ColorOptionIndex}
+		// 				options={defaultVisualColorOptions}
+		// 				onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
+		// 				isDisabled={isDisabled}
+		// 			/>,
+		// 		]}
+		// 	/>
+		// </div>
 	)
 }

@@ -6,6 +6,8 @@ import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition }
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import stimuliHandler from '../../../../utils/stimuliHandler'
+import ControlPanel from './ControlPanel'
+import SmoothSlider from 'components-oe/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -66,7 +68,7 @@ export default function AudioControlPanel(props: Props) {
 			<button onClick={() => setIsDisabled((e) => !e)}>Audio Toggle</button>
 			<button onClick={(e) => setVolume(0.6)}>Audio Volume</button>
 		</div>
-
+        
 		// <div>
 		// 	<ControlPanel
 		// 		name={'AUDIO'}
