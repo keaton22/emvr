@@ -1,3 +1,5 @@
+import Image from 'next/image'
+
 import { RoomIndicatorDefinition } from '~/definitions/layout/room'
 
 export default function RoomIndicator({ isOccupied }: RoomIndicatorDefinition) {
@@ -8,8 +10,11 @@ export default function RoomIndicator({ isOccupied }: RoomIndicatorDefinition) {
 			}`}
 		>
 			{isOccupied ? (
-				<img
-					src="/public/images/emvr-images/checkmark.png"
+				<Image
+					src={'/images/checkmark.png'}
+					alt="occupied"
+					height={37}
+					width={50}
 					className="w-2.5"
 				/>
 			) : null}
