@@ -21,7 +21,7 @@ export default function () {
 			{...api.rootProps}
 			className="flex flex-col gap-4"
 		>
-			{accordionStructure.map((item, index) => {
+			{accordionStructure.map((item) => {
 				const { isOpen } = api.getItemState({ value: item.title })
 
 				const buttonStyles = clsx(
