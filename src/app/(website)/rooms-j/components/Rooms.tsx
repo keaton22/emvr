@@ -12,7 +12,6 @@ export default function Rooms() {
 
 	return (
 		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
-			{/* flex justify-center gap-4 */}
 			<RoomCard
 				heading={roomsData[0]!.heading}
 				imageUrl={roomsData[0]!.imageUrl}

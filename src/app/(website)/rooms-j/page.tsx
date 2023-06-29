@@ -1,7 +1,6 @@
 import Rooms from './components/Rooms'
 
 export default function RoomsPage() {
-	// const myData = await data
 	return (
 		<div>
 			<h1 className="pb-20 font-poppins text-4xl font-semibold uppercase text-emvr-gray-500">Select Your Room</h1>
