@@ -58,5 +58,5 @@ module.exports = {
 			},
 		},
 	},
-	plugins: [require('tailwindcss/plugin'), require('@tailwindcss/container-queries')],
+	plugins: [require('tailwindcss/plugin')],
 }
