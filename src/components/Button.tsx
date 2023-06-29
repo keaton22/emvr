@@ -5,12 +5,6 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 export type ButtonVariantProps = VariantProps<typeof cvaButton>
 
-const btn = <button className="w-56 px-8 py-4 text-base font-semibold"></button>
-
-const test = (
-	<div className="bg-emvr-green-50 shadow-emvr-box-shadow text-emvr-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-1"></div>
-)
-
 const cvaButton = cva('button font-poppins rounded-full uppercase', {
 	variants: {
 		intent: {
@@ -35,7 +29,7 @@ type sizeProps = Required<Pick<ButtonVariantProps, 'size'>>
 
 interface ButtonProps extends AriaButtonProps, intentProps, sizeProps {}
 
-const Button: React.FC<ButtonProps> = ({ intent, size, ...props }: ButtonProps) => {
+function Button({ intent, size, ...props }: ButtonProps) {
 	let ref = useRef(null)
 	let { buttonProps } = useButton(props, ref)
 	let { children } = props
@@ -50,5 +44,21 @@ const Button: React.FC<ButtonProps> = ({ intent, size, ...props }: ButtonProps) 
 		</button>
 	)
 }
+
+// const Button: React.FC<ButtonProps> = ({ intent, size, ...props }: ButtonProps) => {
+// 	let ref = useRef(null)
+// 	let { buttonProps } = useButton(props, ref)
+// 	let { children } = props
+
+// 	return (
+// 		<button
+// 			{...buttonProps}
+// 			ref={ref}
+// 			className={cvaButton({ intent, size })}
+// 		>
+// 			{children}
+// 		</button>
+// 	)
+// }
 
 export default Button
