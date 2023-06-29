@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Button from '~/components/Button'
 
-export default function Home() {
+export default function HomePage() {
 	return (
 		<div className="flex flex-col items-start gap-6">
 			<h1 className="font-poppins text-4xl font-semibold uppercase text-emvr-gray-500">welcome</h1>
