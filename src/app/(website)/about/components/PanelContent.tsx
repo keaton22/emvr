@@ -1,11 +1,11 @@
 import InfoCard from './InfoCard'
 import { InfoCardDefinition } from '~/definitions/layout/infoCard'
 
-interface ContentProps {
+interface Props {
 	data: InfoCardDefinition[]
 }
 
-export default function PanelContent(props: ContentProps) {
+export default function PanelContent(props: Props) {
 	return (
 		<div className="flex flex-col gap-4">
 			{props.data.map((item, index) => (
