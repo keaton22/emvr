@@ -31,7 +31,7 @@ export default function Footer() {
 				{/* social buttons */}
 				<div>
 					<ul className="flex gap-4 lg:gap-10">
-						<FooterLink href="https://linkedin.com/">
+						<FooterLink href="https://www.linkedin.com/company/aktiga/">
 							<FooterButton>
 								<Image
 									src={'/images/linkedin-icon.png'}
@@ -41,7 +41,7 @@ export default function Footer() {
 								/>
 							</FooterButton>
 						</FooterLink>
-						<FooterLink href="https://twitter.com/">
+						<FooterLink href="https://twitter.com/_aktiga">
 							<FooterButton>
 								<Image
 									src={'/images/twitter-icon.png'}
@@ -51,7 +51,7 @@ export default function Footer() {
 								/>
 							</FooterButton>
 						</FooterLink>
-						<FooterLink href="https://youtube.com/">
+						<FooterLink href="https://www.youtube.com/@aktiga">
 							<FooterButton>
 								<Image
 									src={'/images/youtube-icon.png'}
