@@ -31,36 +31,42 @@ export default function Footer() {
 				{/* social buttons */}
 				<div>
 					<ul className="flex gap-4 lg:gap-10">
-						<FooterLink href="https://www.linkedin.com/company/aktiga/">
-							<FooterButton>
-								<Image
-									src={'/images/linkedin-icon.png'}
-									height={18}
-									width={18}
-									alt="LinkedIn logo"
-								/>
-							</FooterButton>
-						</FooterLink>
-						<FooterLink href="https://twitter.com/_aktiga">
-							<FooterButton>
-								<Image
-									src={'/images/twitter-icon.png'}
-									height={16}
-									width={21}
-									alt="Twitter logo"
-								/>
-							</FooterButton>
-						</FooterLink>
-						<FooterLink href="https://www.youtube.com/@aktiga">
-							<FooterButton>
-								<Image
-									src={'/images/youtube-icon.png'}
-									height={16}
-									width={21}
-									alt="YouTube logo"
-								/>
-							</FooterButton>
-						</FooterLink>
+						<li>
+							<FooterLink href="https://www.linkedin.com/company/aktiga/">
+								<FooterButton>
+									<Image
+										src={'/images/linkedin-icon.png'}
+										height={18}
+										width={18}
+										alt="LinkedIn logo"
+									/>
+								</FooterButton>
+							</FooterLink>
+						</li>
+						<li>
+							<FooterLink href="https://twitter.com/_aktiga">
+								<FooterButton>
+									<Image
+										src={'/images/twitter-icon.png'}
+										height={16}
+										width={21}
+										alt="Twitter logo"
+									/>
+								</FooterButton>
+							</FooterLink>
+						</li>
+						<li>
+							<FooterLink href="https://www.youtube.com/@aktiga">
+								<FooterButton>
+									<Image
+										src={'/images/youtube-icon.png'}
+										height={16}
+										width={21}
+										alt="YouTube logo"
+									/>
+								</FooterButton>
+							</FooterLink>
+						</li>
 					</ul>
 					{/* end social buttons */}
 				</div>

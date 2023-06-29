@@ -7,13 +7,11 @@ interface FooterLinkDefinition {
 
 export default function FooterLink({ href, children }: FooterLinkDefinition) {
 	return (
-		<li>
-			<Link
-				href={href}
-				target="_blank"
-			>
-				{children}
-			</Link>
-		</li>
+		<Link
+			href={href}
+			target="_blank"
+		>
+			{children}
+		</Link>
 	)
 }
