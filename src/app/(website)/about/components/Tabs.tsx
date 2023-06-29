@@ -52,7 +52,7 @@ function Tabs(props: TabsDefinition) {
 	let { tabListProps } = useTabList(props, state, ref)
 
 	return (
-		<div className="tabs">
+		<div>
 			<div
 				{...tabListProps}
 				ref={ref}
