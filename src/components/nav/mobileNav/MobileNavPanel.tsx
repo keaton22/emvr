@@ -3,12 +3,12 @@
 import { usePathname } from 'next/navigation'
 import MobileNavLink from './MobileNavLink'
 
-interface MobileNavDefinitions {
+interface Prop {
 	isOpen: boolean
 	handleClose: () => void
 }
 
-export default function MobileNavPanel({ isOpen, handleClose }: MobileNavDefinitions) {
+export default function MobileNavPanel({ isOpen, handleClose }: Prop) {
 	const pathname = usePathname()
 	return (
 		<nav
