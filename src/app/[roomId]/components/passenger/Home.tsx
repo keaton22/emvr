@@ -8,11 +8,10 @@ import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { MessageDefinition, ResponseBody } from '~/definitions/pusherApi/message'
 import { pusherClient } from '~/lib/pusher'
 import { PresenceChannel } from 'pusher-js'
-import { Members } from 'pusher-js'
-import { ResponseBody, User } from '~/definitions/newDefs'
+import { User } from '~/definitions/occupancy/_occupancy'
 import { NextResponse } from 'next/server'
 
 export default function PassengerHome() {
@@ -23,7 +22,7 @@ export default function PassengerHome() {
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
 
-	// create a clientId holder for when the connection is established - the client should already
+	// create a clientId holder for when the connection is established
 	let user: User = {
 		id: pusherClient.connection.socket_id,
 		sender: 'PASSENGER',
@@ -39,7 +38,6 @@ export default function PassengerHome() {
 		}
 	})
 
-	// ! TODO: create a connection message for updateConnection
 	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
 		// if the roomId is not valid

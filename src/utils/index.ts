@@ -2,9 +2,9 @@ import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { ConnectionVerbDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
 import { useEffect } from 'react'
 import { Vector3 } from 'three'
-import { User } from '~/definitions/newDefs'
+import { User } from '~/definitions/occupancy/_occupancy'
 import { NextResponse } from 'next/server'
-import { ResponseBody } from '~/definitions/newDefs'
+import { ResponseBody } from '~/definitions/pusherApi/message'
 
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases

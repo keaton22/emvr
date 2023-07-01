@@ -10,7 +10,7 @@ import {
 } from '~/definitions/pusherApi/message'
 import { updateRoomById, findRoomById, getAllRooms } from '~/app/prisma-actions'
 import { prisma } from '~/lib/prisma'
-import { ResponseBody } from '~/definitions/newDefs'
+import { ResponseBody } from '~/definitions/pusherApi/message'
 import { RoomDefinition } from '~/definitions/room/_room'
 
 // let the client (pilot or passenger) connect or disconnect from a room

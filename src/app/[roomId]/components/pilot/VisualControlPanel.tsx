@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, MutableRefObject, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,

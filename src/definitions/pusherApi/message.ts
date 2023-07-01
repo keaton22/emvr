@@ -78,4 +78,9 @@ export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
 	occupancy: OccupancyDefinition[]
 }
 
+export interface ResponseBody {
+    status: number,
+    message: string
+}
+
 // DEFAULTS

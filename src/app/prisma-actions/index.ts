@@ -1,7 +1,7 @@
 import { RoomDefinition } from '~/definitions/room/_room'
 import { ConnectionVerbDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
 import { prisma } from '~/lib/prisma'
-import { RoomConnectionData } from '~/definitions/newDefs'
+import { RoomConnectionData } from '~/definitions/occupancy/_occupancy'
 
 export async function getAllRooms() {
 	try {
