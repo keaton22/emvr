@@ -4,7 +4,7 @@ import PilotHome from './components/pilot/Home'
 import PassengerHome from './components/passenger/Home'
 
 export default function SingleRoomPage() {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>(null)
 	const [isViewLoaded, setIsViewLoaded] = useState<boolean>(false)
 

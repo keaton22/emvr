@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function AudioControlPanel(props: Props) {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)

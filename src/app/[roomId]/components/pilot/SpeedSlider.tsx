@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function SpeedSlider(props: Props) {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const debouncedSpeed = useDebounce(speed, 200)
 

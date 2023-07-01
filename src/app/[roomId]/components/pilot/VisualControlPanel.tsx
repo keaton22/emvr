@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function VisualControlPanel(props: Props) {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultDefinition.color)
 	const defaultColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)

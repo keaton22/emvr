@@ -13,7 +13,7 @@ import { NextResponse } from 'next/server'
 import { ResponseBody } from '~/definitions/pusherApi/message'
 
 export default function PilotHome() {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	// ! How to fix this?
 	const { roomId }: any = useParams()
 	const [isConnected, setIsConnected] = useState<boolean>(false)

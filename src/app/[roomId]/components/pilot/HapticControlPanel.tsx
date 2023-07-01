@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function HapticControlPanel(props: Props) {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)

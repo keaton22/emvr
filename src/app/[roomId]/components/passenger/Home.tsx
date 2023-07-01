@@ -15,7 +15,7 @@ import { User } from '~/definitions/occupancy/_occupancy'
 import { NextResponse } from 'next/server'
 
 export default function PassengerHome() {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	// ! How to fix this?
 	const { roomId }: any = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)

@@ -29,7 +29,7 @@ interface gamepadHapticActuator extends GamepadHapticActuator {
 }
 
 export default function MotionControllers(props: Props) {
-	let isInitialRender = useRef(true)
+	const isInitialRender = useRef(true)
 	const leftXrController = useController('left')
 	const rightXrController = useController('right')
 	const xrControllerHapticIntervalRef = useRef<NodeJS.Timer | null>(null)
