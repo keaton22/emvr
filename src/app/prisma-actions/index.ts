@@ -23,11 +23,11 @@ export async function findRoomById(roomId: string) {
 				id: roomId,
 			},
 		})
-        if (roomData !== null) {
-            return roomData
-        } else {
-            console.error(`The data for room ${roomId} is null and shouldn't be!`)
-        }
+		if (roomData !== null) {
+			return roomData
+		} else {
+			console.error(`The data for room ${roomId} is null and shouldn't be!`)
+		}
 	} catch (error) {
 		console.error(`Error in retreiving room ${roomId} data`, error)
 	}
@@ -38,7 +38,7 @@ export async function updateRoomById(
 	sender: SenderNounDefinition,
 	desiredAction: ConnectionVerbDefinition,
 	clientId: string,
-    callback: (updatedRoom: RoomDefinition) => void
+	callback: (updatedRoom: RoomDefinition) => void
 ) {
 	let data: RoomConnectionData = {}
 	switch (desiredAction) {
@@ -67,19 +67,15 @@ export async function updateRoomById(
 		default:
 			console.error('The `action` sent in the message is not valid!')
 	}
-	if (data !== {}) {
-		try {
-			const updatedRoom: RoomDefinition = await prisma.room.update({
-				where: {
-					id: roomId,
-				},
-				data,
-			})
-			callback(updatedRoom)
-		} catch (error) {
-			console.error(`Error in updating room ${roomId}`, error)
-		}
-	} else {
-		console.error('The data is an empty object')
+	try {
+		const updatedRoom: RoomDefinition = await prisma.room.update({
+			where: {
+				id: roomId,
+			},
+			data,
+		})
+		callback(updatedRoom)
+	} catch (error) {
+		console.error(`Error in updating room ${roomId}`, error)
 	}
 }
