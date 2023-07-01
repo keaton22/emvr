@@ -238,7 +238,7 @@ function createConnectionMessage(incomingMessage: MessageDefinition<ConnectionKe
 }
 
 // convert the 'rooms' type to the 'occupancy' type for delivery to the Rooms page
-export async function convertRoomsToOccupancy(): Promise<OccupancyDefinition[] | null> {
+async function convertRoomsToOccupancy(): Promise<OccupancyDefinition[] | null> {
 	// trigger a prisma request to get all rooms from the database
 	const rooms = await getAllRooms()
 		.catch((error) => {
