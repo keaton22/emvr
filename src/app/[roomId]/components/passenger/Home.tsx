@@ -56,7 +56,7 @@ export default function PassengerHome() {
 						setIsConnected(true)
 
 						// subscribe to the room
-						const passengerChannel = pusherClient.subscribe('room-' + roomId) as PresenceChannel
+						const passengerChannel = pusherClient.subscribe('room-' + roomId)
 
 						// listen for updates to 'speed' stimuli
 						passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {

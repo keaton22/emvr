@@ -1,10 +1,10 @@
-import { OccupancyDefinition, OccupancyKeyDefinition } from '../occupancy/_occupancy'
-import { StimuliKeyDefinition } from '../stimuli/_stimuli'
-import { ConnectionKeyDefinition } from '../connection/_connection'
-import { AudioDefinition, AudioKeyDefinition } from '../stimuli/audio'
-import { VisualDefinition, VisualKeyDefinition } from '../stimuli/visual'
-import { HapticDefinition, HapticKeyDefinition } from '../stimuli/haptic'
-import { SpeedDefinition, SpeedKeyDefinition } from '../stimuli/speed'
+import { OccupancyDefinition, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
+import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
+import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
+import { AudioDefinition, AudioKeyDefinition } from '~/definitions/stimuli/audio'
+import { VisualDefinition, VisualKeyDefinition } from '~/definitions/stimuli/visual'
+import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/haptic'
+import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 
 // TYPES
 export type ClientNounDefinition = 'PILOT' | 'PASSENGER'

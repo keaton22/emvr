@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, use } from 'react'
+import { useEffect, useState } from 'react'
 import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import Link from 'next/link'
@@ -28,7 +28,6 @@ export default function Rooms() {
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
 
 	// set up the initial room data on page load
-	// ! TODO: create a loading state for this
 	useEffect(() => {
 		roomDataHandler()
 			.then((roomData) => {

@@ -50,7 +50,7 @@ export default function PilotHome() {
 						setIsConnected(true)
 
 						// subscribe to the room in case the PILOT needs to hear anything from the server
-						const pilotChannel = pusherClient.subscribe('room-' + roomId) as PresenceChannel
+						const pilotChannel = pusherClient.subscribe('room-' + roomId)
 
 						return () => {
 							pusherClient.unsubscribe('room-' + roomId)
