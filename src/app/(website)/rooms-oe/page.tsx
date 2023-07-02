@@ -54,10 +54,14 @@ export default function Rooms() {
 				}
 			})
 		}
-		checkXrSessionSupport().then((xrSessionSupport) => {
-			setIsXrDevice(xrSessionSupport)
-			console.log('XR Session Support', xrSessionSupport)
-		})
+		checkXrSessionSupport()
+			.then((xrSessionSupport) => {
+				setIsXrDevice(xrSessionSupport)
+				console.log('XR Session Support', xrSessionSupport)
+			})
+			.catch((error) => {
+				console.error('Error in checking XR session support', error)
+			})
 	}, [])
 
 	// listen for any changes to the 'occupancy' on the channel then setRooms with the updated data
@@ -65,7 +69,7 @@ export default function Rooms() {
 		const occupancyChannel = pusherClient.subscribe(OccupancyKey)
 
 		occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
-            // fetch the most updated room data
+			// fetch the most updated room data
 			roomDataHandler()
 				.then((roomData) => {
 					if (roomData !== undefined) {

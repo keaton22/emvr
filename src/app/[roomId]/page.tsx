@@ -19,10 +19,14 @@ export default function SingleRoomPage() {
 				}
 			})
 		}
-		checkXrSessionSupport().then((xrSessionSupport) => {
-			setIsXrDevice(xrSessionSupport)
-			console.log('XR Session Support', xrSessionSupport)
-		})
+		checkXrSessionSupport()
+			.then((xrSessionSupport) => {
+				setIsXrDevice(xrSessionSupport)
+				console.log('XR Session Support', xrSessionSupport)
+			})
+			.catch((error) => {
+				console.error('Error in checking XR session support', error)
+			})
 	}, [])
 
 	// ! move this to loading.tsx
@@ -37,7 +41,6 @@ export default function SingleRoomPage() {
 			isInitialRender.current = false
 		}
 	}, [isXrDevice])
-
 
 	// if we're still waiting on state stuff to load > this will migrate to `loading.tsx` page in future dev
 	if (!isViewLoaded) {
