@@ -52,7 +52,9 @@ function Tabs(props: TabsDefinition) {
 	let { tabListProps } = useTabList(props, state, ref)
 
 	return (
+		// outer container div
 		<div>
+			{/* tablist div */}
 			<div
 				{...tabListProps}
 				ref={ref}
