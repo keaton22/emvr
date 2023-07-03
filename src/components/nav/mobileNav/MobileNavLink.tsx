@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-interface MobileNavLinkDefinition {
+interface Props {
 	href: string
 	pathname: string | null
 	handleClose: () => void
 	children: string
 }
-export default function MobileNavLink({ href, handleClose, children }: MobileNavLinkDefinition) {
+export default function MobileNavLink({ href, handleClose, children }: Props) {
 	const pathname = usePathname()
 	const isCurrentPage = pathname === href
 

@@ -2,12 +2,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-interface StandardNavLinkDefinition {
+interface Props {
 	href: string
 	children: string
 }
 
-export default function DesktopNavLink({ href, children }: StandardNavLinkDefinition) {
+export default function DesktopNavLink({ href, children }: Props) {
 	const pathname = usePathname()
 	const isCurrentPage = pathname === href
 
