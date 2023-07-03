@@ -20,6 +20,7 @@ export default function RoomCard(props: RoomCardDefinition) {
 					height={100}
 				/>
 			</div>
+			{/* session button */}
 			<span className="col-start-2 self-center justify-self-center text-xs lg:col-start-auto">
 				<RoomLink href={props.roomUrl}>Start Session</RoomLink>
 			</span>
