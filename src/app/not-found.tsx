@@ -8,8 +8,8 @@ export default function NotFound404() {
 				page not found
 			</h2>
 			<div className="max-w-[392px]">
-					Looks like you've followed a broken link or entered a URL that doesn't exist on this site.
 				<p className="font-poppins text-emvr-gray-400 text-sm font-semibold tracking-wider">
+					Looks like you&apos;ve followed a broken link or entered a URL that doesn&apos;t exist on this site.
 				</p>
 			</div>
 			<a
