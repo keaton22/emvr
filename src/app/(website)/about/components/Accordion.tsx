@@ -12,7 +12,7 @@ const accordionStructure = [
 	{ title: 'Contact', content: <Contact /> },
 ]
 
-export default function () {
+export default function Accordion() {
 	const [state, send] = useMachine(accordion.machine({ id: '1', collapsible: true }))
 	const api = accordion.connect(state, send, normalizeProps)
 
