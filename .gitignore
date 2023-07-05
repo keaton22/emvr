@@ -40,3 +40,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# yarn workspace files (from the legacy EMVR monorepo)
+/packages
