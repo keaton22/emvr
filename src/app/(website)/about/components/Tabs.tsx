@@ -33,8 +33,8 @@ function Tab({ item, state }: TabDefinition) {
 }
 
 function TabPanel({ state, ...props }: TabPanelDefinition) {
-	let ref = useRef(null)
-	let { tabPanelProps } = useTabPanel(props, state, ref)
+	const ref = useRef(null)
+	const { tabPanelProps } = useTabPanel(props, state, ref)
 
 	return (
 		<div
@@ -47,9 +47,9 @@ function TabPanel({ state, ...props }: TabPanelDefinition) {
 }
 
 function Tabs(props: TabsDefinition) {
-	let state = useTabListState(props)
-	let ref = useRef(null)
-	let { tabListProps } = useTabList(props, state, ref)
+	const state = useTabListState(props)
+	const ref = useRef(null)
+	const { tabListProps } = useTabList(props, state, ref)
 
 	return (
 		// outer container div

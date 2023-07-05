@@ -30,9 +30,9 @@ type sizeProps = Required<Pick<ButtonVariantProps, 'size'>>
 interface ButtonProps extends AriaButtonProps, intentProps, sizeProps {}
 
 function Button({ intent, size, ...props }: ButtonProps) {
-	let ref = useRef(null)
-	let { buttonProps } = useButton(props, ref)
-	let { children } = props
+	const ref = useRef(null)
+	const { buttonProps } = useButton(props, ref)
+	const { children } = props
 
 	return (
 		<button
