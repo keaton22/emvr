@@ -5,8 +5,7 @@ import { useTabListState, Item } from 'react-stately'
 import { emvrData, emdrData } from '../data'
 import InfoCard from './InfoCard'
 // import { SSRProvider } from 'react-aria'
-
-import { TabDefinition, TabPanelDefinition, TabsDefinition } from '~/definitions/layout/tabs'
+import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
 
 function Tab({ item, state }: TabDefinition) {
 	const { key, rendered } = item
@@ -35,13 +34,14 @@ function Tab({ item, state }: TabDefinition) {
 function TabPanel({ state, ...props }: TabPanelDefinition) {
 	const ref = useRef(null)
 	const { tabPanelProps } = useTabPanel(props, state, ref)
+	const selectedItemProps = state.selectedItem?.props as TabStateNode
 
 	return (
 		<div
 			{...tabPanelProps}
 			ref={ref}
 		>
-			{state.selectedItem?.props.children}
+			{selectedItemProps?.children}
 		</div>
 	)
 }
