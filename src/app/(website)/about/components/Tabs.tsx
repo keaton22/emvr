@@ -4,8 +4,8 @@ import { useTab, useTabList, useTabPanel, useFocusRing, TabAria } from 'react-ar
 import { useTabListState, Item } from 'react-stately'
 import { emvrData, emdrData } from '../data'
 import InfoCard from './InfoCard'
-// import { SSRProvider } from 'react-aria'
 import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
+// import { SSRProvider } from 'react-aria'
 
 function Tab({ item, state }: TabDefinition) {
 	const { key, rendered } = item
