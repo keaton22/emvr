@@ -16,9 +16,3 @@ model User {
     type String
     socket_id String @unique
 }
-
-model Room {
-    id                   String @id
-    connectedPilotId     String?
-    connectedPassengerId String?
-}

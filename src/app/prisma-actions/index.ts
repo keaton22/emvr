@@ -18,7 +18,7 @@ export async function findUserBySocketId(socketId: string) {
 
 export async function createUser(userType: ClientNounDefinition, socketId: string) {
     try {
-		const newUser : User = await prisma.user.create({
+		const newUser: User = await prisma.user.create({
 			data: {
 				type: userType,
 				socket_id: socketId,
