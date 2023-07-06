@@ -41,7 +41,7 @@ export function updateConnection(
 		console.error(`The 'action' verb '${action}' is invalid!`)
 		// construct an error message to send back via the 'callback' function
 		outgoingMessage = {
-			sender: user.sender,
+			sender: user.type,
 			recipient: recipient,
 			action: 'ERROR',
 			payload: {
@@ -56,7 +56,7 @@ export function updateConnection(
 	} else {
 		// construct the request
 		outgoingMessage = {
-			sender: user.sender,
+			sender: user.type,
 			recipient: recipient,
 			action: action,
 			payload: {
@@ -71,12 +71,15 @@ export function updateConnection(
 	}
 }
 
+// using this fixes the INVALID URL error that randomly gets thrown when refreshing the page
+const dataURL = 'http://localhost:3000/api/pusher/occupancy'
+
 export async function connectionHandler(
 	outgoingMessage: MessageDefinition<ConnectionKeyDefinition>,
 	callback: (responseMessage: NextResponse<ResponseBody>) => void
 ) {
 	try {
-		const response = await fetch('/api/pusher/occupancy', {
+		const response = await fetch(dataURL, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',

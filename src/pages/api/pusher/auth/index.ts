@@ -1,30 +1,67 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { pusherServer, pusherClient } from '~/lib/pusher'
+import { NextResponse } from 'next/server'
+import { NextApiRequest, NextApiResponse } from 'next'
+import { pusherServer } from '~/lib/pusher'
+import { updateConnection } from '~/utils'
+import { User } from '~/definitions/occupancy/_occupancy'
+import { ResponseBody } from '~/definitions/pusherApi/message'
+import { prisma } from '~/lib/prisma'
+import { createUser } from '~/app/prisma-actions'
+import { ChannelAuthResponse, PresenceChannelData } from 'pusher'
 
-// ! Update ts definitions
-export default async function handler( req: NextApiRequest, res: NextApiResponse ) {
-  // see https://pusher.com/docs/channels/server_api/authenticating-users
-  const { socket_id, channel_name, user_type  } = req.body;
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+	const { socket_id, channel_name, sender, roomId, action, recipient } = req.body
 
-  // use JWTs here to authenticate users before continuing
+	const presenceData: PresenceChannelData = {
+		user_id: socket_id,
+		user_info: {
+			type: sender,
+		},
+	}
 
-  console.log('SERVER SIDE USER TYPE FROM PARAMS', user_type)
+	let responseMessage: ResponseBody | ChannelAuthResponse | null = null
 
-  const randomString = Math.random().toString(36).slice(2);
+	const newUser = await createUser(sender, socket_id, (newUser: User) => {
+		if (roomId === 'HOME') {
+			try {
+				const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
+				return (responseMessage = auth)
+			} catch (error) {
+				return (responseMessage = {
+					status: 404,
+					message: `authorization to the channel failed: ${error}`,
+				})
+			}
+			// if a user is attempting to access a room, send the params to update their connection with the newUser creation data
+		} else {
+			updateConnection(roomId, newUser, recipient, action, (callback: NextResponse<ResponseBody>) => {
+				// if the server responds that the user can join the requested room, go ahead and authorize them
+				if (callback.status === 200) {
+					try {
+						const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
+						return (responseMessage = auth)
+					} catch (error) {
+						return (responseMessage = {
+							status: 404,
+							message: `authorization to the channel failed: ${error}`,
+						})
+					}
+				}
+				// if the server responds with anything other than a 200 status code, return the error message
+				else {
+					return (responseMessage = {
+						status: callback.status,
+						message: `error in updating connection to ${roomId}`,
+					})
+				}
+			})
+		}
+	})
+		.catch((error) => {
+			console.error('error in creating user', error)
+		})
+		.finally(async () => {
+			await prisma.$disconnect()
+		})
 
-  const presenceData = {
-    user_id: randomString,
-    user_info: {
-      user_type: user_type
-    },
-  };
-
-  try {
-    const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData);
-    console.log('AUTH IN SERVER', auth)
-    res.send(auth);    
-  } catch (error) {
-      console.error(error)
-  }
-  
+	return res.send(responseMessage)
 }

@@ -1,4 +1,4 @@
-import { SenderNounDefinition } from '~/definitions/pusherApi/message'
+import { ClientNounDefinition } from './../pusherApi/message';
 
 // TYPES
 export const OccupancyKey = 'OCCUPANCY'
@@ -8,15 +8,10 @@ export interface OccupancyDefinition {
 	isPilotConnected: boolean
 	isPassengerConnected: boolean
 }
-
-export interface RoomConnectionData {
-    connectedPilotId?: string | null,
-    connectedPassengerId?: string | null,
-}
-
 export interface User {
 	id: string
-	sender: SenderNounDefinition
+	type: ClientNounDefinition
+    socket_id: string
 }
 
 // DEFAULTS

@@ -7,7 +7,7 @@ import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/hap
 import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 
 // TYPES
-export type ClientNounDefinition = 'PILOT' | 'PASSENGER'
+export type ClientNounDefinition = 'PILOT' | 'PASSENGER' | 'USER' | string
 export type SenderNounDefinition = ClientNounDefinition | 'SERVER' | 'ALL_CLIENTS'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
