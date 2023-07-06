@@ -16,7 +16,7 @@ export async function findUserBySocketId(socketId: string) {
 	}
 }
 
-export async function createUser(userType: ClientNounDefinition, socketId: string, callback: (newUser: User) => void) {
+export async function createUser(userType: ClientNounDefinition, socketId: string) {
     try {
 		const newUser : User = await prisma.user.create({
 			data: {
@@ -24,7 +24,7 @@ export async function createUser(userType: ClientNounDefinition, socketId: strin
 				socket_id: socketId,
 			},
 		})
-		callback(newUser)
+        return newUser
 	} catch (error) {
 		console.error(`Error creating user with socket id: ${socketId}`)
 	}

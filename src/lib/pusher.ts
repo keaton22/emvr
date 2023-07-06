@@ -9,12 +9,13 @@ export const pusherServer = new PusherServer({
 	useTLS: true,
 })
 
-// ? create a useEffect for connection issue?
-// https://support.pusher.com/hc/en-us/articles/4412005664273
-
 export const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
 	cluster: process.env.NEXT_PUBLIC_CLUSTER!,
 	forceTLS: true,
 	enabledTransports: ['ws'],
-    authEndpoint: `api/pusher/auth`,
+    // authEndpoint: `api/pusher/auth`,
+    // auth: { params: { sender: 'USER', roomId: 'HOME', action: 'CONNECT', recipient: 'SERVER' } },
 })
+
+// ! Multiple connection persistence issue
+// https://support.pusher.com/hc/en-us/articles/4412005664273

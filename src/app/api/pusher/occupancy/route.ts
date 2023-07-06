@@ -1,18 +1,14 @@
 import { NextResponse } from 'next/server'
-import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
 import { pusherServer } from '~/lib/pusher'
 import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import {
 	ConnectionVerbDefinition,
 	MessageDefinition,
-	OccupancyVerbDefinition,
 	SenderNounDefinition,
 } from '~/definitions/pusherApi/message'
 import { findUserBySocketId } from '~/app/prisma-actions'
 import { prisma } from '~/lib/prisma'
 import { ResponseBody } from '~/definitions/pusherApi/message'
-import { RoomDefinition } from '~/definitions/room/_room'
-import { PresenceChannel } from 'pusher-js'
 
 // let the client (pilot or passenger) connect or disconnect from a room
 async function updateConnection(
@@ -54,6 +50,9 @@ async function updateConnection(
 			console.log('each user filtered', usersInChannel)
 
 			if (usersInChannel !== undefined && usersInChannel !== null) {
+                if (usersInChannel.type === 'USER') {
+                    success = true
+                }
 				switch (sender) {
 					case 'PILOT':
 						if (usersInChannel.type === 'PILOT') {

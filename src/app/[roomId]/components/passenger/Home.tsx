@@ -1,3 +1,4 @@
+'use client'
 import { useState, useRef, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
@@ -6,13 +7,10 @@ import VirtualHeadphones from './VirtualHeadphones'
 import VisualControllers from './Sphere'
 import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
-import { useBackButton, updateConnection } from '~/utils'
 import { useParams } from 'next/navigation'
-import { MessageDefinition, ResponseBody } from '~/definitions/pusherApi/message'
-import { pusherClient } from '~/lib/pusher'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { PresenceChannel } from 'pusher-js'
-import { User } from '~/definitions/occupancy/_occupancy'
-import { NextResponse } from 'next/server'
+import PusherClient from 'pusher-js'
 
 export default function PassengerHome() {
 	const isInitialRender = useRef(true)
@@ -22,98 +20,39 @@ export default function PassengerHome() {
 	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
 
-	// create a clientId holder for when the connection is established
-	let user: User = {
-		id: pusherClient.connection.socket_id,
-		sender: 'PASSENGER',
-	}
-
-	// BUG: clientId is null upon reload
-	// FIX: a 'loading state' occurs while the connection is reestablished
-	pusherClient.connection.bind('state_change', function (state: any) {
-		if (state === 'connected') {
-			user.id = pusherClient.connection.socket_id
-		} else {
-			setIsConnected(false)
-		}
-	})
-
-	// when the page loads, send a pusher message to the 'connection' endpoint (with instructions to 'connect' to to the 'roomId')
 	useEffect(() => {
-		// if the roomId is not valid
 		if (roomId === undefined) {
 			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
-		}
-		// if the roomId is valid
-		else {
-			if (user.id === null) {
-				return
-			} else {
-				updateConnection(roomId, user, 'SERVER', 'CONNECT', (callback: NextResponse<ResponseBody>) => {
-					console.log('callback in passenger!', callback.status)
-					if (callback.status === 200) {
-						// set the state to TRUE so that the Pilot is allowed to send Pusher updates
-						setIsConnected(true)
-
-						// subscribe to the room
-						const passengerChannel = pusherClient.subscribe('room-' + roomId)
-
-						// listen for updates to 'speed' stimuli
-						passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-							setSpeedOptions(message.payload.data)
-						})
-
-						return () => {
-							pusherClient.unsubscribe('room-' + roomId)
-						}
-					} else {
-						console.error('Pusher client connection failed status: ' + callback.status)
-					}
-				})
-			}
-		}
-	}, [roomId, user])
-
-	// when leaving the page, send a pusher message to the 'connection' endpoint (with instructions to 'disconnect' from the 'roomId')
-	useBackButton(() => {
-		// if the roomId is not valid
-		if (roomId === undefined) {
-			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
-		}
-		// if the roomId is valid
-		else {
-			updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
-				if (callback.status === 200) {
-					setIsConnected(false)
-				} else {
-					console.error('Pusher client disconnection failed status: ' + callback.status)
-				}
+		} else {
+			// initialize a new pusher client instance with the params updated to the user type PASSENGER
+			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+				cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+				forceTLS: true,
+				enabledTransports: ['ws'],
+				authEndpoint: `api/pusher/auth`,
+				auth: { params: { sender: 'PASSENGER', roomId: roomId, action: 'CONNECT', recipient: 'SERVER' } },
 			})
+
+			// subscribe to the presence channel via 'api/pusher/auth'
+			const presenceChannel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
+
+			// if the authorization succeeds, set the state of connection to true so that the client can view the page
+			presenceChannel.bind('pusher:subscription_succeeded', () => {
+				// open up the room because the connection was authorized
+				setIsConnected(true)
+				// listen for updates to 'speed' stimuli
+				presenceChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+					setSpeedOptions(message.payload.data)
+				})
+			})
+
+			// else, keep the connection state to false because someone is already in the room & authorization was not allowed
+
+			return () => {
+				pusherClient.unsubscribe('presence-' + roomId)
+			}
 		}
-	})
-
-	// ! A temporary solution to the disconnect problem
-	window.onbeforeunload = () => {
-		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
-			console.log('callback', callback)
-			if (callback.status === 200) {
-				setIsConnected(false)
-			} else {
-				console.error('error', callback.status)
-			}
-		})
-	}
-
-	window.onunload = () => {
-		updateConnection(roomId, user, 'SERVER', 'DISCONNECT', (callback: NextResponse<ResponseBody>) => {
-			console.log('callback', callback)
-			if (callback.status === 200) {
-				setIsConnected(false)
-			} else {
-				console.error('error', callback.status)
-			}
-		})
-	}
+	}, [])
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {

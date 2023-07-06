@@ -1,46 +1,28 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { OccupancyDefinition, OccupancyKey, OccupancyKeyDefinition } from '~/definitions/occupancy/_occupancy'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { OccupancyDefinition } from '~/definitions/occupancy/_occupancy'
 import Link from 'next/link'
-import { pusherClient } from '~/lib/pusher'
-
-// using this fixes the INVALID URL error that randomly gets thrown when refreshing the page
-const dataURL = 'http://localhost:3000/api/pusher/occupancy'
-// GET the initial room data
-async function roomDataHandler() {
-	try {
-		const response = await fetch(dataURL, {
-			method: 'GET',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-		})
-		const roomData: OccupancyDefinition[] = await response.json()
-		return roomData
-	} catch (error) {
-		console.error('Error in GET request to retrieve room data', error)
-	}
-}
+import { PresenceChannel } from 'pusher-js'
+import PusherClient from 'pusher-js'
 
 export default function Rooms() {
-	const [rooms, setRooms] = useState<OccupancyDefinition[]>([])
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
+	const [roomOnePilot, setRoomOnePilot] = useState<boolean>(false)
+	const [roomOnePassenger, setRoomOnePassenger] = useState<boolean>(false)
+	const [roomTwoPilot, setRoomTwoPilot] = useState<boolean>(false)
+	const [roomTwoPassenger, setRoomTwoPassenger] = useState<boolean>(false)
+	const [roomThreePilot, setRoomThreePilot] = useState<boolean>(false)
+	const [roomThreePassenger, setRoomThreePassenger] = useState<boolean>(false)
+	const [roomFourPilot, setRoomFourPilot] = useState<boolean>(false)
+	const [roomFourPassenger, setRoomFourPassenger] = useState<boolean>(false)
+    const [isPusherConnected, setIsPusherConnected] = useState<boolean>(false)
 
-	// set up the initial room data on page load
-	useEffect(() => {
-		roomDataHandler()
-			.then((roomData) => {
-				if (roomData !== undefined) {
-					setRooms(roomData)
-				} else {
-					console.error('room data is undefined!')
-				}
-			})
-			.catch((error) => {
-				console.error('error in retrieving room data', error)
-			})
-	}, [])
+	const channels: OccupancyDefinition[] = [
+		{ id: '1', isPilotConnected: roomOnePilot, isPassengerConnected: roomOnePassenger },
+		{ id: '2', isPilotConnected: roomTwoPilot, isPassengerConnected: roomTwoPassenger },
+		{ id: '3', isPilotConnected: roomThreePilot, isPassengerConnected: roomThreePassenger },
+		{ id: '4', isPilotConnected: roomFourPilot, isPassengerConnected: roomFourPassenger },
+	]
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -63,43 +45,148 @@ export default function Rooms() {
 			})
 	}, [])
 
-	// listen for any changes to the 'occupancy' on the channel then setRooms with the updated data
 	useEffect(() => {
-		const occupancyChannel = pusherClient.subscribe(OccupancyKey)
+		// initialize a new pusher client instance with the params of USER for room home page access to presence-channel
 
-		occupancyChannel.bind('OCCUPANCY EVENT', (message: MessageDefinition<OccupancyKeyDefinition>) => {
-			// fetch the most updated room data
-			roomDataHandler()
-				.then((roomData) => {
-					if (roomData !== undefined) {
-						setRooms(roomData)
-					} else {
-						console.error('room data is undefined!')
-					}
-				})
-				.catch((error) => {
-					console.error('error in retrieving room data', error)
-				})
-
-			// ! Preferred to get it in the message, but it has bugs with sending the most updated data
-			// if (message.payload.occupancy !== null) {
-			// 	setRooms(message.payload.occupancy)
-			// } else {
-			// 	console.error('message is null')
-			// }
+		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+			forceTLS: true,
+			enabledTransports: ['ws'],
+			channelAuthorization: {
+				endpoint: 'api/pusher/auth',
+				transport: 'ajax',
+				params: { sender: 'USER', roomId: 'HOME', action: 'CONNECT', recipient: 'SERVER' },
+			},
 		})
 
+
+		// subscribe to each channel based on the array of channels provided
+		channels.forEach((channel, index) => {
+			let presenceChannel = pusherClient.subscribe('presence-' + channel.id) as PresenceChannel
+
+			presenceChannel.bind('pusher:subscription_succeeded', (members: Record<string, any>) => {
+				members.each((member: Record<string, any>) => {
+					if (member.info.type === 'PASSENGER') {
+						switch (index) {
+							case 0:
+								setRoomOnePassenger(true)
+								break
+							case 1:
+								setRoomTwoPassenger(true)
+								break
+							case 2:
+								setRoomThreePassenger(true)
+								break
+							case 3:
+								setRoomFourPassenger(true)
+								break
+						}
+					} else if (member.info.type === 'PILOT') {
+						switch (index) {
+							case 0:
+								setRoomOnePilot(true)
+								break
+							case 1:
+								setRoomTwoPilot(true)
+								break
+							case 2:
+								setRoomThreePilot(true)
+								break
+							case 3:
+								setRoomFourPilot(true)
+								break
+						}
+					}
+				})
+			})
+
+			// when a new member joins the chat
+			presenceChannel.bind('pusher:member_added', (member: Record<string, any>) => {
+				if (member.info.type === 'PASSENGER') {
+					switch (index) {
+						case 0:
+							setRoomOnePassenger(true)
+							break
+						case 1:
+							setRoomTwoPassenger(true)
+							break
+						case 2:
+							setRoomThreePassenger(true)
+							break
+						case 3:
+							setRoomFourPassenger(true)
+							break
+					}
+				} else if (member.info.type === 'PILOT') {
+					switch (index) {
+						case 0:
+							setRoomOnePilot(true)
+							break
+						case 1:
+							setRoomTwoPilot(true)
+							break
+						case 2:
+							setRoomThreePilot(true)
+							break
+						case 3:
+							setRoomFourPilot(true)
+							break
+					}
+				}
+			})
+
+			// when a member leaves the chat
+			presenceChannel.bind('pusher:member_removed', (member: Record<string, any>) => {
+				if (member.info.type === 'PASSENGER') {
+					switch (index) {
+						case 0:
+							setRoomOnePassenger(false)
+							break
+						case 1:
+							setRoomTwoPassenger(false)
+							break
+						case 2:
+							setRoomThreePassenger(false)
+							break
+						case 3:
+							setRoomFourPassenger(false)
+							break
+					}
+				} else if (member.info.type === 'PILOT') {
+					switch (index) {
+						case 0:
+							setRoomOnePilot(false)
+							break
+						case 1:
+							setRoomTwoPilot(false)
+							break
+						case 2:
+							setRoomThreePilot(false)
+							break
+						case 3:
+							setRoomFourPilot(false)
+							break
+					}
+				}
+			})
+		})
+    
+
+		// this has to be outside of array map in order for it to function correctly
 		return () => {
-			pusherClient.unsubscribe(OccupancyKey)
+			pusherClient.unsubscribe('presence-' + channels[0]!.id)
+			pusherClient.unsubscribe('presence-2' + channels[1]!.id)
+			pusherClient.unsubscribe('presence-3' + channels[2]!.id)
+			pusherClient.unsubscribe('presence-4' + channels[3]!.id)
 		}
-	}, [])
+	}, [isPusherConnected])
 
 	return (
 		<div>
 			<h2 id="title">Hi, I am your room page! ⭐</h2>
-			{rooms.length > 0
+			{channels.length > 0
 				? // if the rooms 'occupancy' array isn't empty, list the room 'occupancy' in that array in the UI
-				  rooms.map((room, index) => {
+				  channels.map((room, index) => {
 						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
 						let isRoomOpen: boolean = false
 						// if the user is a pilot and there is not already a pilot in this room, let the room be open
@@ -131,8 +218,7 @@ export default function Rooms() {
 							</div>
 						)
 				  })
-				: // if the room 'occupancy' array is empty, show a loading state (because we're probably waiting on the 'occupancy' data to load)
-				  null}
+				: null}
 		</div>
 	)
 }
