@@ -22,6 +22,9 @@ async function seeds() {
 			},
 		],
 	})
+
+    await prisma.user.deleteMany()
+
 }
 
 seeds()

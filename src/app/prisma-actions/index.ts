@@ -33,6 +33,24 @@ export async function findRoomById(roomId: string) {
 	}
 }
 
+export async function findUserBySocketId(socketId: string) {
+    try {
+        const userData = await prisma.user.findUnique({
+            where: {
+                socket_id: socketId
+            }
+        })
+        if (userData !== null) {
+			return userData
+		} else {
+			console.error(`The data for the user ${socketId} is null and shouldn't be!`)
+            return null
+		}
+    } catch (error) {
+        console.error(`Error in finding user by socket id: ${socketId}`)
+    }
+}
+
 export async function updateRoomById(
 	roomId: string,
 	sender: SenderNounDefinition,
