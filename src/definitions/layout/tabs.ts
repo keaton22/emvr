@@ -8,6 +8,10 @@ export interface ItemDefinition {
 	rendered: ReactNode
 }
 
+export interface TabStateNode extends Node<object> {
+	children: ReactNode
+}
+
 export interface TabDefinition {
 	id: Key
 	item: ItemDefinition

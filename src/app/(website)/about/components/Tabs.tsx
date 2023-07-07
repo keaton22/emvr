@@ -4,9 +4,8 @@ import { useTab, useTabList, useTabPanel, useFocusRing, TabAria } from 'react-ar
 import { useTabListState, Item } from 'react-stately'
 import { emvrData, emdrData } from '../data'
 import InfoCard from './InfoCard'
+import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
 // import { SSRProvider } from 'react-aria'
-
-import { TabDefinition, TabPanelDefinition, TabsDefinition } from '~/definitions/layout/tabs'
 
 function Tab({ item, state }: TabDefinition) {
 	const { key, rendered } = item
@@ -33,23 +32,24 @@ function Tab({ item, state }: TabDefinition) {
 }
 
 function TabPanel({ state, ...props }: TabPanelDefinition) {
-	let ref = useRef(null)
-	let { tabPanelProps } = useTabPanel(props, state, ref)
+	const ref = useRef(null)
+	const { tabPanelProps } = useTabPanel(props, state, ref)
+	const selectedItemProps = state.selectedItem?.props as TabStateNode
 
 	return (
 		<div
 			{...tabPanelProps}
 			ref={ref}
 		>
-			{state.selectedItem?.props.children}
+			{selectedItemProps?.children}
 		</div>
 	)
 }
 
 function Tabs(props: TabsDefinition) {
-	let state = useTabListState(props)
-	let ref = useRef(null)
-	let { tabListProps } = useTabList(props, state, ref)
+	const state = useTabListState(props)
+	const ref = useRef(null)
+	const { tabListProps } = useTabList(props, state, ref)
 
 	return (
 		// outer container div
