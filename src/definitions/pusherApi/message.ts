@@ -5,7 +5,6 @@ import { AudioDefinition, AudioKeyDefinition } from '~/definitions/stimuli/audio
 import { VisualDefinition, VisualKeyDefinition } from '~/definitions/stimuli/visual'
 import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/haptic'
 import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
-import internal from 'stream'
 
 // TYPES
 export type ClientNounDefinition = 'PILOT' | 'PASSENGER' | 'USER' | string
