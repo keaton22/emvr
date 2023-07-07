@@ -1,24 +1,39 @@
-import { NextResponse } from 'next/server'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { pusherServer } from '~/lib/pusher'
-import { updateConnection } from '~/utils'
-import { ResponseBody } from '~/definitions/pusherApi/message'
+import { updateConnectionHandler } from '~/utils'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { prisma } from '~/lib/prisma'
 import { createUser } from '~/app/prisma-actions'
 import { ChannelAuthResponse, PresenceChannelData } from 'pusher'
+import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
+import { createResponseMessage } from '~/utils'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
 	const { socket_id, channel_name, sender, roomId, action, recipient } = req.body
 
+	// construct an outgoing message to send to the server for authorization
+	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
+		sender: sender,
+		recipient: recipient,
+		action: action,
+		payload: {
+			roomId: roomId,
+			clientId: socket_id,
+		},
+	}
+
+	// create a response message based on success or failure to authorize the channel connection
+	let responseMessage: MessageDefinition<ConnectionKeyDefinition> | ChannelAuthResponse | null = null
+
+	// create the presenceData requested in pusher `authorizeChannel` function
 	const presenceData: PresenceChannelData = {
 		user_id: socket_id,
 		user_info: {
 			type: sender,
 		},
 	}
-	let responseMessage: ResponseBody | ChannelAuthResponse | null = null
 
-
+	// create a new user in our database with the params provided in each pusher instance in room home & individual rooms to describe their user 'type'
 	const newUser = await createUser(sender, socket_id)
 		.catch((error) => {
 			console.error('error in creating user', error)
@@ -27,49 +42,46 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 			await prisma.$disconnect()
 		})
 
+	// once the new user is created
 	if (newUser !== undefined) {
-        console.log('NEW USER', newUser)
-		if (roomId === 'HOME') {
+		console.log('new user created', newUser)
+		// if the sender is trying to access the room home page, and their user type is 'USER' then go ahead and authorize them
+		if (roomId === 'HOME' && sender === 'USER') {
 			try {
 				const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
-				console.log('auth in home', auth)
+				console.log('auth in home occurred', auth)
 				responseMessage = auth
 			} catch (error) {
-				responseMessage = {
-					status: 404,
-					message: `authorization to the channel failed: ${error}`,
-				}
+				// construct an error message with status 500 to send back to the initial sender
+				const outgoingErrorMessage = createResponseMessage(outgoingMessage, 500)
+				responseMessage = outgoingErrorMessage
 			}
 			return res.send(responseMessage)
 			// if a user is attempting to access a room, send the params to update their connection with the newUser creation data
-		} else {
-			updateConnection(roomId, newUser, recipient, action, (callback: NextResponse<ResponseBody>) => {
+		} else if (sender === 'PILOT' || sender === 'PASSENGER') {
+			updateConnectionHandler(outgoingMessage, (callback: MessageDefinition<ConnectionKeyDefinition>) => {
 				// if the server responds that the user can join the requested room, go ahead and authorize them
-				if (callback.status === 200) {
+				if (callback.payload.status === 200) {
 					try {
 						const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
-						console.log('auth in room', auth)
+						console.log('auth in room occurred', auth)
 						responseMessage = auth
 					} catch (error) {
-						responseMessage = {
-							status: 404,
-							message: `authorization to the channel failed: ${error}`,
-						}
+						// construct an error message with status 500 to send back to the initial sender
+						const outgoingErrorMessage = createResponseMessage(outgoingMessage, 500)
+						responseMessage = outgoingErrorMessage
 					}
 				}
-				// if the server responds with anything other than a 200 status code, return the error message
+				// if the server responds with anything other than a 200 status code, return the error message provided in the callback
 				else {
-					responseMessage = {
-						status: callback.status,
-						message: `error in updating connection to ${roomId}`,
-					}
+					responseMessage = callback
 				}
 				return res.send(responseMessage)
 			})
+		} else {
+			console.error('sender doesnt fit the required params')
 		}
 	} else {
 		return res.send(responseMessage)
 	}
 }
-
-

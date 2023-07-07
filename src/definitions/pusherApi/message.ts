@@ -5,13 +5,14 @@ import { AudioDefinition, AudioKeyDefinition } from '~/definitions/stimuli/audio
 import { VisualDefinition, VisualKeyDefinition } from '~/definitions/stimuli/visual'
 import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/haptic'
 import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import internal from 'stream'
 
 // TYPES
 export type ClientNounDefinition = 'PILOT' | 'PASSENGER' | 'USER' | string
 export type SenderNounDefinition = ClientNounDefinition | 'SERVER' | 'ALL_CLIENTS'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
-export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
+export type ConnectionVerbDefinition = 'CONNECT' | DefaultVerbsDefinition
 export type OccupancyVerbDefinition = 'LIST' | DefaultVerbsDefinition
 export interface MessageDefinition<MessageKey> {
 	sender: SenderNounDefinition
@@ -69,6 +70,7 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 		  never
 }
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
+    status?: number
 	roomId: string
     clientId: string
 }
@@ -76,11 +78,6 @@ export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
 	// make this property optional so the client can omit it when requesting 'occupancy' data
 	// but the server can include it when passing the 'occupancy' data back down to the client
 	occupancy: OccupancyDefinition[]
-}
-
-export interface ResponseBody {
-    status: number,
-    message: string
 }
 
 // DEFAULTS

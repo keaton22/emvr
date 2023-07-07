@@ -29,11 +29,12 @@ export default function PilotHome() {
 			// subscribe to the presence channel via 'api/pusher/auth'
 			const presenceChannel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
 
-			// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to send messages
+			// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 			presenceChannel.bind('pusher:subscription_succeeded', () => {
 				setIsConnected(true)
 			})
 
+            // unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
 				pusherClient.unsubscribe('presence-' + roomId)
 			}

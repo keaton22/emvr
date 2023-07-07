@@ -15,7 +15,6 @@ export default function Rooms() {
 	const [roomThreePassenger, setRoomThreePassenger] = useState<boolean>(false)
 	const [roomFourPilot, setRoomFourPilot] = useState<boolean>(false)
 	const [roomFourPassenger, setRoomFourPassenger] = useState<boolean>(false)
-    const [isPusherConnected, setIsPusherConnected] = useState<boolean>(false)
 
 	const channels: OccupancyDefinition[] = [
 		{ id: '1', isPilotConnected: roomOnePilot, isPassengerConnected: roomOnePassenger },
@@ -47,7 +46,6 @@ export default function Rooms() {
 
 	useEffect(() => {
 		// initialize a new pusher client instance with the params of USER for room home page access to presence-channel
-
 		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
 			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
 			forceTLS: true,
@@ -59,12 +57,13 @@ export default function Rooms() {
 			},
 		})
 
-
 		// subscribe to each channel based on the array of channels provided
 		channels.forEach((channel, index) => {
 			let presenceChannel = pusherClient.subscribe('presence-' + channel.id) as PresenceChannel
 
-			presenceChannel.bind('pusher:subscription_succeeded', (members: Record<string, any>) => {
+			//! I know theres a better way to refactor this, seeing if you have best practice ideas
+			presenceChannel.bind('pusher:subscription_succeeded', (members: any) => {
+				console.log('initial members after subscription succeeded', members)
 				members.each((member: Record<string, any>) => {
 					if (member.info.type === 'PASSENGER') {
 						switch (index) {
@@ -102,6 +101,7 @@ export default function Rooms() {
 
 			// when a new member joins the chat
 			presenceChannel.bind('pusher:member_added', (member: Record<string, any>) => {
+				console.log('member added', member)
 				if (member.info.type === 'PASSENGER') {
 					switch (index) {
 						case 0:
@@ -137,6 +137,8 @@ export default function Rooms() {
 
 			// when a member leaves the chat
 			presenceChannel.bind('pusher:member_removed', (member: Record<string, any>) => {
+				console.log('member removed', member)
+
 				if (member.info.type === 'PASSENGER') {
 					switch (index) {
 						case 0:
@@ -170,51 +172,49 @@ export default function Rooms() {
 				}
 			})
 		})
-    
 
 		// this has to be outside of array map in order for it to function correctly
 		return () => {
 			pusherClient.unsubscribe('presence-' + channels[0]!.id)
-			pusherClient.unsubscribe('presence-2' + channels[1]!.id)
-			pusherClient.unsubscribe('presence-3' + channels[2]!.id)
-			pusherClient.unsubscribe('presence-4' + channels[3]!.id)
+			pusherClient.unsubscribe('presence-' + channels[1]!.id)
+			pusherClient.unsubscribe('presence-' + channels[2]!.id)
+			pusherClient.unsubscribe('presence-' + channels[3]!.id)
 		}
-	}, [isPusherConnected])
+	}, [])
 
 	return (
 		<div>
 			<h2 id="title">Hi, I am your room page! ⭐</h2>
 			{channels.length > 0
-				? // if the rooms 'occupancy' array isn't empty, list the room 'occupancy' in that array in the UI
-				  channels.map((room, index) => {
+				? // if the channels array isn't empty, list the channel 'occupancy' in that array in the UI
+				  channels.map((channel, index) => {
 						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
 						let isRoomOpen: boolean = false
 						// if the user is a pilot and there is not already a pilot in this room, let the room be open
-						if (!isXrDevice && !room.isPilotConnected) {
+						if (!isXrDevice && !channel.isPilotConnected) {
 							isRoomOpen = true
 						}
 						// if the user is a passenger and there is not already a passenger in this room, let the room be open
-						if (isXrDevice && !room.isPassengerConnected) {
+						if (isXrDevice && !channel.isPassengerConnected) {
 							isRoomOpen = true
 						}
 						// in all other cases, this room is closed and not eligible for connection
 						// by the current user (because the variable has a default value of 'false')
-
 						return (
 							<div
 								key={`room${index}`}
 								className="mt-5"
 							>
-								<Link href={`${room.id}`}>
+								<Link href={`${channel.id}`}>
 									<button
 										disabled={!isRoomOpen}
 										className={isRoomOpen ? '' : 'text-gray-400 line-through'}
 									>
-										Start Session {room.id}
+										Start Session {channel.id}
 									</button>
 								</Link>
-								<h1>Is Passenger Connected: {`${room.isPassengerConnected}`}</h1>
-								<h1>Is Pilot Connected: {`${room.isPilotConnected}`}</h1>
+								<h1>Is Passenger Connected: {`${channel.isPassengerConnected}`}</h1>
+								<h1>Is Pilot Connected: {`${channel.isPilotConnected}`}</h1>
 							</div>
 						)
 				  })
