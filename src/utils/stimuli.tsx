@@ -1,7 +1,23 @@
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
+import { Vector3 } from 'three'
 
-export function createStimuliMessage(stimuliKey: StimuliKeyDefinition, incomingMessage: MessageDefinition<typeof stimuliKey>) {
+// convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
+// so that the "duration" value is smaller as the "speed" value increases
+export function calculateDuration(speed: number, maxDuration: number) {
+	const speedReciprocal = 1 / (speed + 0.01)
+	const speedInverse = speedReciprocal / 10
+	return speedInverse * maxDuration
+}
+
+export function makeVector3(x: number, y: number, z: number): Vector3 {
+	return [x, y, z] as any as Vector3
+}
+
+export function createStimuliMessage(
+	stimuliKey: StimuliKeyDefinition,
+	incomingMessage: MessageDefinition<typeof stimuliKey>
+) {
 	// create an empty outgoingMessage that we can populate dynamically depending on the message's 'action'
 	let outgoingMessage: MessageDefinition<typeof stimuliKey>
 
@@ -52,6 +68,6 @@ export async function stimuliHandler(pusherMessage: MessageDefinition<StimuliKey
 		const message: MessageDefinition<StimuliKeyDefinition> = await response.json()
 		console.log(message)
 	} catch {
-		console.error(`Error in POST request to update ${pusherMessage.payload.stimuliKey}`)
+		console.error(`error in POST request to update ${pusherMessage.payload.stimuliKey}`)
 	}
 }

@@ -9,7 +9,7 @@ import {
 	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
 import { pusherClient } from '~/lib/pusher'
-import { calculateDuration } from '~/utils/index'
+import { calculateDuration } from '~/utils/stimuli'
 
 interface Props {
 	speed: number

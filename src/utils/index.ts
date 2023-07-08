@@ -1,23 +1,5 @@
 import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import {
-	ConnectionVerbDefinition,
-	DefaultVerbsDefinition,
-	MessageDefinition,
-	SenderNounDefinition,
-} from '~/definitions/pusherApi/message'
-import { Vector3 } from 'three'
-
-// convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
-// so that the "duration" value is smaller as the "speed" value increases
-export function calculateDuration(speed: number, maxDuration: number) {
-	const speedReciprocal = 1 / (speed + 0.01)
-	const speedInverse = speedReciprocal / 10
-	return speedInverse * maxDuration
-}
-
-export function makeVector3(x: number, y: number, z: number): Vector3 {
-	return [x, y, z] as any as Vector3
-}
+import { ConnectionVerbDefinition, DefaultVerbsDefinition, MessageDefinition } from '~/definitions/pusherApi/message'
 
 // using this fixes the INVALID URL error that randomly gets thrown when refreshing the page
 const dataURL = 'http://localhost:3000/api/pusher/occupancy'

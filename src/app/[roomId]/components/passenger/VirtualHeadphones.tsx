@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 // import toneAsset from '/assets/sounds/tone/tone.mp3'
 import { useInterval } from 'usehooks-ts'
-import { calculateDuration } from '~/utils'
+import { calculateDuration } from '~/utils/stimuli'
 import { useState, useEffect } from 'react'
 import { AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { AudioKey } from '~/definitions/stimuli/audio'

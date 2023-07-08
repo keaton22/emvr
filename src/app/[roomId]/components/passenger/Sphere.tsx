@@ -3,7 +3,7 @@ import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefiniti
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useSpring, SpringValue, useSpringRef, animated } from '@react-spring/three'
 import { Vector3 } from 'three'
-import { calculateDuration, makeVector3 } from '~/utils'
+import { calculateDuration, makeVector3 } from '~/utils/stimuli'
 import { pusherClient } from '~/lib/pusher'
 
 interface Props {
