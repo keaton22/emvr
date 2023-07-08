@@ -9,7 +9,7 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../../../../utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuliHandler'
 import ControlPanel from './ControlPanel'
 import SteppedSlider from 'components-oe/SteppedSlider'
 
@@ -61,7 +61,9 @@ export default function VisualControlPanel(props: Props) {
 						},
 					}
 					// call the stimuliHandler in the `actions` directory to make a POST request
-					stimuliHandler(visualPusherMessage)
+					stimuliHandler(visualPusherMessage).catch((error) => {
+						console.error(`error in sending stimuli message: ${error}`)
+					})
 				} else {
 					console.error('client isnt connected to the room yet')
 				}
@@ -69,7 +71,7 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedColor])
+	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
 
 	return (
 		<div className="flex flex-col items-center gap-4">

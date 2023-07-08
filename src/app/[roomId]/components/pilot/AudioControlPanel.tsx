@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../../../../utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuliHandler'
 import ControlPanel from './ControlPanel'
 import SmoothSlider from 'components-oe/SmoothSlider'
 
@@ -50,7 +50,9 @@ export default function AudioControlPanel(props: Props) {
 						},
 					}
 					// call the stimuliHandler in the `actions` directory to make a POST request
-					stimuliHandler(audioPusherMessage)
+					stimuliHandler(audioPusherMessage).catch((error) => {
+						console.error(`error in sending stimuli message: ${error}`)
+					})
 				} else {
 					console.error('client isnt connected to the room yet')
 				}
@@ -58,15 +60,15 @@ export default function AudioControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedVolume])
+	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
 
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h4>Audio Control Panel</h4>
-			<button onClick={() => setIsDisabled((e) => !e)}>Audio Toggle</button>
-			<button onClick={(e) => setVolume(0.6)}>Audio Volume</button>
+			<button onClick={() => setIsDisabled((event) => !event)}>Audio Toggle</button>
+			<button onClick={() => setVolume(0.6)}>Audio Volume</button>
 		</div>
-        
+
 		// <div>
 		// 	<ControlPanel
 		// 		name={'AUDIO'}

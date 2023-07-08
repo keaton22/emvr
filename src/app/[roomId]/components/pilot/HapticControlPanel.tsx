@@ -9,7 +9,7 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useEffect, useState, useRef } from 'react'
 import { useDebounce } from 'usehooks-ts'
-import stimuliHandler from '../../../../utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuliHandler'
 import ControlPanel from './ControlPanel'
 import SteppedSlider from 'components-oe/SteppedSlider'
 
@@ -63,7 +63,9 @@ export default function HapticControlPanel(props: Props) {
 						},
 					}
 					// call the stimuliHandler in the `utils` directory to make a POST request
-					stimuliHandler(hapticPusherMessage)
+					stimuliHandler(hapticPusherMessage).catch((error) => {
+						console.error(`error in sending stimuli message: ${error}`)
+					})
 				} else {
 					console.error('client isnt connected to the room yet')
 				}
@@ -71,14 +73,14 @@ export default function HapticControlPanel(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedIntensity, intensity])
+	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId])
 
 	return (
 		<div>
 			<div className="flex flex-col items-center gap-4">
 				<h4>Haptic Control Panel</h4>
-				<button onClick={() => setIsDisabled((e) => !e)}>Haptic Toggle</button>
-				<button onClick={(e) => setIntensity('LOW')}>Haptic Intensity</button>
+				<button onClick={() => setIsDisabled((event) => !event)}>Haptic Toggle</button>
+				<button onClick={() => setIntensity('LOW')}>Haptic Intensity</button>
 			</div>
 
 			{/* <ControlPanel

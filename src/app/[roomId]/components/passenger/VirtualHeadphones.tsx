@@ -46,7 +46,7 @@ export default function VirtualHeadphones(props: Props) {
 			pusherClient.unsubscribe(props.roomId)
 			pusherClient.unbind(AudioKey)
 		}
-	}, [])
+	}, [props.roomId])
 
 	// listen for changes to the 'speed'
 	useEffect(() => {

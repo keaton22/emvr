@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { pusherServer } from '~/lib/pusher'
 import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
@@ -9,10 +9,10 @@ import { createResponseMessage } from '~/utils'
 // let the client (pilot or passenger) connect or disconnect from a channel
 async function updateConnection(sender: SenderNounDefinition, roomId: string, callback: (success: boolean) => void) {
 	// track whether this function succeeds or fails
-	let success: boolean = false
+	let success = false
 
 	// get the initial user information for all users subscribed to the requested channel
-	const userCount = await pusherServer
+	const userCount: Record<string, any> = await pusherServer
 		.get({ path: `/channels/presence-${roomId}/users` })
 		.then((response) => {
 			const count = response.json()
@@ -92,7 +92,7 @@ async function updateConnection(sender: SenderNounDefinition, roomId: string, ca
 }
 
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
 	const incomingMessage: MessageDefinition<ConnectionKeyDefinition> = await request.json()
 
 	// create an empty variable to hold the response message upon completion of the function

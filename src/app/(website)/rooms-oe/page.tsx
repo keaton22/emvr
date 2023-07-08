@@ -59,10 +59,11 @@ export default function Rooms() {
 
 		// subscribe to each channel based on the array of channels provided
 		channels.forEach((channel, index) => {
-			let presenceChannel = pusherClient.subscribe('presence-' + channel.id) as PresenceChannel
+			const presenceChannel = pusherClient.subscribe('presence-' + channel.id) as PresenceChannel
 
 			//! I know theres a better way to refactor this, seeing if you have best practice ideas
-			presenceChannel.bind('pusher:subscription_succeeded', (members: any) => {
+            //* TS: don't know how to get rid of the `any` parameter for the members to satisfy the requirements
+			presenceChannel.bind('pusher:subscription_succeeded', (members: Record<string, any>) => {
 				console.log('initial members after subscription succeeded', members)
 				members.each((member: Record<string, any>) => {
 					if (member.info.type === 'PASSENGER') {
@@ -180,7 +181,7 @@ export default function Rooms() {
 			pusherClient.unsubscribe('presence-' + channels[2]!.id)
 			pusherClient.unsubscribe('presence-' + channels[3]!.id)
 		}
-	}, [])
+	}, [channels])
 
 	return (
 		<div>
@@ -189,7 +190,7 @@ export default function Rooms() {
 				? // if the channels array isn't empty, list the channel 'occupancy' in that array in the UI
 				  channels.map((channel, index) => {
 						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
-						let isRoomOpen: boolean = false
+						let isRoomOpen = false
 						// if the user is a pilot and there is not already a pilot in this room, let the room be open
 						if (!isXrDevice && !channel.isPilotConnected) {
 							isRoomOpen = true
@@ -213,8 +214,8 @@ export default function Rooms() {
 										Start Session {channel.id}
 									</button>
 								</Link>
-								<h1>Is Passenger Connected: {`${channel.isPassengerConnected}`}</h1>
-								<h1>Is Pilot Connected: {`${channel.isPilotConnected}`}</h1>
+								<h1>Is Passenger Connected: {channel.isPassengerConnected ? 'true' : 'false'}</h1>
+								<h1>Is Pilot Connected: {channel.isPilotConnected ? 'true' : 'false'}</h1>
 							</div>
 						)
 				  })

@@ -47,7 +47,7 @@ export interface MessageDefinition<MessageKey> {
 }
 interface PayloadBaseDefinition {}
 export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinition {
-    stimuliKey: string
+	stimuliKey: StimuliKeyDefinition
 	roomId: string
 	// if this stimuli is related to 'audio'
 	data: StimuliKey extends AudioKeyDefinition
@@ -69,9 +69,9 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 		  never
 }
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
-    status?: number
+	status?: number
 	roomId: string
-    clientId: string
+	clientId: string
 }
 export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
 	// make this property optional so the client can omit it when requesting 'occupancy' data

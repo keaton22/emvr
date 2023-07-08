@@ -1,7 +1,11 @@
 import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
-import { ConnectionVerbDefinition, DefaultVerbsDefinition, MessageDefinition, SenderNounDefinition } from '~/definitions/pusherApi/message'
+import {
+	ConnectionVerbDefinition,
+	DefaultVerbsDefinition,
+	MessageDefinition,
+	SenderNounDefinition,
+} from '~/definitions/pusherApi/message'
 import { Vector3 } from 'three'
-import { User } from '~/definitions/occupancy/_occupancy'
 
 // convert the value continuum of "speed" away from "0 to 1" and into "1 to 0"
 // so that the "duration" value is smaller as the "speed" value increases
@@ -39,19 +43,19 @@ export async function updateConnectionHandler(
 
 // create a 200 or 500 connection message for all responses from the server
 export function createResponseMessage(incomingMessage: MessageDefinition<ConnectionKeyDefinition>, status: number) {
-    let action: ConnectionVerbDefinition | DefaultVerbsDefinition
+	let action: ConnectionVerbDefinition | DefaultVerbsDefinition
 
-    // if the status code is anything but 200, then make the action an 'ERROR'
-    switch (status) {
-        case 200:
-            action = 'CONNECT'
-            break
-        default:
-            action = 'ERROR'
-            break
-    }
+	// if the status code is anything but 200, then make the action an 'ERROR'
+	switch (status) {
+		case 200:
+			action = 'CONNECT'
+			break
+		default:
+			action = 'ERROR'
+			break
+	}
 
-	let outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
+	const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
 		sender: 'SERVER',
 		recipient: incomingMessage.sender,
 		action: action,

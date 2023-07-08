@@ -51,7 +51,7 @@ export default function PassengerHome() {
 				pusherClient.unsubscribe('presence-' + roomId)
 			}
 		}
-	}, [])
+	}, [roomId])
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
