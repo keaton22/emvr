@@ -9,8 +9,8 @@ import { ConnectionKeyDefinition } from '~/definitions/connection/_connection'
 import { createResponseMessage } from '~/utils'
 
 interface requestBody {
-    clientId: string,
-    channelName: string,
+    socket_id: string,
+    channel_name: string,
     sender: SenderNounDefinition,
     recipient: SenderNounDefinition,
     roomId: string,
@@ -18,7 +18,7 @@ interface requestBody {
 }
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
-	const { clientId, channelName, sender, recipient, roomId, action }: requestBody  = request.body
+	const { socket_id, channel_name, sender, recipient, roomId, action }: requestBody  = request.body
 
 	// construct an outgoing message to send to the server for authorization
 	const outgoingMessage: MessageDefinition<ConnectionKeyDefinition> = {
@@ -27,7 +27,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
 		action: action,
 		payload: {
 			roomId: roomId,
-			clientId: clientId,
+			clientId: socket_id,
 		},
 	}
 
@@ -36,14 +36,14 @@ export default async function handler(request: NextApiRequest, response: NextApi
 
 	// create the presenceData requested in pusher `authorizeChannel` function
 	const presenceData: PresenceChannelData = {
-		user_id: clientId,
+		user_id: socket_id,
 		user_info: {
 			type: sender,
 		},
 	}
 
 	// create a new user in our database with the params provided in each pusher instance in room home & individual rooms to describe their user 'type'
-	const newUser = await createUser(sender, clientId)
+	const newUser = await createUser(sender, socket_id)
 		.catch((error) => {
 			console.error('error in creating user', error)
 		})
@@ -57,7 +57,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
 		// if the sender is trying to access the room home page, and their user type is 'USER' then go ahead and authorize them
 		if (roomId === 'HOME' && sender === 'USER') {
 			try {
-				const auth = pusherServer.authorizeChannel(clientId, channelName, presenceData)
+				const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
 				console.log('auth in home occurred', auth)
 				responseMessage = auth
 			} catch (error) {
@@ -72,7 +72,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
 				// if the server responds that the user can join the requested room, go ahead and authorize them
 				if (callback.payload.status === 200) {
 					try {
-						const auth = pusherServer.authorizeChannel(clientId, channelName, presenceData)
+						const auth = pusherServer.authorizeChannel(socket_id, channel_name, presenceData)
 						console.log('auth in room occurred', auth)
 						responseMessage = auth
 					} catch (error) {
