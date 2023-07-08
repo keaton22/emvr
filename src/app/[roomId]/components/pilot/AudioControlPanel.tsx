@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuli'
 import ControlPanel from './ControlPanel'
 import SmoothSlider from 'components-oe/SmoothSlider'
 

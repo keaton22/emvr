@@ -9,7 +9,7 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuli'
 import ControlPanel from './ControlPanel'
 import SteppedSlider from 'components-oe/SteppedSlider'
 

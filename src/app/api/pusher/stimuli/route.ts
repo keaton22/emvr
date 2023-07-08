@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
 import { pusherServer } from '~/lib/pusher'
-import { createStimuliMessage } from '~/utils/stimuliHandler'
+import { createStimuliMessage } from '~/utils/stimuli'
 
 export async function POST(request: NextRequest) {
 	const incomingMessage: MessageDefinition<StimuliKeyDefinition>  = await request.json()

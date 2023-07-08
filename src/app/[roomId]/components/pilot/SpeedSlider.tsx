@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuliHandler'
+import { stimuliHandler } from '~/utils/stimuli'
 import SmoothSlider from 'components-oe/SmoothSlider'
 
 interface Props {
