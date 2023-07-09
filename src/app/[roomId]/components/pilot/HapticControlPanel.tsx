@@ -10,8 +10,8 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useEffect, useState, useRef } from 'react'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
-import ControlPanel from './ControlPanel'
-import SteppedSlider from 'components-oe/SteppedSlider'
+import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import SteppedSlider from '~/components-oe/SteppedSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -76,20 +76,14 @@ export default function HapticControlPanel(props: Props) {
 	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId])
 
 	return (
-		<div>
-			<div className="flex flex-col items-center gap-4">
-				<h4>Haptic Control Panel</h4>
-				<button onClick={() => setIsDisabled((event) => !event)}>Haptic Toggle</button>
-				<button onClick={() => setIntensity('LOW')}>Haptic Intensity</button>
-			</div>
-
-			{/* <ControlPanel
+			 <ControlPanel
 				name={HapticKey}
 				isToggleSelected={!isDisabled}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SteppedSlider
 						name="intensity"
+                        key={'INTENSITY'}
 						aria-label="intensity"
 						value={intensityOptionIndex}
 						options={defaultHapticIntensityOptions}
@@ -97,7 +91,6 @@ export default function HapticControlPanel(props: Props) {
 						isDisabled={isDisabled}
 					/>,
 				]}
-			/> */}
-		</div>
+			/> 
 	)
 }

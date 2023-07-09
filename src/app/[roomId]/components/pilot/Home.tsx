@@ -34,7 +34,7 @@ export default function PilotHome() {
 				setIsConnected(true)
 			})
 
-            // unsubscribe from the presence channel when you leave or disconnect from the page
+			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
 				pusherClient.unsubscribe('presence-' + roomId)
 			}
@@ -48,27 +48,33 @@ export default function PilotHome() {
 		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 
-	// ! These styled components don't correctly load in this codebase, but I tested with Jordan's branch and it does display correctly, waiting for
-	// ! the merge into my branch to show the styled control panel elements
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<h2 className="text-center">Pilot Controls</h2>
-			<VisualControlPanel
-				roomId={roomId}
-				isConnected={isConnected}
-			/>
-			<AudioControlPanel
-				roomId={roomId}
-				isConnected={isConnected}
-			/>
-			<HapticControlPanel
-				roomId={roomId}
-				isConnected={isConnected}
-			/>
-			<SpeedSlider
-				roomId={roomId}
-				isConnected={isConnected}
-			/>
+		<div className="flex flex-col items-center gap-6">
+			<h2 className="text-center font-poppins mb-4">PILOT CONTROLS</h2>
+			<div>
+				<VisualControlPanel
+					roomId={roomId}
+					isConnected={isConnected}
+				/>
+			</div>
+			<div>
+				<AudioControlPanel
+					roomId={roomId}
+					isConnected={isConnected}
+				/>
+			</div>
+			<div>
+				<HapticControlPanel
+					roomId={roomId}
+					isConnected={isConnected}
+				/>
+			</div>
+			<div>
+				<SpeedSlider
+					roomId={roomId}
+					isConnected={isConnected}
+				/>
+			</div>
 		</div>
 	)
 }

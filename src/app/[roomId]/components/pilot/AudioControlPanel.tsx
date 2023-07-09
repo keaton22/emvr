@@ -4,8 +4,8 @@ import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition }
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
-import ControlPanel from './ControlPanel'
-import SmoothSlider from 'components-oe/SmoothSlider'
+import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import SmoothSlider from '~/components-oe/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -63,27 +63,22 @@ export default function AudioControlPanel(props: Props) {
 	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
 
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<h4>Audio Control Panel</h4>
-			<button onClick={() => setIsDisabled((event) => !event)}>Audio Toggle</button>
-			<button onClick={() => setVolume(0.6)}>Audio Volume</button>
+		<div>
+			<ControlPanel
+				name={'AUDIO'}
+				isToggleSelected={!isDisabled}
+				onIsToggledChanged={handleIsToggledChange}
+				settings={[
+					<SmoothSlider
+						name="volume"
+                        key={'VOLUME'}
+						aria-label="volume"
+						value={volume}
+						onChange={(value) => handleVolumeChange(value)}
+						isDisabled={isDisabled}
+					/>,
+				]}
+			/>
 		</div>
-
-		// <div>
-		// 	<ControlPanel
-		// 		name={'AUDIO'}
-		// 		isToggleSelected={!isDisabled}
-		// 		onIsToggledChanged={handleIsToggledChange}
-		// 		settings={[
-		// 			<SmoothSlider
-		// 				name="volume"
-		// 				aria-label="volume"
-		// 				value={volume}
-		// 				onChange={(value) => handleVolumeChange(value)}
-		// 				isDisabled={isDisabled}
-		// 			/>,
-		// 		]}
-		// 	/>
-		// </div>
 	)
 }

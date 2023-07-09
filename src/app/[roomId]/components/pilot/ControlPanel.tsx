@@ -1,6 +1,6 @@
 import { ControlPanelDefinition } from '~/definitions/layout/controlPanel'
 import { useState } from 'react'
-import Toggle from 'components-oe/Toggle'
+import Toggle from '~/components-oe/Toggle'
 
 export default function ControlPanel(props: ControlPanelDefinition) {
 	const [isToggleSelected, setIsToggleSelected] = useState<boolean>(props.isToggleSelected)
@@ -14,7 +14,7 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 		<>
 			<div className="grid w-80 grid-cols-6">
 				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					<span className="normal-case">{props.name}</span>
+					{/* <span className="normal-case">{props.name}</span> */}
 					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}

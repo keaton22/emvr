@@ -10,8 +10,8 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
-import ControlPanel from './ControlPanel'
-import SteppedSlider from 'components-oe/SteppedSlider'
+import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import SteppedSlider from '~/components-oe/SteppedSlider'
 
 interface Props {
 	roomId: string | undefined
@@ -74,28 +74,21 @@ export default function VisualControlPanel(props: Props) {
 	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
 
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<h4> Visual Control Panel</h4>
-			<button onClick={() => setIsDisabled((e) => !e)}> Toggle</button>
-			<button onClick={(e) => setColor('FF0000')}> Color</button>
-		</div>
-
-		// <div>
-		// 	<ControlPanel
-		// 		name={VisualKey}
-		// 		isToggleSelected={!isDisabled}
-		// 		onIsToggledChanged={handleIsToggledChange}
-		// 		settings={[
-		// 			<SteppedSlider
-		// 				name="color"
-		// 				aria-label="color"
-		// 				value={ColorOptionIndex}
-		// 				options={defaultVisualColorOptions}
-		// 				onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-		// 				isDisabled={isDisabled}
-		// 			/>,
-		// 		]}
-		// 	/>
-		// </div>
+			<ControlPanel
+				name={VisualKey}
+				isToggleSelected={!isDisabled}
+				onIsToggledChanged={handleIsToggledChange}
+				settings={[
+					<SteppedSlider
+						name="color"
+                        key={'COLOR'}
+						aria-label="color"
+						value={ColorOptionIndex}
+						options={defaultVisualColorOptions}
+						onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
+						isDisabled={isDisabled}
+					/>,
+				]}
+			/>
 	)
 }

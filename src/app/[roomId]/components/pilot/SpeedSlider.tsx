@@ -4,7 +4,8 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
-import SmoothSlider from 'components-oe/SmoothSlider'
+import SmoothSlider from '~/components-oe/SmoothSlider'
+import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 
 interface Props {
 	roomId: string | undefined
@@ -54,16 +55,15 @@ export default function SpeedSlider(props: Props) {
 	}, [debouncedSpeed, props.roomId, props.isConnected])
 
 	return (
-		<div className="flex flex-col items-center gap-4">
-			<h4>Speed Slider</h4>
-			<button onClick={() => handleSpeedChange(0.7)}>Speed</button>
+		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
+			<span className="normal-case">SPEED</span>
+			<SmoothSlider
+				name="speed"
+				key={'SPEED'}
+				aria-label="speed"
+				value={speed}
+				onChange={(value) => handleSpeedChange(value)}
+			/>
 		</div>
-
-		// <SmoothSlider
-		// 	name="speed"
-		// 	aria-label="speed"
-		// 	value={speed}
-		// 	onChange={(value) => handleSpeedChange(value)}
-		// />
 	)
 }
