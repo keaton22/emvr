@@ -2,8 +2,11 @@ import '~/app/global.css'
 import { Poppins } from 'next/font/google'
 
 export const metadata = {
-	title: 'EMVR',
-	description: 'Next Generation EMDR',
+	title: {
+		default: 'emVR',
+		template: '%s | emVR',
+	},
+	description: 'Eye Movement Desensitization and Reprocessing (EMDR) therapy in Virtual Reality',
 }
 
 const poppins = Poppins({
