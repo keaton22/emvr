@@ -60,7 +60,6 @@ export default function VisualControlPanel(props: Props) {
 					},
 				}
 				props.webSocket?.emit(VisualKey, visualWebSocketMessage)
-				console.log('visual state changed!')
 			}
 		} else {
 			isInitialRender.current = false
