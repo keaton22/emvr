@@ -2,7 +2,10 @@ import '~/app/global.css'
 import { Poppins } from 'next/font/google'
 
 export const metadata = {
-	title: 'EMVR',
+	title: {
+		default: 'EMVR',
+		template: '%s | EMVR',
+	},
 	description: 'Next Generation EMDR',
 }
 

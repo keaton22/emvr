@@ -1,4 +1,9 @@
+import { Metadata } from 'next'
 import Rooms from './components/Rooms'
+
+export const metadata: Metadata = {
+	title: 'Rooms',
+}
 
 export default function RoomsPage() {
 	return (
