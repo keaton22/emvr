@@ -15,21 +15,17 @@ import { calculateDuration } from '~/utils/stimuli'
 import { useInterval } from 'usehooks-ts'
 
 export default function PassengerHome() {
-	const isInitialRender = useRef(true)
 	// ! How to fix this?
 	const { roomId }: any = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
-
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
 
-
-    // when the page loads, initialize a pusher instance and update the connection
+	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
 		if (roomId === undefined) {
 			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
@@ -52,8 +48,9 @@ export default function PassengerHome() {
 				setIsConnected(true)
 				// listen for updates to 'speed' stimuli
 				presenceChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-                    const incomingSpeedOptions = message.payload.data
-                    setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))				})
+					const incomingSpeedOptions = message.payload.data
+					setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+				})
 			})
 
 			// unsubscribe from the presence channel when you leave or disconnect from the page
@@ -63,14 +60,13 @@ export default function PassengerHome() {
 		}
 	}, [roomId])
 
-    	// control the pace of oscillation for all stimuli
+	// control the pace of oscillation for all stimuli
 	useInterval(
 		() => {
 			setIsLeftOscillation((previousValue) => !previousValue)
 		},
 		isImmersionStarted ? oscillationDuration : null
 	)
-
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
@@ -88,19 +84,19 @@ export default function PassengerHome() {
 						<VirtualHeadphones
 							isImmersionStarted={isImmersionStarted}
 							isLeftOscillation={isLeftOscillation}
-                            roomId={roomId}
+							roomId={roomId}
 						/>
 					) : null}
 					<VisualControllers
 						position={null}
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
-                        roomId={roomId}
+						roomId={roomId}
 					/>
 					<MotionControllers
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
-                        roomId={roomId}
+						roomId={roomId}
 					/>
 					<Environment
 						background={true}

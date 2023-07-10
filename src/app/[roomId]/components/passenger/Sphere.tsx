@@ -1,11 +1,9 @@
-
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState } from 'react'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useSpring, SpringValue, useSpringRef, animated } from '@react-spring/three'
 import { makeAnimatableVector3 } from '~/utils/stimuli'
 import { pusherClient } from '~/lib/pusher'
-
 interface Props {
 	roomId: string
 	position: SpringValue<THREE.Vector3> | null
@@ -74,7 +72,7 @@ export default function VisualControllers(props: Props) {
 		}
 	}, [props.isLeftOscillation])
 
-    	// tell the sphere to animate to the left or to the right
+	// tell the sphere to animate to the left or to the right
 	function moveSphere(isLeftOscillation: boolean, duration: number) {
 		setPositionSpring.start({
 			position: isLeftOscillation ? leftPosition : rightPosition,
@@ -83,7 +81,6 @@ export default function VisualControllers(props: Props) {
 			},
 		})
 	}
-
 
 	return (
 		<animated.mesh
@@ -103,5 +100,5 @@ export default function VisualControllers(props: Props) {
 				metalness={0.7}
 			/>
 		</animated.mesh>
-	) 
+	)
 }
