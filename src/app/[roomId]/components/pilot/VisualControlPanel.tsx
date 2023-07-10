@@ -74,21 +74,21 @@ export default function VisualControlPanel(props: Props) {
 	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
 
 	return (
-			<ControlPanel
-				name={VisualKey}
-				isToggleSelected={!isDisabled}
-				onIsToggledChanged={handleIsToggledChange}
-				settings={[
-					<SteppedSlider
-						name="color"
-                        key={'COLOR'}
-						aria-label="color"
-						value={ColorOptionIndex}
-						options={defaultVisualColorOptions}
-						onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-						isDisabled={isDisabled}
-					/>,
-				]}
-			/>
+		<ControlPanel
+			name={VisualKey}
+			isToggleSelected={!isDisabled}
+			onIsToggledChanged={handleIsToggledChange}
+			settings={[
+				<SteppedSlider
+					name="color"
+					key={'COLOR'}
+					aria-label="color"
+					value={ColorOptionIndex}
+					options={defaultVisualColorOptions}
+					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
+					isDisabled={isDisabled}
+				/>,
+			]}
+		/>
 	)
 }
