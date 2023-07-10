@@ -3,8 +3,8 @@ import { Poppins } from 'next/font/google'
 
 export const metadata = {
 	title: {
-		default: 'EMVR',
-		template: '%s | EMVR',
+		default: 'emVR',
+		template: '%s | emVR',
 	},
 	description: 'Next Generation EMDR',
 }
