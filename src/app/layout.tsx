@@ -6,7 +6,7 @@ export const metadata = {
 		default: 'emVR',
 		template: '%s | emVR',
 	},
-	description: 'Next Generation EMDR',
+	description: 'Eye Movement Desensitization and Reprocessing (EMDR) therapy in Virtual Reality',
 }
 
 const poppins = Poppins({
