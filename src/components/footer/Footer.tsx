@@ -5,7 +5,7 @@ import FooterButton from './FooterButton'
 
 export default function Footer() {
 	return (
-		<footer className="mt-28">
+		<footer className="absolute bottom-2 w-full">
 			<hr className="h-1.5 rounded-full bg-emvr-gray-100" />
 			{/* footer container */}
 			<div className="mt-3.5 flex flex-row-reverse items-center justify-between md:flex-row md:justify-end md:gap-10">
