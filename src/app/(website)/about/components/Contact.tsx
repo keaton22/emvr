@@ -8,7 +8,7 @@ export default function Contact() {
 	return (
 		<div className="grid grid-rows-4 justify-items-center gap-4 rounded-3xl bg-white py-8 shadow-emvr-inner-shadow lg:grid-cols-2 lg:grid-rows-3 lg:gap-x-8 lg:bg-transparent lg:px-8 lg:shadow-none">
 			<h3 className="self-center font-poppins text-2xl font-semibold uppercase text-emvr-gray-500 lg:justify-self-start lg:text-3xl">
-				We'd love to connect
+				We&aspos;d love to connect
 			</h3>
 			<p className="px-8 text-center font-poppins text-base text-emvr-gray-500 md:px-24 lg:row-start-2 lg:self-center lg:justify-self-start lg:px-0 lg:text-left">
 				emVR is a product of Aktïga where we are building other exciting tools for the web. Vist our site to
