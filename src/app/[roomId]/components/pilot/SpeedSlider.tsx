@@ -5,8 +5,8 @@ import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definiti
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
 import SmoothSlider from '~/components-oe/SmoothSlider'
-import Button from '~/components/Button'
-
+import Image from 'next/image'
+import { PauseIcon, UnpauseIcon } from '~/components-oe/PauseButton'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
@@ -22,9 +22,9 @@ export default function SpeedSlider(props: Props) {
 		setSpeed(value)
 	}
 
-    function handlePauseEvent(isPaused: boolean) {
-        setIsPaused(!isPaused)
-    }
+	function handlePauseEvent(isPaused: boolean) {
+		setIsPaused(!isPaused)
+	}
 
 	useEffect(() => {
 		if (!isInitialRender.current) {
@@ -43,7 +43,7 @@ export default function SpeedSlider(props: Props) {
 							data: {
 								...defaultSpeedDefinition,
 								isDisabled: defaultSpeedDefinition.isDisabled,
-                                isPaused: isPaused,
+								isPaused: isPaused,
 								speed: debouncedSpeed,
 							},
 						},
@@ -62,22 +62,26 @@ export default function SpeedSlider(props: Props) {
 
 	return (
 		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
-			<span className="normal-case">SPEED</span>
-
-			<button
-				onClick={() => handlePauseEvent(isPaused)}
-				className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
-			>
-				Pause
-			</button>
-
-			<SmoothSlider
-				name="speed"
-				key={'SPEED'}
-				aria-label="speed"
-				value={speed}
-				onChange={(value) => handleSpeedChange(value)}
-			/>
+			<span className="">SPEED</span>
+			<div className="grid w-80 grid-cols-6 flex-col items-center justify-between font-poppins">
+				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
+					<button
+						onClick={() => handlePauseEvent(isPaused)}
+						className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
+					>
+						{isPaused ? PauseIcon : UnpauseIcon}
+					</button>
+				</div>
+				<div className="col-span-4 flex flex-col">
+					<SmoothSlider
+						name="speed"
+						key={'SPEED'}
+						aria-label="speed"
+						value={speed}
+						onChange={(value) => handleSpeedChange(value)}
+					/>
+				</div>
+			</div>
 		</div>
 	)
 }
