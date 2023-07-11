@@ -7,11 +7,14 @@ import { useParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { PresenceChannel } from 'pusher-js'
 import PusherClient from 'pusher-js'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 
 export default function PilotHome() {
 	// ! How to fix this?
 	const { roomId }: any = useParams()
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 
 	useEffect(() => {
 		if (roomId === undefined) {
@@ -32,14 +35,21 @@ export default function PilotHome() {
 			// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 			presenceChannel.bind('pusher:subscription_succeeded', () => {
 				setIsConnected(true)
+				const pilotChannel = pusherClient.subscribe(roomId)
+
+				// listen for updates to pause events
+				pilotChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+					setIsPaused(message.payload.data.isPaused)
+				})
 			})
 
 			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
 				pusherClient.unsubscribe('presence-' + roomId)
+				pusherClient.unsubscribe(roomId)
 			}
 		}
-	}, [])
+	}, [roomId])
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (roomId === undefined) {
@@ -54,24 +64,28 @@ export default function PilotHome() {
 			<div>
 				<VisualControlPanel
 					roomId={roomId}
+                    isPaused={isPaused}
 					isConnected={isConnected}
 				/>
 			</div>
 			<div>
 				<AudioControlPanel
 					roomId={roomId}
+                    isPaused={isPaused}
 					isConnected={isConnected}
 				/>
 			</div>
 			<div>
 				<HapticControlPanel
 					roomId={roomId}
+                    isPaused={isPaused}
 					isConnected={isConnected}
 				/>
 			</div>
 			<div>
 				<SpeedSlider
 					roomId={roomId}
+                    isPaused={isPaused}
 					isConnected={isConnected}
 				/>
 			</div>

@@ -10,6 +10,7 @@ import { PauseIcon, UnpauseIcon } from '~/components-oe/PauseButton'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isPaused: boolean
 }
 
 export default function SpeedSlider(props: Props) {

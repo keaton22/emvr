@@ -16,6 +16,7 @@ import SteppedSlider from '~/components-oe/SteppedSlider'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isPaused: boolean
 }
 
 export default function VisualControlPanel(props: Props) {
@@ -77,6 +78,7 @@ export default function VisualControlPanel(props: Props) {
 		<ControlPanel
 			name={VisualKey}
 			isToggleSelected={!isDisabled}
+            isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
 				<SteppedSlider
@@ -86,7 +88,7 @@ export default function VisualControlPanel(props: Props) {
 					value={ColorOptionIndex}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-					isDisabled={isDisabled}
+					isDisabled={isDisabled || props.isPaused}
 				/>,
 			]}
 		/>

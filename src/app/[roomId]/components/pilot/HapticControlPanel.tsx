@@ -16,6 +16,7 @@ import SteppedSlider from '~/components-oe/SteppedSlider'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isPaused: boolean
 }
 
 export default function HapticControlPanel(props: Props) {
@@ -79,6 +80,7 @@ export default function HapticControlPanel(props: Props) {
 			 <ControlPanel
 				name={HapticKey}
 				isToggleSelected={!isDisabled}
+                isTogglePaused={props.isPaused}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SteppedSlider
@@ -88,7 +90,7 @@ export default function HapticControlPanel(props: Props) {
 						value={intensityOptionIndex}
 						options={defaultHapticIntensityOptions}
 						onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || props.isPaused}
 					/>,
 				]}
 			/> 

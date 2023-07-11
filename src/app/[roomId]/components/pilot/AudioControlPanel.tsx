@@ -10,6 +10,7 @@ import SmoothSlider from '~/components-oe/SmoothSlider'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isPaused: boolean
 }
 
 export default function AudioControlPanel(props: Props) {
@@ -67,6 +68,7 @@ export default function AudioControlPanel(props: Props) {
 			<ControlPanel
 				name={'AUDIO'}
 				isToggleSelected={!isDisabled}
+                isTogglePaused={props.isPaused}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SmoothSlider
@@ -75,7 +77,7 @@ export default function AudioControlPanel(props: Props) {
 						aria-label="volume"
 						value={volume}
 						onChange={(value) => handleVolumeChange(value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || props.isPaused}
 					/>,
 				]}
 			/>
