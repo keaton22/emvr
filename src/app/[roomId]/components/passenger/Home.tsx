@@ -35,7 +35,7 @@ export default function PassengerHome() {
 
 			// subscribe to the presence channel via 'api/pusher/auth'
 			const presenceChannel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
-            const passengerChannel = pusherClient.subscribe(roomId)
+			const passengerChannel = pusherClient.subscribe(roomId)
 			// if the authorization succeeds, set the state of connection to true so that the client can view the page and receive messages
 			presenceChannel.bind('pusher:subscription_succeeded', () => {
 				// open up the room because the connection was authorized
@@ -49,6 +49,7 @@ export default function PassengerHome() {
 			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
 				pusherClient.unsubscribe('presence-' + roomId)
+				pusherClient.unsubscribe(roomId)
 			}
 		}
 	}, [roomId])
