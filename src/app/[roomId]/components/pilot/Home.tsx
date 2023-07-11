@@ -50,7 +50,7 @@ export default function PilotHome() {
 
 	return (
 		<div className="flex flex-col items-center gap-6">
-			<h2 className="text-center font-poppins mb-4">PILOT CONTROLS</h2>
+			<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
 			<div>
 				<VisualControlPanel
 					roomId={roomId}

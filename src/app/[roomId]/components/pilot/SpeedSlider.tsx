@@ -5,7 +5,7 @@ import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definiti
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
 import SmoothSlider from '~/components-oe/SmoothSlider'
-import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import Button from '~/components/Button'
 
 interface Props {
 	roomId: string | undefined
@@ -15,11 +15,16 @@ interface Props {
 export default function SpeedSlider(props: Props) {
 	const isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const debouncedSpeed = useDebounce(speed, 200)
 
 	function handleSpeedChange(value: number) {
 		setSpeed(value)
 	}
+
+    function handlePauseEvent(isPaused: boolean) {
+        setIsPaused(!isPaused)
+    }
 
 	useEffect(() => {
 		if (!isInitialRender.current) {
@@ -38,6 +43,7 @@ export default function SpeedSlider(props: Props) {
 							data: {
 								...defaultSpeedDefinition,
 								isDisabled: defaultSpeedDefinition.isDisabled,
+                                isPaused: isPaused,
 								speed: debouncedSpeed,
 							},
 						},
@@ -52,11 +58,19 @@ export default function SpeedSlider(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [debouncedSpeed, props.roomId, props.isConnected])
+	}, [debouncedSpeed, isPaused, props.roomId, props.isConnected])
 
 	return (
 		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
 			<span className="normal-case">SPEED</span>
+
+			<button
+				onClick={() => handlePauseEvent(isPaused)}
+				className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
+			>
+				Pause
+			</button>
+
 			<SmoothSlider
 				name="speed"
 				key={'SPEED'}

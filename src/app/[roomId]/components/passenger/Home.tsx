@@ -19,6 +19,7 @@ export default function PassengerHome() {
 	const { roomId }: any = useParams()
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+    const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
@@ -49,6 +50,7 @@ export default function PassengerHome() {
 				// listen for updates to 'speed' stimuli
 				passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
 					const incomingSpeedOptions = message.payload.data
+                    setIsPaused(message.payload.data.isPaused)
 					setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
 				})
 			})
@@ -56,6 +58,7 @@ export default function PassengerHome() {
 			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
 				pusherClient.unsubscribe('presence-' + roomId)
+                pusherClient.unsubscribe(roomId)
 			}
 		}
 	}, [roomId])
@@ -85,6 +88,7 @@ export default function PassengerHome() {
 							isImmersionStarted={isImmersionStarted}
 							isLeftOscillation={isLeftOscillation}
 							roomId={roomId}
+                            isPaused={isPaused}
 						/>
 					) : null}
 					<VisualControllers
@@ -92,11 +96,13 @@ export default function PassengerHome() {
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={roomId}
+                        isPaused={isPaused}
 					/>
 					<MotionControllers
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={roomId}
+                        isPaused={isPaused}
 					/>
 					<Environment
 						background={true}
