@@ -14,12 +14,16 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
 						alt="background image"
 						className="absolute h-full w-full object-cover"
 					/>
-					<div className="relative px-8 py-12 md:px-24 lg:px-52">
-						<header className="mb-14 lg:mb-24">
-							<Nav />
-						</header>
-						<main>{children}</main>
-						<Footer />
+					<div className="relative flex min-h-full flex-col p-6 sm:px-14 lg:px-32">
+						<div className="lg:px-12">
+							<header className="mb-14 lg:mb-24">
+								<Nav />
+							</header>
+							<main>{children}</main>
+						</div>
+						<footer className="mt-auto">
+							<Footer />
+						</footer>
 					</div>
 				</div>
 			</Provider>
