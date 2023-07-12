@@ -4,8 +4,6 @@ import RoomCard from './RoomCard'
 import { roomsData } from '../data'
 import { RoomOccupancyDefinition, defaultRoomOccupancyDefinition } from '~/definitions/layout/room'
 import { useEffect } from 'react'
-import { OccupancyDefinition } from '~/definitions/occupancy/_occupancy'
-import Link from 'next/link'
 import { PresenceChannel } from 'pusher-js'
 import PusherClient from 'pusher-js'
 
@@ -16,66 +14,66 @@ export default function Rooms() {
 	const [room3, setRoom3] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
 	const [room4, setRoom4] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
 
-    const presenceArray = [{ id: 'presence-1' }, { id: 'presence-2' }, { id: 'presence-3' }, { id: 'presence-4' }]
+	const presenceArray = [{ id: 'presence-1' }, { id: 'presence-2' }, { id: 'presence-3' }, { id: 'presence-4' }]
 
-    // filter through each of the members on the channel and set state accordingly
-    function setPresenceData(member: Record<string, any>, index: number) {
-        if (member.info.type === 'PASSENGER') {
-            switch (index) {
-                case 0:
-                    setRoom1({
-                        isPassengerConnected: true,
-                        isPilotConnected: room1.isPilotConnected,
-                    })
-                    break
-                case 1:
-                    setRoom2({
-                        isPassengerConnected: true,
-                        isPilotConnected: room2.isPilotConnected,
-                    })
-                    break
-                case 2:
-                    setRoom3({
-                        isPassengerConnected: true,
-                        isPilotConnected: room3.isPilotConnected,
-                    })
-                    break
-                case 3:
-                    setRoom4({
-                        isPassengerConnected: true,
-                        isPilotConnected: room4.isPilotConnected,
-                    })
-                    break
-            }
-        } else if (member.info.type === 'PILOT') {
-            switch (index) {
-                case 0:
-                    setRoom1({
-                        isPassengerConnected: room1.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 1:
-                    setRoom2({
-                        isPassengerConnected: room2.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 2:
-                    setRoom3({
-                        isPassengerConnected: room3.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 3:
-                    setRoom4({
-                        isPassengerConnected: room4.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-            }
-        }
-    }
+	// filter through each of the members on the channel and set state accordingly
+	function setPresenceData(member: Record<string, any>, index: number) {
+		if (member.info.type === 'PASSENGER') {
+			switch (index) {
+				case 0:
+					setRoom1({
+						isPassengerConnected: true,
+						isPilotConnected: room1.isPilotConnected,
+					})
+					break
+				case 1:
+					setRoom2({
+						isPassengerConnected: true,
+						isPilotConnected: room2.isPilotConnected,
+					})
+					break
+				case 2:
+					setRoom3({
+						isPassengerConnected: true,
+						isPilotConnected: room3.isPilotConnected,
+					})
+					break
+				case 3:
+					setRoom4({
+						isPassengerConnected: true,
+						isPilotConnected: room4.isPilotConnected,
+					})
+					break
+			}
+		} else if (member.info.type === 'PILOT') {
+			switch (index) {
+				case 0:
+					setRoom1({
+						isPassengerConnected: room1.isPassengerConnected,
+						isPilotConnected: true,
+					})
+					break
+				case 1:
+					setRoom2({
+						isPassengerConnected: room2.isPassengerConnected,
+						isPilotConnected: true,
+					})
+					break
+				case 2:
+					setRoom3({
+						isPassengerConnected: room3.isPassengerConnected,
+						isPilotConnected: true,
+					})
+					break
+				case 3:
+					setRoom4({
+						isPassengerConnected: room4.isPassengerConnected,
+						isPilotConnected: true,
+					})
+					break
+			}
+		}
+	}
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -98,7 +96,6 @@ export default function Rooms() {
 			})
 	}, [])
 
-
 	useEffect(() => {
 		// initialize a new pusher client instance with the params of USER for room home page access to presence-channel
 		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
@@ -116,7 +113,6 @@ export default function Rooms() {
 		presenceArray.forEach((channel, index) => {
 			const presenceChannel = pusherClient.subscribe(channel.id) as PresenceChannel
 
-
 			presenceChannel.bind('pusher:subscription_succeeded', (members: Record<string, any>) => {
 				console.log('initial members after subscription succeeded', members)
 				members.each((member: Record<string, any>) => {
@@ -124,30 +120,37 @@ export default function Rooms() {
 				})
 			})
 
+			presenceChannel.bind('pusher:subscription_error', () => {
+				console.log('connection failed')
+			})
+
 			// when a new member joins the chat
 			presenceChannel.bind('pusher:member_added', (member: Record<string, any>) => {
 				console.log('member added', member)
-                setPresenceData(member, index)
+				setPresenceData(member, index)
 			})
 
 			// when a member leaves the chat
 			presenceChannel.bind('pusher:member_removed', (member: Record<string, any>) => {
 				console.log('member removed', member)
-                setPresenceData(member, index)
+				setPresenceData(member, index)
 			})
 		})
 
-		// this has to be outside of array map in order for it to function correctly
+		// unsusbscribe from each channel when the client disconnects from this page to ensure
+		// they aren't connected to unused or unauthorized channels
 		return () => {
 			pusherClient.unsubscribe(presenceArray[0]!.id)
 			pusherClient.unsubscribe(presenceArray[1]!.id)
 			pusherClient.unsubscribe(presenceArray[2]!.id)
 			pusherClient.unsubscribe(presenceArray[3]!.id)
 		}
-	}, [presenceArray])
+	}, [])
 
 	return (
 		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
+			{/* add the disable button back in */}
+			{/* ! add mapping for the room cards */}
 			<RoomCard
 				heading={roomsData[0]!.heading}
 				imageUrl={roomsData[0]!.imageUrl}
