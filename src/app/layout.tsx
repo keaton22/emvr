@@ -22,11 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 	return (
 		<html
 			lang="en"
-			className={`${poppins.variable}`}
+			className={`h-full ${poppins.variable} `}
 		>
-			<body className="h-screen">
-				<div className="h-full">{children}</div>
-			</body>
+			<body className="min-h-screen">{children}</body>
 		</html>
 	)
 }
