@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
-import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
+import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
@@ -51,7 +51,7 @@ export default function AudioControlPanel(props: Props) {
 					}
 					// call the stimuliHandler in the `actions` directory to make a POST request
 					stimuliHandler(audioPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message: ${error}`)
+						console.error(`error in sending stimuli message`, error)
 					})
 				} else {
 					console.error('client isnt connected to the room yet')

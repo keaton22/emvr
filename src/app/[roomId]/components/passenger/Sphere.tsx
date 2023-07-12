@@ -73,7 +73,7 @@ export default function VisualControllers(props: Props) {
 			pusherClient.unsubscribe(props.roomId)
 			pusherClient.unbind(VisualKey)
 		}
-	}, [])
+	}, [props.roomId])
 
 	//
 	useEffect(() => {
@@ -82,13 +82,13 @@ export default function VisualControllers(props: Props) {
 		} else {
 			isInitialRender.current = false
 		}
-	}, [visualOptions])
+	}, [visualOptions, springApi])
 
 	// listen for updates to speed and set the 'duration' of how long it will take for
 	// the sphere to hit the left & right position based on the inverted number
 	useEffect(() => {
 		if (speed !== null) {
-			let inverseSpeed = calculateDuration(speed, visualMaxDuration)
+			const inverseSpeed = calculateDuration(speed, visualMaxDuration)
 			springApi.start({
 				config: {
 					duration: inverseSpeed,

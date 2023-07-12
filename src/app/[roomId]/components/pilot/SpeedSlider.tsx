@@ -1,11 +1,10 @@
 'use client'
-import { useEffect, useRef, useState, MutableRefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils/stimuli'
 import SmoothSlider from '~/components-oe/SmoothSlider'
-import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 
 interface Props {
 	roomId: string | undefined
@@ -43,7 +42,7 @@ export default function SpeedSlider(props: Props) {
 						},
 					}
 					stimuliHandler(speedPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message: ${error}`)
+						console.error(`error in sending stimuli message:`, error)
 					})
 				} else {
 					console.error('client isnt connected to the room yet')

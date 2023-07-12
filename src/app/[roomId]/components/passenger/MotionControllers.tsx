@@ -23,9 +23,17 @@ interface gamepadHapticActuatorParams {
 	weakMagnitude: number
 }
 
-interface gamepadHapticActuator extends GamepadHapticActuator {
+interface GamepadHapticActuatorDefinition {
 	pulse(value: number, duration: number): Promise<boolean>
-	playEffect(type: 'dual-rumble' | 'vibration', params: gamepadHapticActuatorParams): Promise<boolean>
+	playEffect(
+		type: 'dual-rumble' | 'vibration',
+		params: {
+			duration: number
+			startDelay: number
+			strongMagnitude: number
+			weakMagnitude: number
+		}
+	): Promise<boolean>
 }
 
 export default function MotionControllers(props: Props) {
@@ -53,7 +61,7 @@ export default function MotionControllers(props: Props) {
 			case 'HIGH':
 				return hapticHighIntensity
 			default:
-				console.error(`the haptic intensity "option" was set to ${option}, which is an invalid value`)
+				console.error('the haptic intensity "option" was set to an invalid value')
 				return hapticDefaultIntensity
 		}
 	}
@@ -73,7 +81,7 @@ export default function MotionControllers(props: Props) {
 			pusherClient.unsubscribe(props.roomId)
 			pusherClient.unbind(HapticKey)
 		}
-	}, [])
+	}, [props.roomId])
 
 	// when the haptic state has been updated
 	useEffect(() => {
@@ -122,10 +130,10 @@ export default function MotionControllers(props: Props) {
 		const currentHapticOptions = hapticOptions
 
 		const xrControllerHapticActuator = xrController?.inputSource.gamepad
-			?.hapticActuators[0] as gamepadHapticActuator
+			?.hapticActuators[0] as GamepadHapticActuatorDefinition | undefined
 		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
 
-		if (!currentHapticOptions.isDisabled) {
+		if (!currentHapticOptions.isDisabled && xrControllerHapticActuator !== undefined) {
 			xrControllerHapticActuator
 				.playEffect('dual-rumble', {
 					startDelay: 0,
