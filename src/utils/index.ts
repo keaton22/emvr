@@ -16,7 +16,7 @@ export async function updateConnectionHandler(
 			},
 			body: JSON.stringify(outgoingMessage),
 		})
-		const responseMessage: MessageDefinition<ConnectionKeyDefinition> = await response.json()
+		const responseMessage = await response.json() as MessageDefinition<ConnectionKeyDefinition>
 		callback(responseMessage)
 	} catch (error) {
 		console.error(`error in POST request to update connection for room ${outgoingMessage.payload.roomId}`, error)

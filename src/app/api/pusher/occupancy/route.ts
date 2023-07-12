@@ -19,7 +19,7 @@ async function updateConnection(sender: SenderNounDefinition, roomId: string, ca
 			return count
 		})
 		.catch((error) => {
-			console.error(`error in getting users from pusher`, error.message)
+			console.error(`error in getting users from pusher`, error)
 		})
 	console.log(`user count for presence-${roomId} from pusher server `, userCount)
 
@@ -32,7 +32,7 @@ async function updateConnection(sender: SenderNounDefinition, roomId: string, ca
 			// find each user in our database via their userId to find their user 'type'
 			const usersInChannel = await findUserBySocketId(user.id)
 				.catch((error) => {
-					console.error(`error in finding user by socketId ${user.id}`, error.message)
+					console.error(`error in finding user by socketId ${user.id}`, error)
 				})
 				.finally(async () => {
 					await prisma.$disconnect()
@@ -93,7 +93,7 @@ async function updateConnection(sender: SenderNounDefinition, roomId: string, ca
 
 
 export async function POST(request: NextRequest) {
-	const incomingMessage: MessageDefinition<ConnectionKeyDefinition> = await request.json()
+	const incomingMessage = await request.json() as MessageDefinition<ConnectionKeyDefinition>
 
 	// create an empty variable to hold the response message upon completion of the function
 	let responseMessage: MessageDefinition<ConnectionKeyDefinition> | null = null
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
 				}
 			}
 		).catch((error) => {
-			console.error(error.message)
+			console.error(error)
 		})
 	}
 

@@ -5,7 +5,7 @@ import { pusherServer } from '~/lib/pusher'
 import { createStimuliMessage } from '~/utils/stimuli'
 
 export async function POST(request: NextRequest) {
-	const incomingMessage: MessageDefinition<StimuliKeyDefinition>  = await request.json()
+	const incomingMessage = await request.json() as MessageDefinition<StimuliKeyDefinition>
 
 	const outgoingMessage = createStimuliMessage(incomingMessage.payload.stimuliKey, incomingMessage)
 	
