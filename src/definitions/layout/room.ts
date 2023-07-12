@@ -1,7 +1,7 @@
 // TYPES
 export interface RoomOccupancyDefinition {
 	isPilotConnected: boolean
-	isPassegnerConnected: boolean
+	isPassengerConnected: boolean
 }
 
 export interface RoomCardDefinition {
@@ -19,7 +19,7 @@ export interface RoomIndicatorDefinition {
 // DEFAULTS
 export const defaultRoomOccupancyDefinition: RoomOccupancyDefinition = {
 	isPilotConnected: false,
-	isPassegnerConnected: false,
+	isPassengerConnected: false,
 }
 
 export const defaultRoomCardDefinition: RoomCardDefinition = {

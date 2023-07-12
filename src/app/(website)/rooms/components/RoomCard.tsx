@@ -29,7 +29,7 @@ export default function RoomCard(props: RoomCardDefinition) {
 				<p className="justify-self-end">pilot:</p>
 				<RoomIndicator isOccupied={props.occupancy.isPilotConnected} />
 				<p className="justify-self-end">passenger:</p>
-				<RoomIndicator isOccupied={props.occupancy.isPassegnerConnected} />
+				<RoomIndicator isOccupied={props.occupancy.isPassengerConnected} />
 			</div>
 		</div>
 	)

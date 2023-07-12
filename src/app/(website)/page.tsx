@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Button from '~/components/Button'
 
 export default function HomePage() {
+
 	return (
 		<div className="flex flex-col items-start gap-6">
 			<h1 className="font-poppins text-4xl font-semibold uppercase text-emvr-gray-500">welcome</h1>
@@ -12,7 +13,7 @@ export default function HomePage() {
 			<p className="font-poppins text-lg font-semibold text-emvr-gray-500 lg:font-normal">
 				Begin your wellness journey today!
 			</p>
-			<Link href={'/rooms-j'}>
+			<Link href={'/rooms'}>
 				<Button
 					intent={'primary'}
 					size={'large'}
