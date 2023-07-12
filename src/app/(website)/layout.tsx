@@ -14,7 +14,7 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
 						alt="background image"
 						className="absolute h-full w-full object-cover"
 					/>
-					<div className="relative flex min-h-full flex-col p-6 sm:px-14 lg:px-32">
+					<div className="relative flex min-h-screen flex-col p-6 sm:px-14 lg:px-32">
 						<div className="mb-14 lg:mb-24">
 							<header className="mb-14 lg:mb-24">
 								<Nav />
