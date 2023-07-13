@@ -2,7 +2,7 @@ import Nav from '~/components/nav/Nav'
 import Footer from '~/components/footer/Footer'
 import Provider from './Provider'
 import Image from 'next/image'
-import bgImage from '~/../public/images/bg_lines.svg'
+import bgImage from '~/../public/images/bg_lines.png'
 
 export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
 	return (
