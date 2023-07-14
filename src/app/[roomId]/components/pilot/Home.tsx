@@ -9,12 +9,13 @@ import { PresenceChannel } from 'pusher-js'
 import PusherClient from 'pusher-js'
 
 export default function PilotHome() {
-    const params = useParams() as Record<string, string>
+	const params = useParams() as Record<string, string>
+	const roomId: string | undefined = params.roomId
 	const [isConnected, setIsConnected] = useState<boolean>(false)
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
-			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
+            throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
 		} else {
 			// initialize a new pusher client instance with the params updated to the user type PILOT
 			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
@@ -26,7 +27,7 @@ export default function PilotHome() {
 			})
 
 			// subscribe to the presence channel via 'api/pusher/auth'
-			const presenceChannel = pusherClient.subscribe(`presence-${params.roomId}`) as PresenceChannel
+			const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 
 			// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 			presenceChannel.bind('pusher:subscription_succeeded', () => {
@@ -35,6 +36,9 @@ export default function PilotHome() {
 
 			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
+                if (params.roomId === undefined) {
+                    throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
+                }
 				pusherClient.unsubscribe(`presence-${params.roomId}`)
 			}
 		}
@@ -49,7 +53,7 @@ export default function PilotHome() {
 
 	return (
 		<div className="flex flex-col items-center gap-6">
-			<h2 className="text-center font-poppins mb-4">PILOT CONTROLS</h2>
+			<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
 			<div>
 				<VisualControlPanel
 					roomId={params.roomId}

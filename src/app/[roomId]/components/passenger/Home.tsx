@@ -21,8 +21,8 @@ export default function PassengerHome() {
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
-			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
-		} else {
+                throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
+    } else {
 			// initialize a new pusher client instance with the params updated to the user type PASSENGER
 			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
 				cluster: process.env.NEXT_PUBLIC_CLUSTER!,
@@ -33,7 +33,7 @@ export default function PassengerHome() {
 			})
 
 			// subscribe to the presence channel via 'api/pusher/auth'
-			const presenceChannel = pusherClient.subscribe(`presence-${params.roomId}`) as PresenceChannel
+			const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
 			// if the authorization succeeds, set the state of connection to true so that the client can view the page and receive messages
 			presenceChannel.bind('pusher:subscription_succeeded', () => {
@@ -47,6 +47,9 @@ export default function PassengerHome() {
 
 			// unsubscribe from the presence channel when you leave or disconnect from the page
 			return () => {
+                if (params.roomId === undefined) {
+                    throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
+                }
 				pusherClient.unsubscribe(`presence-${params.roomId}`)
 				pusherClient.unsubscribe(`${params.roomId}`)
 			}
