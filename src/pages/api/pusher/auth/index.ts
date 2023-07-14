@@ -38,6 +38,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
 		user_id: socket_id,
 		user_info: {
 			type: sender,
+            roomId: roomId
 		},
 	}
 
@@ -68,10 +69,10 @@ export default async function handler(request: NextApiRequest, response: NextApi
 			// if a user is attempting to access a room, send the params to update their connection with the newUser creation data
 		} else if (sender === 'PILOT' || sender === 'PASSENGER') {
             if (
-				roomId !== 'presence-1' &&
-				roomId !== 'presence-2' &&
-				roomId !== 'presence-3' &&
-				roomId !== 'presence-4' &&
+				roomId !== '1' &&
+				roomId !== '2' &&
+				roomId !== '3' &&
+				roomId !== '4' &&
 				roomId !== 'HOME'
 			) {
 				const outgoingConnectionMessage = createResponseMessage(outgoingMessage, 500)
