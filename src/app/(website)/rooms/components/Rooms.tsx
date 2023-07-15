@@ -4,8 +4,7 @@ import RoomCard from './RoomCard'
 import { roomsData } from '../data'
 import { RoomOccupancyDefinition, defaultRoomOccupancyDefinition } from '~/definitions/layout/room'
 import { useEffect } from 'react'
-import { PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
+import PusherClient, { PresenceChannel } from 'pusher-js'
 import { ClientNounDefinition } from '~/definitions/pusherApi/message'
 
 interface PresenceChannelMemberUpdateDefinition {

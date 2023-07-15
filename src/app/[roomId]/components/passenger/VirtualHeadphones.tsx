@@ -44,7 +44,6 @@ export default function VirtualHeadphones(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(AudioKey)
 		}
 	}, [props.roomId])
 

@@ -15,32 +15,28 @@ export default function PilotHome() {
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
-            throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
-		} else {
-			// initialize a new pusher client instance with the params updated to the user type PILOT
-			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-				cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-				forceTLS: true,
-				enabledTransports: ['ws'],
-				authEndpoint: `api/pusher/auth`,
-				auth: { params: { sender: 'PILOT', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
-			})
+			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
+		}
+		// initialize a new pusher client instance with the params updated to the user type PILOT
+		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+			forceTLS: true,
+			enabledTransports: ['ws'],
+			authEndpoint: `api/pusher/auth`,
+			auth: { params: { sender: 'PILOT', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
+		})
 
-			// subscribe to the presence channel via 'api/pusher/auth'
-			const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
+		// subscribe to the presence channel via 'api/pusher/auth'
+		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 
-			// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
-			presenceChannel.bind('pusher:subscription_succeeded', () => {
-				setIsConnected(true)
-			})
+		// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
+		presenceChannel.bind('pusher:subscription_succeeded', () => {
+			setIsConnected(true)
+		})
 
-			// unsubscribe from the presence channel when you leave or disconnect from the page
-			return () => {
-                if (params.roomId === undefined) {
-                    throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
-                }
-				pusherClient.unsubscribe(`presence-${params.roomId}`)
-			}
+		// unsubscribe from the presence channel when you leave or disconnect from the page
+		return () => {
+			pusherClient.unsubscribe(`presence-occupancy`)
 		}
 	}, [params.roomId])
 

@@ -41,54 +41,53 @@ export default function VisualControlPanel(props: Props) {
 	// when  settings are changed
 	useEffect(() => {
 		if (!isInitialRender.current) {
+			// if the roomId is undefined, throw an error
 			if (props.roomId === undefined) {
-				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-			} else {
-				// if the connection to the room is established
-				if (props.isConnected) {
-					const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-						sender: 'PILOT',
-						recipient: 'SERVER',
-						action: 'REQUEST',
-						payload: {
-							stimuliKey: VisualKey,
-							roomId: props.roomId,
-							data: {
-								...defaultVisualDefinition,
-								isDisabled: isDisabled,
-								color: debouncedColor,
-							},
-						},
-					}
-					// call the stimuliHandler in the `actions` directory to make a POST request
-					stimuliHandler(visualPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message`, error)
-					})
-				} else {
-					console.error('client isnt connected to the room yet')
-				}
+				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
 			}
+			// if the connection to the room is not established
+			if (!props.isConnected) {
+				throw new Error(`the client is not connected to the room yet`)
+			}
+			const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'REQUEST',
+				payload: {
+					stimuliKey: VisualKey,
+					roomId: props.roomId,
+					data: {
+						...defaultVisualDefinition,
+						isDisabled: isDisabled,
+						color: debouncedColor,
+					},
+				},
+			}
+			// call the stimuliHandler in the `actions` directory to make a POST request
+			stimuliHandler(visualPusherMessage).catch((error) => {
+				console.error(`error in sending stimuli message`, error)
+			})
 		} else {
 			isInitialRender.current = false
 		}
 	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
 
 	return (
-			<ControlPanel
-				name={VisualKey}
-				isToggleSelected={!isDisabled}
-				onIsToggledChanged={handleIsToggledChange}
-				settings={[
-					<SteppedSlider
-						name="color"
-                        key={'COLOR'}
-						aria-label="color"
-						value={ColorOptionIndex}
-						options={defaultVisualColorOptions}
-						onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-						isDisabled={isDisabled}
-					/>,
-				]}
-			/>
+		<ControlPanel
+			name={VisualKey}
+			isToggleSelected={!isDisabled}
+			onIsToggledChanged={handleIsToggledChange}
+			settings={[
+				<SteppedSlider
+					name="color"
+					key={'COLOR'}
+					aria-label="color"
+					value={ColorOptionIndex}
+					options={defaultVisualColorOptions}
+					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
+					isDisabled={isDisabled}
+				/>,
+			]}
+		/>
 	)
 }

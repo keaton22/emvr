@@ -21,38 +21,43 @@ export default function PassengerHome() {
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
-                throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
-    } else {
-			// initialize a new pusher client instance with the params updated to the user type PASSENGER
-			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-				cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-				forceTLS: true,
-				enabledTransports: ['ws'],
-				authEndpoint: `api/pusher/auth`,
-				auth: { params: { sender: 'PASSENGER', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
-			})
+			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
+		}
+		// otherwise, initialize a new pusher client instance with the params updated to the user type PASSENGER
+		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+			forceTLS: true,
+			enabledTransports: ['ws'],
+			authEndpoint: `api/pusher/auth`,
+			auth: { params: { sender: 'PASSENGER', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
+		})
 
-			// subscribe to the presence channel via 'api/pusher/auth'
-			const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
-			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
-			// if the authorization succeeds, set the state of connection to true so that the client can view the page and receive messages
-			presenceChannel.bind('pusher:subscription_succeeded', () => {
-				// open up the room because the connection was authorized
-				setIsConnected(true)
-				// listen for updates to 'speed' stimuli
-				passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-					setSpeedOptions(message.payload.data)
-				})
-			})
+		// subscribe to the presence channel via 'api/pusher/auth'
+		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 
-			// unsubscribe from the presence channel when you leave or disconnect from the page
-			return () => {
-                if (params.roomId === undefined) {
-                    throw new Error(`The 'roomId' in the URL query parameters is missing or is not a valid string`)
-                }
-				pusherClient.unsubscribe(`presence-${params.roomId}`)
-				pusherClient.unsubscribe(`${params.roomId}`)
+		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
+		presenceChannel.bind('pusher:subscription_succeeded', () => {
+            // open up the room because the connection was authorized
+			setIsConnected(true)
+            // subscribe to the specified channel designated by the roomId to receive stimuli messages
+            const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
+			// listen for updates to 'speed' stimuli
+			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+				setSpeedOptions(message.payload.data)
+			})
+		})
+
+		presenceChannel.bind('pusher:subscription_error', () => {
+			console.log('subscription error!!')
+		})
+
+		// unsubscribe from the presence channel when you leave or disconnect from the page
+		return () => {
+			if (params.roomId === undefined) {
+				throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 			}
+			pusherClient.unsubscribe(`presence-occupancy`)
+			pusherClient.unsubscribe(`${params.roomId}`)
 		}
 	}, [params.roomId])
 

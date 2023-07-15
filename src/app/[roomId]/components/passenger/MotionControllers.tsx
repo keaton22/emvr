@@ -79,7 +79,6 @@ export default function MotionControllers(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(HapticKey)
 		}
 	}, [props.roomId])
 

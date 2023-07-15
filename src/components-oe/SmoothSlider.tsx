@@ -67,7 +67,7 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 						 * Putting this in a ternary expression fixes the error, but is having this set to auto a problem?
 						 * Error: Invalid type "Left<string | number> | undefined" of template literal expression.
 						 */
-						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : 'auto' }}
+						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : '0' }}
 					></div>
 					{/* end Progress Bar */}
 
