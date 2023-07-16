@@ -13,7 +13,7 @@ interface PresenceChannelMemberUpdateDefinition {
 
 interface PresenceChannelMemberInfoDefinition {
 	type: ClientNounDefinition
-    roomId: string
+	roomId: string
 }
 
 interface PresenceChannelMemberDefinition {
@@ -35,13 +35,11 @@ export default function Rooms() {
 
 	// filter through each of the members on the channel and set state accordingly
 	function setPresenceData(memberType: ClientNounDefinition, roomIndex: string) {
-
-        if (roomIndex === 'HOME') {
-            console.log('home index returned', roomIndex)
-            return
-        } 
-        const currentRoomIndex: number = (Number(roomIndex)-1)
-        console.log('currentRoomIndex: ', currentRoomIndex)
+		if (roomIndex === 'HOME') {
+			return
+		}
+		const currentRoomIndex: number = Number(roomIndex) - 1
+		console.log('currentRoomIndex: ', currentRoomIndex)
 
 		//
 		const isMemberPassenger = memberType === 'PASSENGER'
@@ -72,6 +70,8 @@ export default function Rooms() {
 			//
 			return previousRooms
 		})
+
+        console.log('rooms after set:', rooms)
 	}
 
 	// detect if the user is using an XR device vs. using a "normal" device
@@ -108,27 +108,27 @@ export default function Rooms() {
 			},
 		})
 
-        const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
+		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 
-        presenceChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
-            const members = Object.values(response.members)
-            console.log('initial members after subscription succeeded', members)
-            members.forEach((member) => {
-                setPresenceData(member.type, member.roomId)
-            })
-        })
+		presenceChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
+			const members = Object.values(response.members)
+			console.log('initial members after subscription succeeded', members)
+			members.forEach((member) => {
+				setPresenceData(member.type, member.roomId)
+			})
+		})
 
-        // when a new member joins the chat
-        presenceChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
-            console.log('member added', response)
-            setPresenceData(response.info.type, response.info.roomId)
-        })
+		// when a new member joins the chat
+		presenceChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log('member added', response)
+			setPresenceData(response.info.type, response.info.roomId)
+		})
 
-        // when a member leaves the chat
-        presenceChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
-            console.log('member removed', response)
-            setPresenceData(response.info.type, response.info.roomId)
-        })
+		// when a member leaves the chat
+		presenceChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log('member removed', response)
+			setPresenceData(response.info.type, response.info.roomId)
+		})
 
 		// unsubscribe from this channel upon leaving the page to ensure multiple connections don't occur for the same client
 		return () => {
