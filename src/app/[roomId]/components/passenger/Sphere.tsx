@@ -51,7 +51,6 @@ export default function VisualControllers(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(VisualKey)
 		}
 	}, [props.roomId])
 

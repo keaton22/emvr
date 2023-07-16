@@ -7,19 +7,19 @@ import {
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, MutableRefObject } from 'react'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuli'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
-import SteppedSlider from '~/components-oe/SteppedSlider'
+import SteppedSlider from '~/components/stimuli/SteppedSlider'
+import { stimuliHandler } from '~/utils'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+	isInitialRender: MutableRefObject<boolean>
 }
 
 export default function HapticControlPanel(props: Props) {
-	const isInitialRender = useRef(true)
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
@@ -42,55 +42,54 @@ export default function HapticControlPanel(props: Props) {
 
 	// when  settings are changed
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
+			// if the roomId is undefined, throw an error
 			if (props.roomId === undefined) {
-				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-			} else {
-				// if the connection to the room is established
-				if (props.isConnected) {
-					const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
-						sender: 'PILOT',
-						recipient: 'SERVER',
-						action: 'REQUEST',
-						payload: {
-							stimuliKey: HapticKey,
-							roomId: props.roomId,
-							data: {
-								...defaultHapticDefinition,
-								isDisabled: isDisabled,
-								intensity: debouncedIntensity,
-							},
-						},
-					}
-					// call the stimuliHandler in the `utils` directory to make a POST request
-					stimuliHandler(hapticPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message: ${error}`)
-					})
-				} else {
-					console.error('client isnt connected to the room yet')
-				}
+				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
 			}
+			// if the connection to the room is not established, throw an error
+			if (!props.isConnected) {
+				throw new Error(`client is not connected to the room yet`)
+			}
+			const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'REQUEST',
+				payload: {
+					stimuliKey: HapticKey,
+					roomId: props.roomId,
+					data: {
+						...defaultHapticDefinition,
+						isDisabled: isDisabled,
+						intensity: debouncedIntensity,
+					},
+				},
+			}
+			// call the stimuliHandler in the `utils` directory to make a POST request
+			stimuliHandler(hapticPusherMessage).catch((error) => {
+				console.error(`error in sending stimuli message`, error)
+			})
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId])
 
 	return (
-			 <ControlPanel
-				name={HapticKey}
-				isToggleSelected={!isDisabled}
-				onIsToggledChanged={handleIsToggledChange}
-				settings={[
-					<SteppedSlider
-						name="intensity"
-                        key={'INTENSITY'}
-						aria-label="intensity"
-						value={intensityOptionIndex}
-						options={defaultHapticIntensityOptions}
-						onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
-						isDisabled={isDisabled}
-					/>,
-				]}
-			/> 
+		<ControlPanel
+			name={HapticKey}
+			isToggleSelected={!isDisabled}
+			onIsToggledChanged={handleIsToggledChange}
+			settings={[
+				<SteppedSlider
+					name="intensity"
+					key={'INTENSITY'}
+					aria-label="intensity"
+					value={intensityOptionIndex}
+					options={defaultHapticIntensityOptions}
+					onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
+					isDisabled={isDisabled}
+				/>,
+			]}
+		/>
 	)
 }

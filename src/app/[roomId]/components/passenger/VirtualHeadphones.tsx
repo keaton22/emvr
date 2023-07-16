@@ -1,9 +1,8 @@
 import * as THREE from 'three'
 import { useState, useEffect } from 'react'
-import { AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
-import { AudioKey } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { AudioDefinition } from '~/definitions/stimuli/audio'
+import { AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
+import { AudioKey, AudioDefinition } from '~/definitions/stimuli/audio'
 import { pusherClient } from '~/lib/pusher'
 interface Props {
 	roomId: string
@@ -34,7 +33,6 @@ export default function VirtualHeadphones(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(AudioKey)
 		}
 	}, [props.roomId])
 

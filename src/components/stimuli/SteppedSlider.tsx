@@ -71,7 +71,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 				<div
 					{...trackProps}
 					ref={trackRef}
-					className={`track shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300 ${
+					className={`track absolute h-4 w-full rounded-full bg-gray-300 shadow-progress-base ${
 						state.isDisabled ? 'disabled' : ''
 					}`}
 				>
@@ -79,10 +79,10 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 					<div
 						className={`h-full rounded-full ${
 							state.isDisabled
-								? 'shadow-progress-inactive bg-gray-400'
+								? 'bg-gray-400 shadow-progress-inactive'
 								: 'bg-primary-green-active shadow-progress-active'
 						}`}
-						style={{ width: `${thumbProps.style?.left}` }}
+						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : '0' }}
 					></div>
 					{/* end Progress Bar */}
 

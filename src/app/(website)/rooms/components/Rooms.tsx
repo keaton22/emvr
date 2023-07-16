@@ -4,78 +4,75 @@ import RoomCard from './RoomCard'
 import { roomsData } from '../data'
 import { RoomOccupancyDefinition, defaultRoomOccupancyDefinition } from '~/definitions/layout/room'
 import { useEffect } from 'react'
-import { OccupancyDefinition } from '~/definitions/occupancy/_occupancy'
-import Link from 'next/link'
-import { PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
+import PusherClient, { PresenceChannel } from 'pusher-js'
+import { ClientNounDefinition } from '~/definitions/pusherApi/message'
+
+interface PresenceChannelMemberUpdateDefinition {
+	info: PresenceChannelMemberInfoDefinition
+}
+
+interface PresenceChannelMemberInfoDefinition {
+	type: ClientNounDefinition
+	roomId: string
+}
+
+interface PresenceChannelMemberDefinition {
+	[id: string]: PresenceChannelMemberInfoDefinition
+}
+
+interface PresenceChannelResponseDefinition {
+	members: Record<string, PresenceChannelMemberInfoDefinition>
+}
 
 export default function Rooms() {
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
-	const [room1, setRoom1] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
-	const [room2, setRoom2] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
-	const [room3, setRoom3] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
-	const [room4, setRoom4] = useState<RoomOccupancyDefinition>(defaultRoomOccupancyDefinition)
+	const [rooms, setRooms] = useState<RoomOccupancyDefinition[]>([
+		defaultRoomOccupancyDefinition,
+		defaultRoomOccupancyDefinition,
+		defaultRoomOccupancyDefinition,
+		defaultRoomOccupancyDefinition,
+	])
 
-    const presenceArray = [{ id: 'presence-1' }, { id: 'presence-2' }, { id: 'presence-3' }, { id: 'presence-4' }]
+	// filter through each of the members on the channel and set state accordingly
+	function setPresenceData(memberType: ClientNounDefinition, roomIndex: string) {
+		if (roomIndex === 'HOME') {
+			return
+		}
+		const currentRoomIndex: number = Number(roomIndex) - 1
+		console.log('currentRoomIndex: ', currentRoomIndex)
 
-    // filter through each of the members on the channel and set state accordingly
-    function setPresenceData(member: Record<string, any>, index: number) {
-        if (member.info.type === 'PASSENGER') {
-            switch (index) {
-                case 0:
-                    setRoom1({
-                        isPassengerConnected: true,
-                        isPilotConnected: room1.isPilotConnected,
-                    })
-                    break
-                case 1:
-                    setRoom2({
-                        isPassengerConnected: true,
-                        isPilotConnected: room2.isPilotConnected,
-                    })
-                    break
-                case 2:
-                    setRoom3({
-                        isPassengerConnected: true,
-                        isPilotConnected: room3.isPilotConnected,
-                    })
-                    break
-                case 3:
-                    setRoom4({
-                        isPassengerConnected: true,
-                        isPilotConnected: room4.isPilotConnected,
-                    })
-                    break
-            }
-        } else if (member.info.type === 'PILOT') {
-            switch (index) {
-                case 0:
-                    setRoom1({
-                        isPassengerConnected: room1.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 1:
-                    setRoom2({
-                        isPassengerConnected: room2.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 2:
-                    setRoom3({
-                        isPassengerConnected: room3.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-                case 3:
-                    setRoom4({
-                        isPassengerConnected: room4.isPassengerConnected,
-                        isPilotConnected: true,
-                    })
-                    break
-            }
-        }
-    }
+		//
+		const isMemberPassenger = memberType === 'PASSENGER'
+		const isMemberPilot = memberType === 'PILOT'
+
+		//
+		setRooms((previousRooms) => {
+			//
+			if (previousRooms[currentRoomIndex] === undefined) {
+				throw new Error('')
+			}
+
+			//
+			const isPassengerConnected = previousRooms[currentRoomIndex]!.isPassengerConnected || isMemberPassenger
+			const isPilotConnected = previousRooms[currentRoomIndex]!.isPilotConnected || isMemberPilot
+
+			console.log('is a passenger already connected', previousRooms[currentRoomIndex]!.isPassengerConnected)
+			console.log('is the new member a passenger', isMemberPassenger)
+			console.log('is a pilot already connected', previousRooms[currentRoomIndex]!.isPilotConnected)
+			console.log('is the new member a pilot', isMemberPilot)
+
+			//
+			previousRooms[currentRoomIndex] = {
+				isPilotConnected: isPilotConnected,
+				isPassengerConnected: isPassengerConnected,
+			}
+			console.log('presence data:', previousRooms)
+			//
+			return previousRooms
+		})
+
+        console.log('rooms after set:', rooms)
+	}
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
@@ -98,7 +95,6 @@ export default function Rooms() {
 			})
 	}, [])
 
-
 	useEffect(() => {
 		// initialize a new pusher client instance with the params of USER for room home page access to presence-channel
 		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
@@ -112,70 +108,64 @@ export default function Rooms() {
 			},
 		})
 
-		// subscribe to each channel based on the array of channels provided
-		presenceArray.forEach((channel, index) => {
-			const presenceChannel = pusherClient.subscribe(channel.id) as PresenceChannel
+		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
 
-
-			presenceChannel.bind('pusher:subscription_succeeded', (members: Record<string, any>) => {
-				console.log('initial members after subscription succeeded', members)
-				members.each((member: Record<string, any>) => {
-					setPresenceData(member, index)
-				})
-			})
-
-			// when a new member joins the chat
-			presenceChannel.bind('pusher:member_added', (member: Record<string, any>) => {
-				console.log('member added', member)
-                setPresenceData(member, index)
-			})
-
-			// when a member leaves the chat
-			presenceChannel.bind('pusher:member_removed', (member: Record<string, any>) => {
-				console.log('member removed', member)
-                setPresenceData(member, index)
+		presenceChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
+			const members = Object.values(response.members)
+			console.log('initial members after subscription succeeded', members)
+			members.forEach((member) => {
+				setPresenceData(member.type, member.roomId)
 			})
 		})
 
-		// this has to be outside of array map in order for it to function correctly
+		// when a new member joins the chat
+		presenceChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log('member added', response)
+			setPresenceData(response.info.type, response.info.roomId)
+		})
+
+		// when a member leaves the chat
+		presenceChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log('member removed', response)
+			setPresenceData(response.info.type, response.info.roomId)
+		})
+
+		// unsubscribe from this channel upon leaving the page to ensure multiple connections don't occur for the same client
 		return () => {
-			pusherClient.unsubscribe(presenceArray[0]!.id)
-			pusherClient.unsubscribe(presenceArray[1]!.id)
-			pusherClient.unsubscribe(presenceArray[2]!.id)
-			pusherClient.unsubscribe(presenceArray[3]!.id)
+			pusherClient.unsubscribe('presence-occupancy')
 		}
-	}, [presenceArray])
+	}, [])
 
 	return (
 		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
-			<RoomCard
-				heading={roomsData[0]!.heading}
-				imageUrl={roomsData[0]!.imageUrl}
-				alt={roomsData[0]!.alt}
-				roomUrl={roomsData[0]!.roomUrl}
-				occupancy={room1}
-			/>
-			<RoomCard
-				heading={roomsData[1]!.heading}
-				imageUrl={roomsData[1]!.imageUrl}
-				alt={roomsData[1]!.alt}
-				roomUrl={roomsData[1]!.roomUrl}
-				occupancy={room2}
-			/>
-			<RoomCard
-				heading={roomsData[2]!.heading}
-				imageUrl={roomsData[2]!.imageUrl}
-				alt={roomsData[2]!.alt}
-				roomUrl={roomsData[2]!.roomUrl}
-				occupancy={room3}
-			/>
-			<RoomCard
-				heading={roomsData[3]!.heading}
-				imageUrl={roomsData[3]!.imageUrl}
-				alt={roomsData[3]!.alt}
-				roomUrl={roomsData[3]!.roomUrl}
-				occupancy={room4}
-			/>
+			{rooms.length > 0
+				? // if the channels array isn't empty, list the channel 'occupancy' in that array in the UI
+				  rooms.map((room, index) => {
+						// determine whether this room is open to the current user based on their role (pilot vs. passenger)
+						let isRoomOpen = false
+						// if the user is a pilot and there is not already a pilot in this room, let the room be open
+						if (!isXrDevice && !room.isPilotConnected) {
+							isRoomOpen = true
+						}
+						// if the user is a passenger and there is not already a passenger in this room, let the room be open
+						if (isXrDevice && !room.isPassengerConnected) {
+							isRoomOpen = true
+						}
+						// in all other cases, this room is closed and not eligible for connection
+						// by the current user (because the variable has a default value of 'false')
+						return (
+							<RoomCard
+								key={index}
+								heading={roomsData[index]!.heading}
+								imageUrl={roomsData[index]!.imageUrl}
+								alt={roomsData[index]!.alt}
+								roomUrl={roomsData[index]!.roomUrl}
+								occupancy={room}
+								isDisabled={!isRoomOpen}
+							/>
+						)
+				  })
+				: null}
 		</div>
 	)
 }

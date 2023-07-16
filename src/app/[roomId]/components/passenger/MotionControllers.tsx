@@ -1,6 +1,3 @@
-import { useEffect, useState } from 'react'
-import { Controllers, useController, XRController } from '@react-three/xr'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
 import {
 	HapticDefinition,
 	HapticKey,
@@ -8,7 +5,12 @@ import {
 	HapticKeyDefinition,
 	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { useEffect, useRef, useState } from 'react'
+import { Controllers, useController, XRController } from '@react-three/xr'
 import { pusherClient } from '~/lib/pusher'
+import { calculateDuration } from '~/utils'
+
 interface Props {
 	roomId: string
 	isLeftOscillation: boolean
@@ -47,7 +49,7 @@ export default function MotionControllers(props: Props) {
 			case 'HIGH':
 				return hapticHighIntensity
 			default:
-				console.error(`the haptic intensity "option" was set to ${option}, which is an invalid value`)
+				console.error('the haptic intensity "option" was set to an invalid value')
 				return hapticDefaultIntensity
 		}
 	}
@@ -65,9 +67,8 @@ export default function MotionControllers(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(HapticKey)
 		}
-	}, [])
+	}, [props.roomId])
 
 	// listen for updates to 'isLeftOscillation' to know when
 	// it's time to switch between left and right motion controller haptics
