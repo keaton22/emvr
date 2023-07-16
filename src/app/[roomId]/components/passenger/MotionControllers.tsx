@@ -118,12 +118,16 @@ export default function MotionControllers(props: Props) {
 				// if the motion controller does have a haptic actuator, proceed
 				else {
 					// activate the motion controller haptics
-					xrControllerHapticActuator.playEffect('dual-rumble', {
-						startDelay: 0,
-						duration: duration,
-						weakMagnitude: 0,
-						strongMagnitude: intensity,
-					})
+					xrControllerHapticActuator
+						.playEffect('dual-rumble', {
+							startDelay: 0,
+							duration: duration,
+							weakMagnitude: 0,
+							strongMagnitude: intensity,
+						})
+						.catch(() => {
+							throw new Error('error in activating haptics')
+						})
 				}
 			}
 		}

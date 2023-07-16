@@ -11,7 +11,7 @@ export function calculateDuration(speed: number, maxDuration: number) {
 	return speedInverse * maxDuration
 }
 
-export function makeVector3(x: number, y: number, z: number): Vector3 {
+export function makeAnimatableVector3(x: number, y: number, z: number): Vector3 {
 	return [x, y, z] as any as Vector3
 }
 

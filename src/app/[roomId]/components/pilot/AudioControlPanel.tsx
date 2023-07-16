@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject } from 'react'
 import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
@@ -59,7 +59,7 @@ export default function AudioControlPanel(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
+	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId, props.isInitialRender])
 
 	return (
 		<div>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useSpring, SpringValue, useSpringRef, animated } from '@react-spring/three'
-import { makeAnimatableVector3 } from '~/utils/stimuli'
+import { useSpring, SpringValue, animated } from '@react-spring/three'
+import { makeAnimatableVector3 } from '~/utils'
 import { pusherClient } from '~/lib/pusher'
 interface Props {
 	roomId: string

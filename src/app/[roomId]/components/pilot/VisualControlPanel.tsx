@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,
@@ -70,7 +70,7 @@ export default function VisualControlPanel(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
+	}, [isDisabled, debouncedColor, props.isConnected, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel

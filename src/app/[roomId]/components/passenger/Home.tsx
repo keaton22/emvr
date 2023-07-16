@@ -7,10 +7,10 @@ import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
 import VisualControllers from './Sphere'
 import MotionControllers from './MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
-import { calculateDuration } from '~/utils/stimuli'
+import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
 
 export default function PassengerHome() {
