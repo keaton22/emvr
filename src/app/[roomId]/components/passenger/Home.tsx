@@ -36,6 +36,9 @@ export default function PassengerHome() {
 
 		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
 		presenceChannel.bind('pusher:subscription_succeeded', () => {
+			if (params.roomId === undefined) {
+				throw new Error('')
+			}
 			// open up the room because the connection was authorized
 			setIsConnected(true)
 			// subscribe to the specified channel designated by the roomId to receive stimuli messages

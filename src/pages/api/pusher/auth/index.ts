@@ -14,7 +14,7 @@ interface RequestBody {
 	action: ConnectionVerbDefinition
 }
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+export default function handler(request: NextApiRequest, response: NextApiResponse) {
 	const { socket_id, channel_name, sender, recipient, roomId, action } = request.body as RequestBody
 
 	// construct an outgoing message to send to the server for authorization
