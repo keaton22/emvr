@@ -1,6 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
-import { Controllers, useController, XRController } from '@react-three/xr'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
 import {
 	HapticDefinition,
 	HapticKey,
@@ -8,8 +5,11 @@ import {
 	HapticKeyDefinition,
 	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { useEffect, useRef, useState } from 'react'
+import { Controllers, useController, XRController } from '@react-three/xr'
 import { pusherClient } from '~/lib/pusher'
-import { calculateDuration } from '~/utils/stimuli'
+import { calculateDuration } from '~/utils'
 
 interface Props {
 	speed: number
@@ -128,8 +128,9 @@ export default function MotionControllers(props: Props) {
 		// can persist with the currentHapticOptions instead of being interrupted
 		const currentHapticOptions = hapticOptions
 
-		const xrControllerHapticActuator = xrController?.inputSource.gamepad
-			?.hapticActuators[0] as GamepadHapticActuatorDefinition | undefined
+		const xrControllerHapticActuator = xrController?.inputSource.gamepad?.hapticActuators[0] as
+			| GamepadHapticActuatorDefinition
+			| undefined
 		const hapticDuration = calculateDuration(props.speed, hapticMaxDuration)
 
 		if (!currentHapticOptions.isDisabled && xrControllerHapticActuator !== undefined) {

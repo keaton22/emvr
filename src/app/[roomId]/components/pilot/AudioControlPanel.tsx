@@ -1,19 +1,19 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, MutableRefObject } from 'react'
 import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuli'
+import { stimuliHandler } from '~/utils'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
-import SmoothSlider from '~/components-oe/SmoothSlider'
+import SmoothSlider from '~/components/stimuli/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isInitialRender: MutableRefObject<boolean>
 }
 
 export default function AudioControlPanel(props: Props) {
-	const isInitialRender = useRef(true)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
@@ -29,7 +29,7 @@ export default function AudioControlPanel(props: Props) {
 	}
 	// when any 'settings' are changed
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			if (props.roomId === undefined) {
 				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
 			}
@@ -57,7 +57,7 @@ export default function AudioControlPanel(props: Props) {
                 console.error(`error in sending stimuli message`, error)
             })
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
 

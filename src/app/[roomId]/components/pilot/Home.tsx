@@ -1,16 +1,15 @@
 'use client'
+import PusherClient, { PresenceChannel } from 'pusher-js'
+import { useState, useEffect, useRef } from 'react'
+import { useParams } from 'next/navigation'
 import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
 import SpeedSlider from './SpeedSlider'
-import { useParams } from 'next/navigation'
-import { useState, useEffect } from 'react'
-import { PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
 
 export default function PilotHome() {
+	const isInitialRender = useRef(true)
 	const params = useParams() as Record<string, string>
-	const roomId: string | undefined = params.roomId
 	const [isConnected, setIsConnected] = useState<boolean>(false)
 
 	useEffect(() => {
@@ -54,24 +53,28 @@ export default function PilotHome() {
 				<VisualControlPanel
 					roomId={params.roomId}
 					isConnected={isConnected}
+					isInitialRender={isInitialRender}
 				/>
 			</div>
 			<div>
 				<AudioControlPanel
 					roomId={params.roomId}
 					isConnected={isConnected}
+					isInitialRender={isInitialRender}
 				/>
 			</div>
 			<div>
 				<HapticControlPanel
 					roomId={params.roomId}
 					isConnected={isConnected}
+					isInitialRender={isInitialRender}
 				/>
 			</div>
 			<div>
 				<SpeedSlider
 					roomId={params.roomId}
 					isConnected={isConnected}
+					isInitialRender={isInitialRender}
 				/>
 			</div>
 		</div>

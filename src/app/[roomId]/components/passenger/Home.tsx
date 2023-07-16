@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
@@ -7,10 +8,8 @@ import VirtualHeadphones from './VirtualHeadphones'
 import VisualControllers from './Sphere'
 import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
-import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
+import PusherClient, { PresenceChannel } from 'pusher-js'
 
 export default function PassengerHome() {
 	const isInitialRender = useRef(true)
@@ -37,10 +36,10 @@ export default function PassengerHome() {
 
 		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
 		presenceChannel.bind('pusher:subscription_succeeded', () => {
-            // open up the room because the connection was authorized
+			// open up the room because the connection was authorized
 			setIsConnected(true)
-            // subscribe to the specified channel designated by the roomId to receive stimuli messages
-            const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
+			// subscribe to the specified channel designated by the roomId to receive stimuli messages
+			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
 			// listen for updates to 'speed' stimuli
 			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
 				setSpeedOptions(message.payload.data)

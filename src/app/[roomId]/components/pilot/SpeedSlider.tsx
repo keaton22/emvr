@@ -1,18 +1,18 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { MutableRefObject, useEffect, useRef, useState } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuli'
-import SmoothSlider from '~/components-oe/SmoothSlider'
+import { stimuliHandler } from '~/utils'
+import SmoothSlider from '~/components/stimuli/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isInitialRender: MutableRefObject<boolean>
 }
 
 export default function SpeedSlider(props: Props) {
-	const isInitialRender = useRef(true)
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const debouncedSpeed = useDebounce(speed, 200)
 
@@ -21,7 +21,7 @@ export default function SpeedSlider(props: Props) {
 	}
 
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			// if the roomId is undefined, throw an error
 			if (props.roomId === undefined) {
 				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
@@ -48,7 +48,7 @@ export default function SpeedSlider(props: Props) {
 				console.error(`error in sending stimuli message:`, error)
 			})
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [debouncedSpeed, props.roomId, props.isConnected])
 
