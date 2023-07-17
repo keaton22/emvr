@@ -1,11 +1,11 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
-import VisualControllers from './Sphere'
+import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
@@ -97,7 +97,7 @@ export default function PassengerHome() {
 							roomId={params.roomId}
 						/>
 					) : null}
-					<VisualControllers
+					<Sphere
 						position={null}
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}

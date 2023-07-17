@@ -6,10 +6,9 @@ import {
 	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controllers, useController, XRController } from '@react-three/xr'
 import { pusherClient } from '~/lib/pusher'
-import { calculateDuration } from '~/utils'
 
 interface Props {
 	roomId: string

@@ -11,7 +11,7 @@ interface Props {
 	oscillationDuration: number
 }
 
-export default function VisualControllers(props: Props) {
+export default function Sphere(props: Props) {
 	const [options, setOptions] = useState<VisualDefinition>(defaultVisualDefinition)
 	const leftPosition = makeAnimatableVector3(-8, 0, -30)
 	const rightPosition = makeAnimatableVector3(8, 0, -30)
