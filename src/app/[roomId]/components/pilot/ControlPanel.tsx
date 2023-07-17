@@ -19,7 +19,7 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 						name={props.name}
 						aria-label={`${props.name} Toggle`}
 						isSelected={isToggleSelected}
-                        isPaused={props.isTogglePaused}
+						isPaused={props.isTogglePaused}
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
 					>
 						{props.name}

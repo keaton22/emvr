@@ -93,7 +93,6 @@ export default function PilotHome() {
 			<div>
 				<SpeedSlider
 					roomId={params.roomId}
-                    isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>

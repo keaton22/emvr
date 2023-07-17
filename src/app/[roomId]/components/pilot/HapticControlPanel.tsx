@@ -17,7 +17,7 @@ interface Props {
 	roomId: string | undefined
 	isConnected: boolean
 	isInitialRender: MutableRefObject<boolean>
-    isPaused: boolean
+	isPaused: boolean
 }
 
 export default function HapticControlPanel(props: Props) {
@@ -79,7 +79,7 @@ export default function HapticControlPanel(props: Props) {
 		<ControlPanel
 			name={HapticKey}
 			isToggleSelected={!isDisabled}
-                isTogglePaused={props.isPaused}
+			isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
 				<SteppedSlider

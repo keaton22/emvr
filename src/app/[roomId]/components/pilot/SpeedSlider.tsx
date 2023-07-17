@@ -5,13 +5,11 @@ import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definiti
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
-import Image from 'next/image'
 import { PauseIcon, UnpauseIcon } from '~/components/stimuli/PauseButton'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
-	isPaused: boolean
 	isInitialRender: MutableRefObject<boolean>
 }
 

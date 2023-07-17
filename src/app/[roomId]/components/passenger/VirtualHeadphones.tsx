@@ -8,7 +8,7 @@ interface Props {
 	roomId: string
 	isImmersionStarted: boolean
 	isLeftOscillation: boolean
-    isPaused: boolean
+	isPaused: boolean
 }
 
 const toneAsset = '/assets/sounds/tone/tone.mp3'

@@ -9,7 +9,7 @@ interface Props {
 	position: SpringValue<THREE.Vector3> | null
 	isLeftOscillation: boolean
 	oscillationDuration: number
-    isPaused: boolean
+	isPaused: boolean
 }
 
 export default function Sphere(props: Props) {
