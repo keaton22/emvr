@@ -2,7 +2,7 @@
 export interface ControlPanelDefinition {
 	name: string
 	isToggleSelected: boolean
-    isTogglePaused: boolean
+	isTogglePaused: boolean
 	onIsToggledChanged: (isSelected: boolean) => void
 	settings: JSX.Element[]
 }

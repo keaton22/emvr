@@ -8,7 +8,7 @@ type OmitTheseAriaTogglePropValues = 'name' | 'aria-label' | 'isSelected' | 'isP
 type CustomAriaSwitchProps = Omit<AriaSwitchProps, OmitTheseAriaTogglePropValues>
 export interface ToggleDefintion extends ControlDefinition, CustomAriaSwitchProps {
 	isSelected: boolean
-    isPaused: boolean
+	isPaused: boolean
 	onChange: (isSelected: boolean) => void
 }
 
@@ -17,6 +17,6 @@ export const defaultToggleDefinition: ToggleDefintion = {
 	name: '',
 	'aria-label': '',
 	isSelected: false,
-    isPaused: false,
+	isPaused: false,
 	onChange: (isSelected = false) => {},
 }

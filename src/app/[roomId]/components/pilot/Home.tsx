@@ -33,26 +33,26 @@ export default function PilotHome() {
 
 		// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 		presenceChannel.bind('pusher:subscription_succeeded', () => {
-            if (params.roomId === undefined) {
+			if (params.roomId === undefined) {
 				throw new Error('')
 			}
 
 			setIsConnected(true)
-				const pilotChannel = pusherClient.subscribe(params.roomId)
+			const pilotChannel = pusherClient.subscribe(params.roomId)
 
-				// listen for updates to pause events
-				pilotChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-					setIsPaused(message.payload.data.isPaused)
-				})
+			// listen for updates to pause events
+			pilotChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+				setIsPaused(message.payload.data.isPaused)
+			})
 		})
 
 		// unsubscribe from the presence channel when you leave or disconnect from the page
 		return () => {
-            if (params.roomId === undefined) {
+			if (params.roomId === undefined) {
 				throw new Error('')
 			}
 			pusherClient.unsubscribe(`presence-occupancy`)
-            pusherClient.unsubscribe(params.roomId)
+			pusherClient.unsubscribe(params.roomId)
 		}
 	}, [params.roomId])
 
@@ -69,7 +69,7 @@ export default function PilotHome() {
 			<div>
 				<VisualControlPanel
 					roomId={params.roomId}
-                    isPaused={isPaused}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
@@ -77,7 +77,7 @@ export default function PilotHome() {
 			<div>
 				<AudioControlPanel
 					roomId={params.roomId}
-                    isPaused={isPaused}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
@@ -85,7 +85,7 @@ export default function PilotHome() {
 			<div>
 				<HapticControlPanel
 					roomId={params.roomId}
-                    isPaused={isPaused}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
