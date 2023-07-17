@@ -1,6 +1,3 @@
-import { useEffect, useState } from 'react'
-import { Controllers, useController, XRController } from '@react-three/xr'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
 import {
 	HapticDefinition,
 	HapticKey,
@@ -8,7 +5,11 @@ import {
 	HapticKeyDefinition,
 	defaultHapticDefinition,
 } from '~/definitions/stimuli/haptic'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { useEffect, useState } from 'react'
+import { Controllers, useController, XRController } from '@react-three/xr'
 import { pusherClient } from '~/lib/pusher'
+
 interface Props {
 	roomId: string
 	isLeftOscillation: boolean
@@ -48,7 +49,7 @@ export default function MotionControllers(props: Props) {
 			case 'HIGH':
 				return hapticHighIntensity
 			default:
-				console.error(`the haptic intensity "option" was set to ${option}, which is an invalid value`)
+				console.error('the haptic intensity "option" was set to an invalid value')
 				return hapticDefaultIntensity
 		}
 	}
@@ -66,9 +67,8 @@ export default function MotionControllers(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(HapticKey)
 		}
-	}, [])
+	}, [props.roomId])
 
 	// listen for updates to 'isLeftOscillation' to know when
 	// it's time to switch between left and right motion controller haptics
@@ -118,12 +118,16 @@ export default function MotionControllers(props: Props) {
 				// if the motion controller does have a haptic actuator, proceed
 				else {
 					// activate the motion controller haptics
-					xrControllerHapticActuator.playEffect('dual-rumble', {
-						startDelay: 0,
-						duration: duration,
-						weakMagnitude: 0,
-						strongMagnitude: intensity,
-					})
+					xrControllerHapticActuator
+						.playEffect('dual-rumble', {
+							startDelay: 0,
+							duration: duration,
+							weakMagnitude: 0,
+							strongMagnitude: intensity,
+						})
+						.catch(() => {
+							throw new Error('error in activating haptics')
+						})
 				}
 			}
 		}

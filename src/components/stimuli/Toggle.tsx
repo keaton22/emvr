@@ -1,7 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import { useToggleState } from 'react-stately'
-import { useFocusRing, useSwitch, VisuallyHidden, SSRProvider } from 'react-aria'
+import { useFocusRing, useSwitch, VisuallyHidden } from 'react-aria'
 import { ToggleDefintion } from '~/definitions/controls/toggle'
 
 export default function Toggle(props: ToggleDefintion) {

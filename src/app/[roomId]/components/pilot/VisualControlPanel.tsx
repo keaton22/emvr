@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, MutableRefObject } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,
@@ -9,18 +9,18 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuli'
+import { stimuliHandler } from '~/utils'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
-import SteppedSlider from '~/components-oe/SteppedSlider'
+import SteppedSlider from '~/components/stimuli/SteppedSlider'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+    isInitialRender: MutableRefObject<boolean>
     isPaused: boolean
 }
 
 export default function VisualControlPanel(props: Props) {
-	const isInitialRender = useRef(true)
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultDefinition.color)
 	const defaultColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
@@ -41,38 +41,37 @@ export default function VisualControlPanel(props: Props) {
 
 	// when  settings are changed
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
+			// if the roomId is undefined, throw an error
 			if (props.roomId === undefined) {
-				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-			} else {
-				// if the connection to the room is established
-				if (props.isConnected) {
-					const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
-						sender: 'PILOT',
-						recipient: 'SERVER',
-						action: 'REQUEST',
-						payload: {
-							stimuliKey: VisualKey,
-							roomId: props.roomId,
-							data: {
-								...defaultVisualDefinition,
-								isDisabled: isDisabled,
-								color: debouncedColor,
-							},
-						},
-					}
-					// call the stimuliHandler in the `actions` directory to make a POST request
-					stimuliHandler(visualPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message: ${error}`)
-					})
-				} else {
-					console.error('client isnt connected to the room yet')
-				}
+				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
 			}
+			// if the connection to the room is not established
+			if (!props.isConnected) {
+				throw new Error(`the client is not connected to the room yet`)
+			}
+			const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'REQUEST',
+				payload: {
+					stimuliKey: VisualKey,
+					roomId: props.roomId,
+					data: {
+						...defaultVisualDefinition,
+						isDisabled: isDisabled,
+						color: debouncedColor,
+					},
+				},
+			}
+			// call the stimuliHandler in the `actions` directory to make a POST request
+			stimuliHandler(visualPusherMessage).catch((error) => {
+				console.error(`error in sending stimuli message`, error)
+			})
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedColor, props.isConnected, props.roomId])
+	}, [isDisabled, debouncedColor, props.isConnected, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel

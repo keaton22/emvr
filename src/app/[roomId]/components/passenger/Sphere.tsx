@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefinition } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useSpring, SpringValue, useSpringRef, animated } from '@react-spring/three'
-import { makeAnimatableVector3 } from '~/utils/stimuli'
+import { useSpring, SpringValue, animated } from '@react-spring/three'
+import { makeAnimatableVector3 } from '~/utils'
 import { pusherClient } from '~/lib/pusher'
 interface Props {
 	roomId: string
@@ -12,7 +12,7 @@ interface Props {
     isPaused: boolean
 }
 
-export default function VisualControllers(props: Props) {
+export default function Sphere(props: Props) {
 	const [options, setOptions] = useState<VisualDefinition>(defaultVisualDefinition)
 	const leftPosition = makeAnimatableVector3(-8, 0, -30)
 	const rightPosition = makeAnimatableVector3(8, 0, -30)
@@ -52,7 +52,6 @@ export default function VisualControllers(props: Props) {
 		// unsubscribe from the channel to prevent duplicate connections
 		return () => {
 			pusherClient.unsubscribe(props.roomId)
-			pusherClient.unbind(VisualKey)
 		}
 	}, [props.roomId])
 

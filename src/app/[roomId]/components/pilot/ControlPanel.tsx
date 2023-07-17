@@ -1,6 +1,6 @@
 import { ControlPanelDefinition } from '~/definitions/layout/controlPanel'
 import { useState } from 'react'
-import Toggle from '~/components-oe/Toggle'
+import Toggle from '~/components/stimuli/Toggle'
 
 export default function ControlPanel(props: ControlPanelDefinition) {
 	const [isToggleSelected, setIsToggleSelected] = useState<boolean>(props.isToggleSelected)
