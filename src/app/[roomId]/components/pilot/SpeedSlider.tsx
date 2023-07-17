@@ -1,5 +1,5 @@
 'use client'
-import { MutableRefObject, useEffect, useRef, useState } from 'react'
+import { MutableRefObject, useEffect, useState } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
@@ -50,7 +50,7 @@ export default function SpeedSlider(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [debouncedSpeed, props.roomId, props.isConnected])
+	}, [debouncedSpeed, props.roomId, props.isConnected, props.isInitialRender])
 
 	return (
 		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">

@@ -1,23 +1,29 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
-import VisualControllers from './Sphere'
+import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
+import { calculateDuration } from '~/utils'
+import { useInterval } from 'usehooks-ts'
 
 export default function PassengerHome() {
-	const isInitialRender = useRef(true)
 	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const maxDuration = 3000
+	const [oscillationDuration, setOscillationDuration] = useState<number>(
+		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
+	)
+	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
 
+	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
@@ -45,8 +51,9 @@ export default function PassengerHome() {
 			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
 			// listen for updates to 'speed' stimuli
 			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-				setSpeedOptions(message.payload.data)
-			})
+                const incomingSpeedOptions = message.payload.data
+                setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+            })
 		})
 
 		presenceChannel.bind('pusher:subscription_error', () => {
@@ -63,6 +70,14 @@ export default function PassengerHome() {
 		}
 	}, [params.roomId])
 
+	// control the pace of oscillation for all stimuli
+	useInterval(
+		() => {
+			setIsLeftOscillation((previousValue) => !previousValue)
+		},
+		isImmersionStarted ? oscillationDuration : null
+	)
+
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
@@ -78,18 +93,19 @@ export default function PassengerHome() {
 					{isImmersionStarted ? (
 						<VirtualHeadphones
 							isImmersionStarted={isImmersionStarted}
-							speed={speedOptions.speed}
+							isLeftOscillation={isLeftOscillation}
 							roomId={params.roomId}
 						/>
 					) : null}
-					<VisualControllers
+					<Sphere
 						position={null}
-						speed={speedOptions.speed}
-						isInitialRender={isInitialRender}
+						isLeftOscillation={isLeftOscillation}
+						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 					/>
 					<MotionControllers
-						speed={speedOptions.speed}
+						isLeftOscillation={isLeftOscillation}
+						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 					/>
 					<Environment

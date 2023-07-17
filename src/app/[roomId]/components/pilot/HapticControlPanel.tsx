@@ -7,7 +7,7 @@ import {
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useEffect, useState, useRef, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject } from 'react'
 import { useDebounce } from 'usehooks-ts'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
@@ -72,7 +72,7 @@ export default function HapticControlPanel(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId])
+	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
