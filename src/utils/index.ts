@@ -67,7 +67,6 @@ export async function stimuliHandler(pusherMessage: MessageDefinition<StimuliKey
 			body: JSON.stringify(pusherMessage),
 		})
 		const responseMessage = (await response.json()) as MessageDefinition<StimuliKeyDefinition>
-        console.log(responseMessage)
 		return responseMessage
 	} catch {
 		console.error(`error in POST request to update ${pusherMessage.payload.stimuliKey}`)
