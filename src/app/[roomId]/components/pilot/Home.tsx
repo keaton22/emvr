@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
-import SpeedSlider from './SpeedSlider'
+import SpeedControlPanel from './SpeedControlPanel'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 
@@ -34,7 +34,7 @@ export default function PilotHome() {
 		// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 		presenceChannel.bind('pusher:subscription_succeeded', () => {
 			if (params.roomId === undefined) {
-				throw new Error('')
+                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 			}
 
 			setIsConnected(true)
@@ -49,7 +49,7 @@ export default function PilotHome() {
 		// unsubscribe from the presence channel when you leave or disconnect from the page
 		return () => {
 			if (params.roomId === undefined) {
-				throw new Error('')
+                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 			}
 			pusherClient.unsubscribe(`presence-occupancy`)
 			pusherClient.unsubscribe(params.roomId)
@@ -91,7 +91,7 @@ export default function PilotHome() {
 				/>
 			</div>
 			<div>
-				<SpeedSlider
+				<SpeedControlPanel
 					roomId={params.roomId}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}

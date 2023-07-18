@@ -13,7 +13,7 @@ interface Props {
 	isInitialRender: MutableRefObject<boolean>
 }
 
-export default function SpeedSlider(props: Props) {
+export default function SpeedControlPanel(props: Props) {
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const debouncedSpeed = useDebounce(speed, 200)
