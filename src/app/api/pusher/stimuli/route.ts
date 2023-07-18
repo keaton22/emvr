@@ -10,7 +10,10 @@ export async function POST(request: Request) {
 	const outgoingMessage = createStimuliMessage(incomingMessage.payload.stimuliKey, incomingMessage)
 
 	// trigger a response to the requested room to the specific stimuli component with the updated changes
-	pusherServer.trigger(incomingMessage.payload.roomId, incomingMessage.payload.stimuliKey, outgoingMessage)
-		
+	pusherServer
+		.trigger(incomingMessage.payload.roomId, incomingMessage.payload.stimuliKey, outgoingMessage)
+		.catch(() => {
+			throw new Error('unable to send stimuli message')
+		})
 	return NextResponse.json(outgoingMessage)
 }
