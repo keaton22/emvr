@@ -18,12 +18,18 @@ export default function Footer() {
 							href={'https://aktiga.com/'}
 							target="_blank"
 						>
-							<Image
-								src={'/images/Aktiga_Wordmark_Horizontal.png'}
-								width={83}
-								height={24}
-								alt="Aktiga logo"
-							/>
+							<div className="relative h-[24px] w-[83px]">
+								<Image
+									src={'/images/Aktiga_Wordmark_Horizontal.png'}
+									fill={true}
+									sizes="(min-width: 640px) 100%"
+									alt="Aktiga logo"
+									style={{
+										position: 'absolute',
+										top: '3px',
+									}}
+								/>
+							</div>
 						</Link>
 					</div>
 				</div>
