@@ -1,4 +1,3 @@
-import { NextApiRequest } from 'next'
 import { NextRequest, NextResponse } from 'next/server'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { StimuliKeyDefinition } from '~/definitions/stimuli/_stimuli'
@@ -13,7 +12,7 @@ export async function POST(request: NextRequest) {
 	// trigger a response to the requested room to the specific stimuli component with the updated changes
 	await pusherServer
 		.trigger(incomingMessage.payload.roomId, incomingMessage.payload.stimuliKey, outgoingMessage)
-		.catch((error) => {
+		.catch(() => {
 			throw new Error('unable to trigger stimuli update to the requested room')
 		})
 
