@@ -34,25 +34,28 @@ export default function Rooms() {
 	])
 
 	// filter through each of the members on the channel and set state accordingly
-	function setPresenceData(memberType: ClientNounDefinition, roomIndex: string) {
+	function setPresenceData(memberType: ClientNounDefinition, roomIndex: string, action: string) {
+		// if the member joining is on the home page, re-render the rooms on the basis of any updated state changes
 		if (roomIndex === 'HOME') {
+			setRooms((previousRooms) => {
+				return [...previousRooms]
+			})
 			return
 		}
-		const currentRoomIndex: number = Number(roomIndex) - 1
-		console.log('currentRoomIndex: ', currentRoomIndex)
 
-		//
+		const currentRoomIndex: number = Number(roomIndex) - 1
+
+		// create a boolean to show if the member joining or disconnecting from a room is a Pilot or Passenger
 		const isMemberPassenger = memberType === 'PASSENGER'
 		const isMemberPilot = memberType === 'PILOT'
 
-		//
 		setRooms((previousRooms) => {
-			//
+			// if the room index is not valid or undefined
 			if (previousRooms[currentRoomIndex] === undefined) {
-				throw new Error('')
+				throw new Error(`the current room index is not a valid number or is missing`)
 			}
 
-			//
+			// create a boolean on the basis of if a user was previously connected to a room, or if the incoming user is a Pilot or Passenger
 			const isPassengerConnected = previousRooms[currentRoomIndex]!.isPassengerConnected || isMemberPassenger
 			const isPilotConnected = previousRooms[currentRoomIndex]!.isPilotConnected || isMemberPilot
 
@@ -61,17 +64,28 @@ export default function Rooms() {
 			console.log('is a pilot already connected', previousRooms[currentRoomIndex]!.isPilotConnected)
 			console.log('is the new member a pilot', isMemberPilot)
 
-			//
-			previousRooms[currentRoomIndex] = {
-				isPilotConnected: isPilotConnected,
-				isPassengerConnected: isPassengerConnected,
+			// create a switch case depending on if the user is trying to connect or disconnect from a room
+			switch (action) {
+				case 'CONNECT':
+					previousRooms[currentRoomIndex] = {
+						isPilotConnected: isPilotConnected,
+						isPassengerConnected: isPassengerConnected,
+					}
+					break
+				case 'DISCONNECT':
+					previousRooms[currentRoomIndex] = {
+						isPilotConnected: !isPilotConnected,
+						isPassengerConnected: !isPassengerConnected,
+					}
+					break
+				default:
+					break
 			}
+
 			console.log('presence data:', previousRooms)
 			//
-			return previousRooms
+			return [...previousRooms]
 		})
-
-        console.log('rooms after set:', rooms)
 	}
 
 	// detect if the user is using an XR device vs. using a "normal" device
@@ -114,20 +128,20 @@ export default function Rooms() {
 			const members = Object.values(response.members)
 			console.log('initial members after subscription succeeded', members)
 			members.forEach((member) => {
-				setPresenceData(member.type, member.roomId)
+				setPresenceData(member.type, member.roomId, 'CONNECT')
 			})
 		})
 
 		// when a new member joins the chat
 		presenceChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
 			console.log('member added', response)
-			setPresenceData(response.info.type, response.info.roomId)
+			setPresenceData(response.info.type, response.info.roomId, 'CONNECT')
 		})
 
 		// when a member leaves the chat
 		presenceChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
 			console.log('member removed', response)
-			setPresenceData(response.info.type, response.info.roomId)
+			setPresenceData(response.info.type, response.info.roomId, 'DISCONNECT')
 		})
 
 		// unsubscribe from this channel upon leaving the page to ensure multiple connections don't occur for the same client
