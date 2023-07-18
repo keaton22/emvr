@@ -14,6 +14,7 @@ interface Props {
 	roomId: string
 	isLeftOscillation: boolean
 	oscillationDuration: number
+	isPaused: boolean
 }
 
 interface GamepadHapticActuatorDefinition {
@@ -72,8 +73,8 @@ export default function MotionControllers(props: Props) {
 	// listen for updates to 'isLeftOscillation' to know when
 	// it's time to switch between left and right motion controller haptics
 	useEffect(() => {
-		// only activate the haptics if this stimuli is not disabled
-		if (!options.isDisabled) {
+		// only activate the haptics if this stimuli is not disabled or paused
+		if (!options.isDisabled && !props.isPaused) {
 			// activate the haptics (but invert them so they better
 			// synchronize with the "bounce" of the visual stimuli)
 			activateHaptics(
@@ -82,12 +83,12 @@ export default function MotionControllers(props: Props) {
 				getNumericHapticIntensity(options.intensity)
 			)
 		}
-	}, [props.isLeftOscillation])
+	}, [props.isLeftOscillation, props.isPaused])
 
 	// activate the haptics for a particular motion controller
 	function activateHaptics(isLeftOscillation: boolean, duration: number, intensity: number) {
-		// only activate the haptics if this stimuli is not disabled
-		if (!options.isDisabled) {
+		// only activate the haptics if this stimuli is not disabled or paused
+		if (!options.isDisabled && !props.isPaused) {
 			// select the left or right motion controller
 			const xrController: XRController | undefined = isLeftOscillation ? leftXrController : rightXrController
 

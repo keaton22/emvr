@@ -5,12 +5,15 @@ import { useParams } from 'next/navigation'
 import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
-import SpeedSlider from './SpeedSlider'
+import SpeedControlPanel from './SpeedControlPanel'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { MessageDefinition } from '~/definitions/pusherApi/message'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
 	const params = useParams() as Record<string, string>
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
@@ -30,12 +33,26 @@ export default function PilotHome() {
 
 		// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
 		presenceChannel.bind('pusher:subscription_succeeded', () => {
+			if (params.roomId === undefined) {
+                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
+			}
+
 			setIsConnected(true)
+			const pilotChannel = pusherClient.subscribe(params.roomId)
+
+			// listen for updates to pause events
+			pilotChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+				setIsPaused(message.payload.data.isPaused)
+			})
 		})
 
 		// unsubscribe from the presence channel when you leave or disconnect from the page
 		return () => {
+			if (params.roomId === undefined) {
+                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
+			}
 			pusherClient.unsubscribe(`presence-occupancy`)
+			pusherClient.unsubscribe(params.roomId)
 		}
 	}, [params.roomId])
 
@@ -52,6 +69,7 @@ export default function PilotHome() {
 			<div>
 				<VisualControlPanel
 					roomId={params.roomId}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
@@ -59,6 +77,7 @@ export default function PilotHome() {
 			<div>
 				<AudioControlPanel
 					roomId={params.roomId}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
@@ -66,12 +85,13 @@ export default function PilotHome() {
 			<div>
 				<HapticControlPanel
 					roomId={params.roomId}
+					isPaused={isPaused}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}
 				/>
 			</div>
 			<div>
-				<SpeedSlider
+				<SpeedControlPanel
 					roomId={params.roomId}
 					isConnected={isConnected}
 					isInitialRender={isInitialRender}

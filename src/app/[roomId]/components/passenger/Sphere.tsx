@@ -9,6 +9,7 @@ interface Props {
 	position: SpringValue<THREE.Vector3> | null
 	isLeftOscillation: boolean
 	oscillationDuration: number
+	isPaused: boolean
 }
 
 export default function Sphere(props: Props) {
@@ -58,18 +59,18 @@ export default function Sphere(props: Props) {
 	useEffect(() => {
 		// show or hide the sphere (by changing its scale)
 		setScaleSpring.start({
-			scale: options.isDisabled ? hiddenScale : visibleScale,
+			scale: options.isDisabled || props.isPaused ? hiddenScale : visibleScale,
 		})
-	}, [options.isDisabled])
+	}, [options.isDisabled, props.isPaused])
 
 	// listen for updates to 'isLeftOscillation' to know when
 	// it's time to move the sphere left or right
 	useEffect(() => {
-		// only move the sphere if this stimuli is not disabled
-		if (!options.isDisabled) {
+		// only move the sphere if this stimuli is not disabled or paused
+		if (!options.isDisabled && !props.isPaused) {
 			moveSphere(props.isLeftOscillation, props.oscillationDuration)
 		}
-	}, [props.isLeftOscillation])
+	}, [props.isLeftOscillation, props.isPaused])
 
 	// tell the sphere to animate to the left or to the right
 	function moveSphere(isLeftOscillation: boolean, duration: number) {

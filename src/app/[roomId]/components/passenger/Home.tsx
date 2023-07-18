@@ -17,6 +17,7 @@ export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
@@ -51,13 +52,10 @@ export default function PassengerHome() {
 			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
 			// listen for updates to 'speed' stimuli
 			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-                const incomingSpeedOptions = message.payload.data
-                setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
-            })
-		})
-
-		presenceChannel.bind('pusher:subscription_error', () => {
-			console.log('subscription error!!')
+				const incomingSpeedOptions = message.payload.data
+				setIsPaused(message.payload.data.isPaused)
+				setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+			})
 		})
 
 		// unsubscribe from the presence channel when you leave or disconnect from the page
@@ -95,6 +93,7 @@ export default function PassengerHome() {
 							isImmersionStarted={isImmersionStarted}
 							isLeftOscillation={isLeftOscillation}
 							roomId={params.roomId}
+							isPaused={isPaused}
 						/>
 					) : null}
 					<Sphere
@@ -102,11 +101,13 @@ export default function PassengerHome() {
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
+						isPaused={isPaused}
 					/>
 					<MotionControllers
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
+						isPaused={isPaused}
 					/>
 					<Environment
 						background={true}

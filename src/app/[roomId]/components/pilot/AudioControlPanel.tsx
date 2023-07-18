@@ -10,7 +10,8 @@ import SmoothSlider from '~/components/stimuli/SmoothSlider'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
-    isInitialRender: MutableRefObject<boolean>
+	isPaused: boolean
+	isInitialRender: MutableRefObject<boolean>
 }
 
 export default function AudioControlPanel(props: Props) {
@@ -35,37 +36,38 @@ export default function AudioControlPanel(props: Props) {
 			}
 			// if the connection to the room is not established
 			if (!props.isConnected) {
-                throw new Error(`client is not connected to the room yet`)
-			} 
-            // otherwise, create a pusher message to send to the passenger whenever the settings are changed
-            const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-                sender: 'PILOT',
-                recipient: 'SERVER',
-                action: 'REQUEST',
-                payload: {
-                    stimuliKey: AudioKey,
-                    roomId: props.roomId,
-                    data: {
-                        ...defaultAudioDefinition,
-                        isDisabled: isDisabled,
-                        volume: debouncedVolume,
-                    },
-                },
-            }
-            // call the stimuliHandler in the `actions` directory to make a POST request
-            stimuliHandler(audioPusherMessage).catch((error) => {
-                console.error(`error in sending stimuli message`, error)
-            })
+				throw new Error(`client is not connected to the room yet`)
+			}
+			// otherwise, create a pusher message to send to the passenger whenever the settings are changed
+			const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'REQUEST',
+				payload: {
+					stimuliKey: AudioKey,
+					roomId: props.roomId,
+					data: {
+						...defaultAudioDefinition,
+						isDisabled: isDisabled,
+						volume: debouncedVolume,
+					},
+				},
+			}
+			// call the stimuliHandler in the `actions` directory to make a POST request
+			stimuliHandler(audioPusherMessage).catch((error) => {
+				console.error(`error in sending stimuli message`, error)
+			})
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId, props.isInitialRender])
+	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
 
 	return (
 		<div>
 			<ControlPanel
 				name={'AUDIO'}
 				isToggleSelected={!isDisabled}
+				isTogglePaused={props.isPaused}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SmoothSlider
@@ -74,7 +76,7 @@ export default function AudioControlPanel(props: Props) {
 						aria-label="volume"
 						value={volume}
 						onChange={(value) => handleVolumeChange(value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || props.isPaused}
 					/>,
 				]}
 			/>

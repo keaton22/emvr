@@ -29,8 +29,13 @@ export default function Toggle(props: ToggleDefintion) {
 					<div
 						className={`h-full w-full rounded-full ${
 							state.isSelected
-								? 'bg-primary-green-active shadow-toggle-active'
-								: 'shadow-toggle-inactive bg-gray-300 '
+								? props.isPaused
+									? // if the toggle is selected and paused then deactive the toggle
+									  'bg-gray-300 shadow-toggle-inactive '
+									: // if the toggle is selected and not paused then activate the toggle
+									  'bg-primary-green-active shadow-toggle-active'
+								: // if the toggle is not selected and not paused then deactivate the toggle
+								  'bg-gray-300 shadow-toggle-inactive '
 						} `}
 					></div>
 					{/* end Track */}

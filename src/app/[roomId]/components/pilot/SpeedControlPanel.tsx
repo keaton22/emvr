@@ -5,19 +5,25 @@ import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definiti
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
+import { PauseIcon, UnpauseIcon } from '~/components/stimuli/PauseButton'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
-    isInitialRender: MutableRefObject<boolean>
+	isInitialRender: MutableRefObject<boolean>
 }
 
-export default function SpeedSlider(props: Props) {
+export default function SpeedControlPanel(props: Props) {
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const debouncedSpeed = useDebounce(speed, 200)
 
 	function handleSpeedChange(value: number) {
 		setSpeed(value)
+	}
+
+	function handlePauseEvent(isPaused: boolean) {
+		setIsPaused(!isPaused)
 	}
 
 	useEffect(() => {
@@ -40,6 +46,7 @@ export default function SpeedSlider(props: Props) {
 					data: {
 						...defaultSpeedDefinition,
 						isDisabled: defaultSpeedDefinition.isDisabled,
+						isPaused: isPaused,
 						speed: debouncedSpeed,
 					},
 				},
@@ -50,18 +57,30 @@ export default function SpeedSlider(props: Props) {
 		} else {
 			props.isInitialRender.current = false
 		}
-	}, [debouncedSpeed, props.roomId, props.isConnected, props.isInitialRender])
+	}, [debouncedSpeed, isPaused, props.roomId, props.isConnected, props.isInitialRender])
 
 	return (
 		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
-			<span className="normal-case">SPEED</span>
-			<SmoothSlider
-				name="speed"
-				key={'SPEED'}
-				aria-label="speed"
-				value={speed}
-				onChange={(value) => handleSpeedChange(value)}
-			/>
+			<span className="">SPEED</span>
+			<div className="grid w-80 grid-cols-6 flex-col items-center justify-between font-poppins">
+				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
+					<button
+						onClick={() => handlePauseEvent(isPaused)}
+						className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
+					>
+						{isPaused ? PauseIcon : UnpauseIcon}
+					</button>
+				</div>
+				<div className="col-span-4 flex flex-col">
+					<SmoothSlider
+						name="speed"
+						key={'SPEED'}
+						aria-label="speed"
+						value={speed}
+						onChange={(value) => handleSpeedChange(value)}
+					/>
+				</div>
+			</div>
 		</div>
 	)
 }

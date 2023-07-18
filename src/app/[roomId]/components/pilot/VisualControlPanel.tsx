@@ -16,7 +16,8 @@ import SteppedSlider from '~/components/stimuli/SteppedSlider'
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
-    isInitialRender: MutableRefObject<boolean>
+	isInitialRender: MutableRefObject<boolean>
+	isPaused: boolean
 }
 
 export default function VisualControlPanel(props: Props) {
@@ -76,6 +77,7 @@ export default function VisualControlPanel(props: Props) {
 		<ControlPanel
 			name={VisualKey}
 			isToggleSelected={!isDisabled}
+			isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
 				<SteppedSlider
@@ -85,7 +87,7 @@ export default function VisualControlPanel(props: Props) {
 					value={ColorOptionIndex}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-					isDisabled={isDisabled}
+					isDisabled={isDisabled || props.isPaused}
 				/>,
 			]}
 		/>
