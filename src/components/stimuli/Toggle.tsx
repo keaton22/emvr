@@ -33,7 +33,7 @@ export default function Toggle(props: ToggleDefintion) {
 									? // if the toggle is selected and paused then deactive the toggle
 									  'bg-gray-300 shadow-toggle-inactive '
 									: // if the toggle is selected and not paused then activate the toggle
-									  'bg-primary-green-active shadow-toggle-active'
+									  'bg-emvr-green-200 shadow-toggle-active'
 								: // if the toggle is not selected and not paused then deactivate the toggle
 								  'bg-gray-300 shadow-toggle-inactive '
 						} `}
