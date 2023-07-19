@@ -1,5 +1,7 @@
 import '~/app/global.css'
+import Image from 'next/image'
 import { Poppins } from 'next/font/google'
+import bgImage from '~/../public/images/bg_lines.svg'
 
 export const metadata = {
 	title: {
@@ -20,11 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 	return (
 		<html
 			lang="en"
-			className={`${poppins.variable}`}
+			className={`h-full ${poppins.variable} `}
 		>
-			<body className="px-8 py-12 md:px-24">
-				<div className="mx-auto max-w-6xl">{children}</div>
-			</body>
+			<body className="min-h-screen">{children}</body>
 		</html>
 	)
 }

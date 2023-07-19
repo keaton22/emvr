@@ -61,7 +61,7 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 						className={`h-full rounded-full ${
 							state.isDisabled
 								? 'bg-gray-400 shadow-progress-inactive'
-								: 'bg-primary-green-active shadow-progress-active'
+								: 'bg-emvr-green-200 shadow-progress-active'
 						}`}
 						/**
 						 * Putting this in a ternary expression fixes the error, but is having this set to auto a problem?

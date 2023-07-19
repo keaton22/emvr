@@ -80,7 +80,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 						className={`h-full rounded-full ${
 							state.isDisabled
 								? 'bg-gray-400 shadow-progress-inactive'
-								: 'bg-primary-green-active shadow-progress-active'
+								: 'bg-emvr-green-200 shadow-progress-active'
 						}`}
 						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : '0' }}
 					></div>

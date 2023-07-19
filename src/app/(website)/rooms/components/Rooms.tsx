@@ -151,7 +151,7 @@ export default function Rooms() {
 	}, [])
 
 	return (
-		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
+		<div className="grid grid-rows-4 justify-items-center gap-8 md:grid-cols-2 md:grid-rows-2 lg:max-w-[1200px] lg:grid-cols-4 lg:grid-rows-1 lg:gap-5">
 			{rooms.length > 0
 				? // if the channels array isn't empty, list the channel 'occupancy' in that array in the UI
 				  rooms.map((room, index) => {
