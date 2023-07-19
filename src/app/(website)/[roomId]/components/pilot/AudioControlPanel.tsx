@@ -4,7 +4,7 @@ import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definiti
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils'
-import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import ControlPanel from '~/app/(website)/[roomId]/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
 
 interface Props {

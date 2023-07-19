@@ -9,7 +9,7 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useEffect, useState, MutableRefObject } from 'react'
 import { useDebounce } from 'usehooks-ts'
-import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
+import ControlPanel from '~/app/(website)/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
 import { stimuliHandler } from '~/utils'
 
