@@ -1,0 +1,20 @@
+[
+	{
+		"id": "virtualReality",
+		"imageUrl": "/public/images/virtual-reality.png",
+		"title": "Virtual Reality",
+		"body": "Research shows that managed exposure therapy in VR can offer significant help to people experiencing post-traumatic stress and create meaningful relief from severe effects and symptoms"
+	},
+	{
+		"id": "immersiveTherapy",
+		"imageUrl": "/public/images/immersive-therapy.png",
+		"title": "Immersive Therapy",
+		"body": "emVR facilitates EMDR therapy sessions in VR via the web which offers an innovative and effective way to participate in immersive tele-health sessions and remote EMDR experiences"
+	},
+	{
+		"id": "engagingAdaptable",
+		"imageUrl": "/public/images/accesible-platform.png",
+		"title": "Accesible Platform",
+		"body": "Our platform is accessible from any VR headset with an internet connection. Using the web to engage in remote tele-health removes many of the barriers to accessing immersive therapy"
+	}
+]
