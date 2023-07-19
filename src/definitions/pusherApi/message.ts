@@ -7,14 +7,15 @@ import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/hap
 import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 
 // TYPES
-export type NounDefinition = 'PILOT' | 'SERVER' | 'PASSENGER'
+export type ClientNounDefinition = 'PILOT' | 'PASSENGER' | 'USER' | string
+export type SenderNounDefinition = ClientNounDefinition | 'SERVER' | 'ALL_CLIENTS'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
-export type ConnectionVerbDefinition = 'CONNECT' | 'DISCONNECT' | DefaultVerbsDefinition
-export type RoomVerbDefinition = 'LIST' | DefaultVerbsDefinition
+export type ConnectionVerbDefinition = 'CONNECT' | DefaultVerbsDefinition
+export type OccupancyVerbDefinition = 'LIST' | DefaultVerbsDefinition
 export interface MessageDefinition<MessageKey> {
-	sender: NounDefinition
-	recipient: NounDefinition
+	sender: SenderNounDefinition
+	recipient: SenderNounDefinition
 	// if this is a message related to 'stimuli'
 	action: MessageKey extends StimuliKeyDefinition
 		? // only allow 'stimuli' verbs
@@ -23,11 +24,11 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends ConnectionKeyDefinition
 		? // only allow 'connection' verbs
 		  ConnectionVerbDefinition
-		: // if this is a message related to the occupancy of the 'rooms'
+		: // if this is a message related to the room's occupancy
 		MessageKey extends OccupancyKeyDefinition
-		? // only allow 'room' verbs
-		  RoomVerbDefinition
-		: // else throw an error
+		? // only allow 'occupancy' verbs
+		  OccupancyVerbDefinition
+		: // else show a type error
 		  never
 	// if this is a message related to 'stimuli'
 	payload: MessageKey extends StimuliKeyDefinition
@@ -37,15 +38,16 @@ export interface MessageDefinition<MessageKey> {
 		MessageKey extends ConnectionKeyDefinition
 		? // force the payload to a 'connection' payload
 		  ConnectionPayloadDefinition
-		: // if this is a message related to the occupancy of the 'rooms'
+		: // if this is a message related to the room's occupancy
 		MessageKey extends OccupancyKeyDefinition
-		? // force the payload to a 'room' payload
-		  RoomPayloadDefinition
-		: // else throw an error
+		? // force the payload to a 'occupancy' payload
+		  OccupancyPayloadDefinition
+		: // else show a type error
 		  never
 }
 interface PayloadBaseDefinition {}
 export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinition {
+	stimuliKey: StimuliKeyDefinition
 	roomId: string
 	// if this stimuli is related to 'audio'
 	data: StimuliKey extends AudioKeyDefinition
@@ -63,16 +65,18 @@ export interface StimuliPayloadDefinition<StimuliKey> extends PayloadBaseDefinit
 		StimuliKey extends SpeedKeyDefinition
 		? // force the data to adhere to the format of the SpeedDefinition
 		  SpeedDefinition
-		: // else throw an error
+		: // else show a type error
 		  never
 }
 export interface ConnectionPayloadDefinition extends PayloadBaseDefinition {
+	status?: number
 	roomId: string
+	clientId: string
 }
-export interface RoomPayloadDefinition extends PayloadBaseDefinition {
-	// make this property optional so the client can omit it when requesting 'room' data
-	// but the server can include it when passing the 'room' data back down to the client
-	rooms: OccupancyDefinition[]
+export interface OccupancyPayloadDefinition extends PayloadBaseDefinition {
+	// make this property optional so the client can omit it when requesting 'occupancy' data
+	// but the server can include it when passing the 'occupancy' data back down to the client
+	occupancy: OccupancyDefinition[]
 }
 
 // DEFAULTS

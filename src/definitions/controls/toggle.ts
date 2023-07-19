@@ -3,11 +3,12 @@ import { AriaSwitchProps } from 'react-aria'
 
 // TYPES
 // define a union of all the properties from the React ARIA component that need to be omitted or overridden
-type OmitTheseAriaTogglePropValues = 'name' | 'aria-label' | 'isSelected'
+type OmitTheseAriaTogglePropValues = 'name' | 'aria-label' | 'isSelected' | 'isPaused'
 // import the relevant React ARIA type, but omit the properties defined above
 type CustomAriaSwitchProps = Omit<AriaSwitchProps, OmitTheseAriaTogglePropValues>
 export interface ToggleDefintion extends ControlDefinition, CustomAriaSwitchProps {
 	isSelected: boolean
+	isPaused: boolean
 	onChange: (isSelected: boolean) => void
 }
 
@@ -16,5 +17,6 @@ export const defaultToggleDefinition: ToggleDefintion = {
 	name: '',
 	'aria-label': '',
 	isSelected: false,
+	isPaused: false,
 	onChange: (isSelected = false) => {},
 }

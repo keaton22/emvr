@@ -50,11 +50,11 @@ export default function Footer() {
 							</FooterLink>
 						</li>
 						<li>
-							<FooterLink href="https://twitter.com/_aktiga">
+							<FooterLink href="https://threads.net/@_aktiga">
 								<FooterButton>
 									<Image
-										src={'/images/twitter-icon.png'}
-										height={16}
+										src={'/images/threads-icon.png'}
+										height={18}
 										width={21}
 										alt="Twitter logo"
 									/>
