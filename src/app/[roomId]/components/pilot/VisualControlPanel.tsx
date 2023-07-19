@@ -10,7 +10,7 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
 import { stimuliHandler } from '~/utils'
-import ControlPanel from '~/app/(website)/[roomId]/components/pilot/ControlPanel'
+import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
 
 interface Props {
