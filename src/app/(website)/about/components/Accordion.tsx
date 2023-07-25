@@ -1,56 +1,73 @@
 'use client'
-import * as accordion from '@zag-js/accordion'
-import { useMachine, normalizeProps } from '@zag-js/react'
-import clsx from 'clsx'
-import PanelContent from './PanelContent'
-import { emdrData, emvrData } from '../data'
-import Contact from './Contact'
+import * as accordion from '@radix-ui/react-accordion'
+import {
+	AccordionItemProps,
+	AccordionTriggerProps,
+	AccordionContentProps,
+	AccordionSingleProps,
+	AccordionMultipleProps,
+} from '@radix-ui/react-accordion'
+import { forwardRef, Ref } from 'react'
 
-const accordionStructure = [
-	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
-	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
-	{ title: 'Contact', content: <Contact /> },
-]
+type ItemRef = Ref<HTMLDivElement> | undefined
+type TriggerRef = Ref<HTMLButtonElement> | undefined
 
 export default function Accordion() {
-	const [state, send] = useMachine(accordion.machine({ id: '1', collapsible: true }))
-	const api = accordion.connect(state, send, normalizeProps)
-
 	return (
-		<div
-			{...api.rootProps}
-			className="flex flex-col gap-4"
+		<accordion.Root
+			type={'single'}
+			defaultValue="item-1"
+			collapsible
 		>
-			{accordionStructure.map((item) => {
-				const { isOpen } = api.getItemState({ value: item.title })
+			<AccordionItem value="item-1">
+				<AccordionTrigger>Is it accessible?</AccordionTrigger>
+				<AccordionContent>Yes. It adheres to the WAI-ARIA design pattern.</AccordionContent>
+			</AccordionItem>
 
-				const buttonStyles = clsx(
-					'text-emvr-gray-400 font-poppins bg-emvr-gray-100 hover:bg-emvr-gray-50 transition-colors relative w-full rounded-full px-6 py-4 text-xl font-semibold uppercase tracking-widest focus-within:outline-none',
-					isOpen ? 'shadow-emvr-inner-shadow' : 'shadow-emvr-box-shadow'
-				)
-				return (
-					<div
-						key={item.title}
-						{...api.getItemProps({ value: item.title })}
-						className="accordion-child flex flex-col gap-4"
-					>
-						<h3 className="relative">
-							<button
-								{...api.getTriggerProps({ value: item.title })}
-								className={buttonStyles}
-							>
-								{item.title}
-								<span className="absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400">
-									{isOpen ? '-' : '+'}
-								</span>
-							</button>
-						</h3>
-						<div {...api.getContentProps({ value: item.title })}>
-							<div>{item.content}</div>
-						</div>
-					</div>
-				)
-			})}
-		</div>
+			<AccordionItem value="item-2">
+				<AccordionTrigger>Is it unstyled?</AccordionTrigger>
+				<AccordionContent>
+					Yes. It's unstyled by default, giving you freedom over the look and feel.
+				</AccordionContent>
+			</AccordionItem>
+
+			<AccordionItem value="item-3">
+				<AccordionTrigger>Can it be animated?</AccordionTrigger>
+				<AccordionContent>Yes! You can animate the Accordion with CSS or JavaScript.</AccordionContent>
+			</AccordionItem>
+		</accordion.Root>
 	)
 }
+
+const AccordionItem = forwardRef(({ children, className, ...props }: AccordionItemProps, forwardedRef: ItemRef) => (
+	<accordion.Item
+		{...props}
+		ref={forwardedRef}
+	>
+		{children}
+	</accordion.Item>
+))
+
+const AccordionTrigger = forwardRef(
+	({ children, className, ...props }: AccordionTriggerProps, forwardedRef: TriggerRef) => (
+		<accordion.Header className="flex">
+			<accordion.Trigger
+				{...props}
+				ref={forwardedRef}
+			>
+				{children}
+			</accordion.Trigger>
+		</accordion.Header>
+	)
+)
+
+const AccordionContent = forwardRef(
+	({ children, className, ...props }: AccordionContentProps, forwardedRef: ItemRef) => (
+		<accordion.Content
+			{...props}
+			ref={forwardedRef}
+		>
+			<div>{children}</div>
+		</accordion.Content>
+	)
+)
