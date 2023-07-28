@@ -1,16 +1,20 @@
 'use client'
 import * as accordion from '@radix-ui/react-accordion'
-import {
-	AccordionItemProps,
-	AccordionTriggerProps,
-	AccordionContentProps,
-	AccordionSingleProps,
-	AccordionMultipleProps,
-} from '@radix-ui/react-accordion'
+import { AccordionItemProps, AccordionTriggerProps, AccordionContentProps } from '@radix-ui/react-accordion'
 import { forwardRef, Ref } from 'react'
+import PanelContent from './PanelContent'
+import { emdrData, emvrData } from '../data'
+import Contact from './Contact'
+import clsx from 'clsx'
 
 type ItemRef = Ref<HTMLDivElement> | undefined
 type TriggerRef = Ref<HTMLButtonElement> | undefined
+
+const accordionStructure = [
+	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
+	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
+	{ title: 'Contact', content: <Contact /> },
+]
 
 export default function Accordion() {
 	return (
@@ -19,22 +23,14 @@ export default function Accordion() {
 			defaultValue="item-1"
 			collapsible
 		>
-			<AccordionItem value="item-1">
-				<AccordionTrigger>Is it accessible?</AccordionTrigger>
-				<AccordionContent>Yes. It adheres to the WAI-ARIA design pattern.</AccordionContent>
-			</AccordionItem>
-
-			<AccordionItem value="item-2">
-				<AccordionTrigger>Is it unstyled?</AccordionTrigger>
-				<AccordionContent>
-					Yes. It's unstyled by default, giving you freedom over the look and feel.
-				</AccordionContent>
-			</AccordionItem>
-
-			<AccordionItem value="item-3">
-				<AccordionTrigger>Can it be animated?</AccordionTrigger>
-				<AccordionContent>Yes! You can animate the Accordion with CSS or JavaScript.</AccordionContent>
-			</AccordionItem>
+			{accordionStructure.map((item, index) => {
+				return (
+					<AccordionItem value={`item-${index + 1}`}>
+						<AccordionTrigger>{item.title}</AccordionTrigger>
+						<AccordionContent>{item.content}</AccordionContent>
+					</AccordionItem>
+				)
+			})}
 		</accordion.Root>
 	)
 }
@@ -43,6 +39,7 @@ const AccordionItem = forwardRef(({ children, className, ...props }: AccordionIt
 	<accordion.Item
 		{...props}
 		ref={forwardedRef}
+		className=""
 	>
 		{children}
 	</accordion.Item>
@@ -54,8 +51,15 @@ const AccordionTrigger = forwardRef(
 			<accordion.Trigger
 				{...props}
 				ref={forwardedRef}
+				className="group relative mb-4 w-full rounded-full bg-emvr-gray-100 px-6 py-4 font-poppins text-xl font-semibold uppercase tracking-widest text-emvr-gray-400 shadow-emvr-box-shadow transition-colors focus-within:outline-none hover:bg-emvr-gray-50 data-[state=open]:shadow-emvr-inner-shadow"
 			>
 				{children}
+				<span className="trasition-all absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400 duration-1000 group-data-[state=open]:hidden">
+					+
+				</span>
+				<span className="trasition-all absolute right-0 top-1/2 mr-6 hidden -translate-y-2/4 text-2xl font-bold text-emvr-green-400 duration-1000 group-data-[state=open]:block">
+					-
+				</span>
 			</accordion.Trigger>
 		</accordion.Header>
 	)
@@ -66,6 +70,7 @@ const AccordionContent = forwardRef(
 		<accordion.Content
 			{...props}
 			ref={forwardedRef}
+			className="mb-4"
 		>
 			<div>{children}</div>
 		</accordion.Content>
