@@ -10,6 +10,7 @@ export interface RoomCardDefinition {
 	roomUrl: string
 	alt: string
 	occupancy: RoomOccupancyDefinition
+	isDisabled: boolean
 }
 
 export interface RoomIndicatorDefinition {
@@ -28,6 +29,7 @@ export const defaultRoomCardDefinition: RoomCardDefinition = {
 	roomUrl: '',
 	alt: '',
 	occupancy: defaultRoomOccupancyDefinition,
+	isDisabled: false,
 }
 
 export const defaultRoomIndicatorDefinition: RoomIndicatorDefinition = {

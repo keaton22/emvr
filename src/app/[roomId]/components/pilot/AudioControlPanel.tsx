@@ -1,19 +1,20 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
-import { AudioKey, AudioKeyDefinition, AudioDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
+import { useEffect, useState, MutableRefObject } from 'react'
+import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils/stimuli'
+import { stimuliHandler } from '~/utils'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
-import SmoothSlider from '~/components-oe/SmoothSlider'
+import SmoothSlider from '~/components/stimuli/SmoothSlider'
 
 interface Props {
 	roomId: string | undefined
 	isConnected: boolean
+	isPaused: boolean
+	isInitialRender: MutableRefObject<boolean>
 }
 
 export default function AudioControlPanel(props: Props) {
-	const isInitialRender = useRef(true)
 	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
@@ -29,36 +30,35 @@ export default function AudioControlPanel(props: Props) {
 	}
 	// when any 'settings' are changed
 	useEffect(() => {
-		if (!isInitialRender.current) {
+		if (!props.isInitialRender.current) {
 			if (props.roomId === undefined) {
-				console.error("The roomId is invalid (it is currently 'undefined' but needs to be a string)!")
-			} else {
-				// if the connection to the room is established
-				if (props.isConnected) {
-					const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
-						sender: 'PILOT',
-						recipient: 'SERVER',
-						action: 'REQUEST',
-						payload: {
-							stimuliKey: AudioKey,
-							roomId: props.roomId,
-							data: {
-								...defaultAudioDefinition,
-								isDisabled: isDisabled,
-								volume: debouncedVolume,
-							},
-						},
-					}
-					// call the stimuliHandler in the `actions` directory to make a POST request
-					stimuliHandler(audioPusherMessage).catch((error) => {
-						console.error(`error in sending stimuli message: ${error}`)
-					})
-				} else {
-					console.error('client isnt connected to the room yet')
-				}
+				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
 			}
+			// if the connection to the room is not established
+			if (!props.isConnected) {
+				throw new Error(`client is not connected to the room yet`)
+			}
+			// otherwise, create a pusher message to send to the passenger whenever the settings are changed
+			const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+				sender: 'PILOT',
+				recipient: 'SERVER',
+				action: 'REQUEST',
+				payload: {
+					stimuliKey: AudioKey,
+					roomId: props.roomId,
+					data: {
+						...defaultAudioDefinition,
+						isDisabled: isDisabled,
+						volume: debouncedVolume,
+					},
+				},
+			}
+			// call the stimuliHandler in the `actions` directory to make a POST request
+			stimuliHandler(audioPusherMessage).catch((error) => {
+				console.error(`error in sending stimuli message`, error)
+			})
 		} else {
-			isInitialRender.current = false
+			props.isInitialRender.current = false
 		}
 	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
 
@@ -67,15 +67,16 @@ export default function AudioControlPanel(props: Props) {
 			<ControlPanel
 				name={'AUDIO'}
 				isToggleSelected={!isDisabled}
+				isTogglePaused={props.isPaused}
 				onIsToggledChanged={handleIsToggledChange}
 				settings={[
 					<SmoothSlider
 						name="volume"
-                        key={'VOLUME'}
+						key={'VOLUME'}
 						aria-label="volume"
 						value={volume}
 						onChange={(value) => handleVolumeChange(value)}
-						isDisabled={isDisabled}
+						isDisabled={isDisabled || props.isPaused}
 					/>,
 				]}
 			/>

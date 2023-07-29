@@ -1,61 +1,83 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
+import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
-import VisualControllers from './Sphere'
+import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
-import { useParams } from 'next/navigation'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { PresenceChannel } from 'pusher-js'
-import PusherClient from 'pusher-js'
+import PusherClient, { PresenceChannel } from 'pusher-js'
+import { calculateDuration } from '~/utils'
+import { useInterval } from 'usehooks-ts'
 
 export default function PassengerHome() {
-	const isInitialRender = useRef(true)
-	// ! How to fix this?
-	const { roomId }: any = useParams()
+	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [speedOptions, setSpeedOptions] = useState<SpeedDefinition>(defaultSpeedDefinition)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
+	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
+	const maxDuration = 3000
+	const [oscillationDuration, setOscillationDuration] = useState<number>(
+		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
+	)
+	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
 
+	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
-		if (roomId === undefined) {
-			console.warn("The 'roomId' in the URL query parameters is missing or is not a valid string")
-		} else {
-			// initialize a new pusher client instance with the params updated to the user type PASSENGER
-			const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-				cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-				forceTLS: true,
-				enabledTransports: ['ws'],
-				authEndpoint: `api/pusher/auth`,
-				auth: { params: { sender: 'PASSENGER', roomId: roomId, action: 'CONNECT', recipient: 'SERVER' } },
-			})
-
-			// subscribe to the presence channel via 'api/pusher/auth'
-			const presenceChannel = pusherClient.subscribe('presence-' + roomId) as PresenceChannel
-			const passengerChannel = pusherClient.subscribe(roomId)
-			// if the authorization succeeds, set the state of connection to true so that the client can view the page and receive messages
-			presenceChannel.bind('pusher:subscription_succeeded', () => {
-				// open up the room because the connection was authorized
-				setIsConnected(true)
-				// listen for updates to 'speed' stimuli
-				passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-					setSpeedOptions(message.payload.data)
-				})
-			})
-
-			// unsubscribe from the presence channel when you leave or disconnect from the page
-			return () => {
-				pusherClient.unsubscribe('presence-' + roomId)
-				pusherClient.unsubscribe(roomId)
-			}
+		if (params.roomId === undefined) {
+			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
-	}, [roomId])
+		// otherwise, initialize a new pusher client instance with the params updated to the user type PASSENGER
+		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+			forceTLS: true,
+			enabledTransports: ['ws'],
+			authEndpoint: `api/pusher/auth`,
+			auth: { params: { sender: 'PASSENGER', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
+		})
+
+		// subscribe to the presence channel via 'api/pusher/auth'
+		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
+
+		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
+		presenceChannel.bind('pusher:subscription_succeeded', () => {
+			if (params.roomId === undefined) {
+				throw new Error('')
+			}
+			// open up the room because the connection was authorized
+			setIsConnected(true)
+			// subscribe to the specified channel designated by the roomId to receive stimuli messages
+			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
+			// listen for updates to 'speed' stimuli
+			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
+				const incomingSpeedOptions = message.payload.data
+				setIsPaused(message.payload.data.isPaused)
+				setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+			})
+		})
+
+		// unsubscribe from the presence channel when you leave or disconnect from the page
+		return () => {
+			if (params.roomId === undefined) {
+				throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
+			}
+			pusherClient.unsubscribe(`presence-occupancy`)
+			pusherClient.unsubscribe(`${params.roomId}`)
+		}
+	}, [params.roomId])
+
+	// control the pace of oscillation for all stimuli
+	useInterval(
+		() => {
+			setIsLeftOscillation((previousValue) => !previousValue)
+		},
+		isImmersionStarted ? oscillationDuration : null
+	)
 
 	// if the roomId is invalid, show the equivalent of a 404 page
-	if (roomId === undefined) {
+	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
 	} else if (!isConnected) {
 		return <h1>Your connection has not been approved! 🛑 </h1>
@@ -69,19 +91,23 @@ export default function PassengerHome() {
 					{isImmersionStarted ? (
 						<VirtualHeadphones
 							isImmersionStarted={isImmersionStarted}
-							speed={speedOptions.speed}
-							roomId={roomId}
+							isLeftOscillation={isLeftOscillation}
+							roomId={params.roomId}
+							isPaused={isPaused}
 						/>
 					) : null}
-					<VisualControllers
+					<Sphere
 						position={null}
-						speed={speedOptions.speed}
-						isInitialRender={isInitialRender}
-						roomId={roomId}
+						isLeftOscillation={isLeftOscillation}
+						oscillationDuration={oscillationDuration}
+						roomId={params.roomId}
+						isPaused={isPaused}
 					/>
 					<MotionControllers
-						speed={speedOptions.speed}
-						roomId={roomId}
+						isLeftOscillation={isLeftOscillation}
+						oscillationDuration={oscillationDuration}
+						roomId={params.roomId}
+						isPaused={isPaused}
 					/>
 					<Environment
 						background={true}

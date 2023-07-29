@@ -1,7 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import { useToggleState } from 'react-stately'
-import { useFocusRing, useSwitch, VisuallyHidden, SSRProvider } from 'react-aria'
+import { useFocusRing, useSwitch, VisuallyHidden } from 'react-aria'
 import { ToggleDefintion } from '~/definitions/controls/toggle'
 
 export default function Toggle(props: ToggleDefintion) {
@@ -29,8 +29,13 @@ export default function Toggle(props: ToggleDefintion) {
 					<div
 						className={`h-full w-full rounded-full ${
 							state.isSelected
-								? 'bg-primary-green-active shadow-toggle-active'
-								: 'shadow-toggle-inactive bg-gray-300 '
+								? props.isPaused
+									? // if the toggle is selected and paused then deactive the toggle
+									  'bg-gray-300 shadow-toggle-inactive '
+									: // if the toggle is selected and not paused then activate the toggle
+									  'bg-emvr-green-200 shadow-toggle-active'
+								: // if the toggle is not selected and not paused then deactivate the toggle
+								  'bg-gray-300 shadow-toggle-inactive '
 						} `}
 					></div>
 					{/* end Track */}

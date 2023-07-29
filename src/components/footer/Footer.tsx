@@ -5,7 +5,7 @@ import FooterButton from './FooterButton'
 
 export default function Footer() {
 	return (
-		<footer className="mt-28">
+		<div className="w-full">
 			<hr className="h-1.5 rounded-full bg-emvr-gray-100" />
 			{/* footer container */}
 			<div className="mt-3.5 flex flex-row-reverse items-center justify-between md:flex-row md:justify-end md:gap-10">
@@ -50,11 +50,11 @@ export default function Footer() {
 							</FooterLink>
 						</li>
 						<li>
-							<FooterLink href="https://twitter.com/_aktiga">
+							<FooterLink href="https://threads.net/@_aktiga">
 								<FooterButton>
 									<Image
-										src={'/images/twitter-icon.png'}
-										height={16}
+										src={'/images/threads-icon.png'}
+										height={18}
 										width={21}
 										alt="Twitter logo"
 									/>
@@ -79,6 +79,6 @@ export default function Footer() {
 
 				{/* end footer container */}
 			</div>
-		</footer>
+		</div>
 	)
 }

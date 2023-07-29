@@ -3,18 +3,19 @@ import { useSliderState } from 'react-stately'
 import { mergeProps, useFocusRing, useNumberFormatter, useSlider, useSliderThumb, VisuallyHidden } from 'react-aria'
 import { useRef } from 'react'
 import {
-	defaultPrivateSmoothSliderDefinition,
-	PrivateSmoothSliderDefinition,
-	PublicSmoothSliderDefinition,
-} from '~/definitions/controls/smoothSlider'
+	defaultPrivateSteppedSliderDefinition,
+	PrivateSteppedSliderDefinition,
+	PublicSteppedSliderDefinition,
+} from '~/definitions/controls/steppedSlider'
 
-export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) {
-	// create "private props" to add additonal, pre-defined properties to the existing props
-	const privateProps: PrivateSmoothSliderDefinition = {
+export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition) {
+	const optionMaxIndex = publicProps.options.length - 1
+	// create privateProps from the publicProps
+	const privateProps: PrivateSteppedSliderDefinition = {
 		...publicProps,
-		minValue: defaultPrivateSmoothSliderDefinition.minValue,
-		maxValue: defaultPrivateSmoothSliderDefinition.maxValue,
-		step: defaultPrivateSmoothSliderDefinition.step,
+		minValue: defaultPrivateSteppedSliderDefinition.minValue,
+		maxValue: optionMaxIndex,
+		step: defaultPrivateSteppedSliderDefinition.step,
 	}
 	const trackRef = useRef(null)
 	const numberFormatter = useNumberFormatter()
@@ -31,13 +32,14 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 		state
 	)
 	const { focusProps, isFocusVisible } = useFocusRing()
+	const tickMarksId = `${privateProps['aria-label']}-${thumbIndex}-tick-marks`
 
 	return (
 		<>
 			{/* start Group */}
 			<div
 				{...groupProps}
-				className={`slider flex h-4 w-48 justify-center rounded-full bg-slate-300 ${state.orientation}`}
+				className={`slider relative flex h-4 w-48 justify-center rounded-full bg-slate-300 ${state.orientation}`}
 			>
 				{/* start Label / Output Container */}
 				{privateProps.label && (
@@ -48,11 +50,28 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 				)}
 				{/* end Label / Output Container */}
 
+				{/* start Tick Marks */}
+				<datalist
+					id={tickMarksId}
+					className="absolute left-0 right-0 mt-7 flex h-2 flex-row flex-nowrap justify-between"
+				>
+					{/* start Tick Mark */}
+					{privateProps.options.map((option, index) => (
+						<option
+							key={`${privateProps['aria-label']}-tick${index}`}
+							value={index}
+							className="block h-full min-h-full w-[.125rem] rounded-full bg-gray-300 p-0"
+						/>
+					))}
+					{/* end Tick Mark */}
+				</datalist>
+				{/* end Tick Marks */}
+
 				{/* start Track */}
 				<div
 					{...trackProps}
 					ref={trackRef}
-					className={`track shadow-progress-base absolute h-4 w-full rounded-full bg-gray-300 ${
+					className={`track absolute h-4 w-full rounded-full bg-gray-300 shadow-progress-base ${
 						state.isDisabled ? 'disabled' : ''
 					}`}
 				>
@@ -60,10 +79,10 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 					<div
 						className={`h-full rounded-full ${
 							state.isDisabled
-								? 'shadow-progress-inactive bg-gray-400'
-								: 'bg-primary-green-active shadow-progress-active'
+								? 'bg-gray-400 shadow-progress-inactive'
+								: 'bg-emvr-green-200 shadow-progress-active'
 						}`}
-						style={{ width: `${thumbProps.style?.left}` }}
+						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : '0' }}
 					></div>
 					{/* end Progress Bar */}
 
