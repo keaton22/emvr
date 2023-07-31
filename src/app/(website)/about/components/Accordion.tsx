@@ -70,7 +70,7 @@ const AccordionContent = forwardRef(
 		<accordion.Content
 			{...props}
 			ref={forwardedRef}
-			className="mb-4"
+			className="mb-4 overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown"
 		>
 			<div>{children}</div>
 		</accordion.Content>
