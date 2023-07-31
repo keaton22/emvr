@@ -1,34 +1,30 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
-import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
 import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
-import { SpaceRoomFloor } from './SpaceRoomFloor'
 import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
 import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
+import { Room03 } from './rooms/room-03/Room03'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
 	const [isConnected, setIsConnected] = useState<boolean>(false)
-
-	// 3D asset positioning
-	const pointLightPosition: [number, number, number] = [15, 15, 15]
-	const floorPosition: [number, number, number] = [0, 0, 0]
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
+	// Room options: (01[i=0]: Beach), (02[i=1]: Mountains), (03[i=2]: Space), (04[i=3]: Forest)
+	const rooms = [, , <Room03 />]
 
 	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
@@ -85,10 +81,9 @@ export default function PassengerHome() {
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
+	} else if (!isConnected) {
+		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
-	// else if (!isConnected) {
-	// 	return <h1>Your connection has not been approved! 🛑 </h1>
-	// }
 
 	return (
 		<>
@@ -116,23 +111,7 @@ export default function PassengerHome() {
 						roomId={params.roomId}
 						isPaused={isPaused}
 					/>
-					<Environment
-						background={true}
-						files={['px.png', 'nx.png', 'py.png', 'ny.png', 'pz.png', 'nz.png']}
-						path="/environments/space/"
-					/>
-					{/* <Button /> */}
-					{/* mip mapping issue with stars? */}
-					<SpaceRoomFloor position={floorPosition} />
-					<Stars
-						radius={0}
-						count={2000}
-						factor={0}
-						speed={0}
-						fade={false}
-					/>
-					<pointLight position={pointLightPosition} />
-					<ambientLight />
+					{rooms[Number(params.roomId) - 1]}
 				</XR>
 			</Canvas>
 		</>
