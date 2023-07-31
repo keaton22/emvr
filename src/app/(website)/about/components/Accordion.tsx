@@ -5,7 +5,6 @@ import { forwardRef, Ref } from 'react'
 import PanelContent from './PanelContent'
 import { emdrData, emvrData } from '../data'
 import Contact from './Contact'
-import clsx from 'clsx'
 
 type ItemRef = Ref<HTMLDivElement> | undefined
 type TriggerRef = Ref<HTMLButtonElement> | undefined
@@ -25,7 +24,10 @@ export default function Accordion() {
 		>
 			{accordionStructure.map((item, index) => {
 				return (
-					<AccordionItem value={`item-${index + 1}`}>
+					<AccordionItem
+						key={item.title}
+						value={`item-${index + 1}`}
+					>
 						<AccordionTrigger>{item.title}</AccordionTrigger>
 						<AccordionContent>{item.content}</AccordionContent>
 					</AccordionItem>
@@ -35,18 +37,25 @@ export default function Accordion() {
 	)
 }
 
-const AccordionItem = forwardRef(({ children, className, ...props }: AccordionItemProps, forwardedRef: ItemRef) => (
-	<accordion.Item
-		{...props}
-		ref={forwardedRef}
-		className=""
-	>
-		{children}
-	</accordion.Item>
-))
+const AccordionItem = forwardRef(function AccordionItem(
+	{ children, className, ...props }: AccordionItemProps,
+	forwardedRef: ItemRef
+) {
+	return (
+		<accordion.Item
+			{...props}
+			ref={forwardedRef}
+		>
+			{children}
+		</accordion.Item>
+	)
+})
 
-const AccordionTrigger = forwardRef(
-	({ children, className, ...props }: AccordionTriggerProps, forwardedRef: TriggerRef) => (
+const AccordionTrigger = forwardRef(function AccordionTrigger(
+	{ children, className, ...props }: AccordionTriggerProps,
+	forwardedRef: TriggerRef
+) {
+	return (
 		<accordion.Header className="flex">
 			<accordion.Trigger
 				{...props}
@@ -63,10 +72,13 @@ const AccordionTrigger = forwardRef(
 			</accordion.Trigger>
 		</accordion.Header>
 	)
-)
+})
 
-const AccordionContent = forwardRef(
-	({ children, className, ...props }: AccordionContentProps, forwardedRef: ItemRef) => (
+const AccordionContent = forwardRef(function AccordionContent(
+	{ children, className, ...props }: AccordionContentProps,
+	forwardedRef: ItemRef
+) {
+	return (
 		<accordion.Content
 			{...props}
 			ref={forwardedRef}
@@ -75,4 +87,4 @@ const AccordionContent = forwardRef(
 			<div>{children}</div>
 		</accordion.Content>
 	)
-)
+})
