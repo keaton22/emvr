@@ -6,7 +6,7 @@ import { SpaceRoomFloor } from './SpaceRoomFloor'
 const pointLightPosition: [number, number, number] = [15, 15, 15]
 const floorPosition: [number, number, number] = [0, 0, 0]
 
-export function Room03(): JSX.Element {
+export function OuterSpaceSpace01(): JSX.Element {
 	return (
 		<>
 			<Environment

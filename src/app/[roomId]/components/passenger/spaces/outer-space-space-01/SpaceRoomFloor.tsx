@@ -36,7 +36,7 @@ export function SpaceRoomFloor(props: JSX.IntrinsicElements['group']) {
 					material={nodes.Cone.material}
 					position={[0, -15, 0]}
 					rotation={[-Math.PI, 0, 0]}
-					scale={[8, 15, 8]}
+					scale={[7.5, 15, 7.5]}
 					userData={{ name: 'Cone' }}
 				/>
 			</group>

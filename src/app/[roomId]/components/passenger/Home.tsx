@@ -11,7 +11,7 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
 import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
-import { Room03 } from './rooms/room-03/Room03'
+import { OuterSpaceSpace01 } from './spaces/outer-space-space-01/OuterSpaceSpace01'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
@@ -23,8 +23,8 @@ export default function PassengerHome() {
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
-	// Room options: (01[i=0]: Beach), (02[i=1]: Mountains), (03[i=2]: Space), (04[i=3]: Forest)
-	const rooms = [, , <Room03 />]
+	// Room options: (Beach, Mountains, Outer Space, Forest)
+	const rooms = [, , <OuterSpaceSpace01 />]
 
 	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
