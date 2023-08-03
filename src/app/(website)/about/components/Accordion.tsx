@@ -6,8 +6,8 @@ import PanelContent from './PanelContent'
 import { emdrData, emvrData } from '../data'
 import Contact from './Contact'
 
-type ItemRef = Ref<HTMLDivElement>
-type TriggerRef = Ref<HTMLButtonElement>
+type ItemRefDefinition = Ref<HTMLDivElement>
+type TriggerRefDefinition = Ref<HTMLButtonElement>
 
 const accordionStructure = [
 	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
@@ -39,7 +39,7 @@ export default function Accordion() {
 
 const AccordionItem = forwardRef(function AccordionItem(
 	{ children, className, ...props }: AccordionItemProps,
-	forwardedRef: ItemRef
+	forwardedRef: ItemRefDefinition
 ) {
 	return (
 		<accordion.Item
@@ -53,7 +53,7 @@ const AccordionItem = forwardRef(function AccordionItem(
 
 const AccordionTrigger = forwardRef(function AccordionTrigger(
 	{ children, className, ...props }: AccordionTriggerProps,
-	forwardedRef: TriggerRef
+	forwardedRef: TriggerRefDefinition
 ) {
 	return (
 		<accordion.Header className="flex">
@@ -76,7 +76,7 @@ const AccordionTrigger = forwardRef(function AccordionTrigger(
 
 const AccordionContent = forwardRef(function AccordionContent(
 	{ children, className, ...props }: AccordionContentProps,
-	forwardedRef: ItemRef
+	forwardedRef: ItemRefDefinition
 ) {
 	return (
 		<accordion.Content
