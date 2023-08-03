@@ -14,6 +14,10 @@ module.exports = {
 	},
 	theme: {
 		extend: {
+			animation: {
+				slideDown: 'slideDown 300ms cubic-bezier(0.87, 0, 0.13, 1)',
+				slideUp: 'slideUp 300ms cubic-bezier(0.87, 0, 0.13, 1)',
+			},
 			boxShadow: {
 				'emvr-box-shadow': '-6px -4px 15px 0px #FFFFFF, 4px 4px 15px 0px #C3C3C3',
 				'emvr-inner-shadow': 'inset -2px -2px 6px 0px #FFFFFF, inset 2px 2px 6px 0px #ABAEB2',
@@ -58,6 +62,16 @@ module.exports = {
 			fontFamily: {
 				// poppins: "'Poppins', serif",
 				poppins: ['var(--font-poppins)'],
+			},
+			keyframes: {
+				slideDown: {
+					from: { height: 0 },
+					to: { height: 'var(--radix-accordion-content-height)' },
+				},
+				slideUp: {
+					from: { height: 'var(--radix-accordion-content-height)' },
+					to: { height: 0 },
+				},
 			},
 		},
 	},
