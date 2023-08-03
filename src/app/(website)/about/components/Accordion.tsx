@@ -6,8 +6,8 @@ import PanelContent from './PanelContent'
 import { emdrData, emvrData } from '../data'
 import Contact from './Contact'
 
-type ItemRef = Ref<HTMLDivElement> | undefined
-type TriggerRef = Ref<HTMLButtonElement> | undefined
+type ItemRef = Ref<HTMLDivElement>
+type TriggerRef = Ref<HTMLButtonElement>
 
 const accordionStructure = [
 	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
