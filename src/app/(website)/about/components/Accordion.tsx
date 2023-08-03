@@ -1,10 +1,13 @@
 'use client'
-import * as accordion from '@zag-js/accordion'
-import { useMachine, normalizeProps } from '@zag-js/react'
-import clsx from 'clsx'
+import * as accordion from '@radix-ui/react-accordion'
+import { AccordionItemProps, AccordionTriggerProps, AccordionContentProps } from '@radix-ui/react-accordion'
+import { forwardRef, Ref } from 'react'
 import PanelContent from './PanelContent'
 import { emdrData, emvrData } from '../data'
 import Contact from './Contact'
+
+type ItemRefDefinition = Ref<HTMLDivElement>
+type TriggerRefDefinition = Ref<HTMLButtonElement>
 
 const accordionStructure = [
 	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
@@ -13,44 +16,75 @@ const accordionStructure = [
 ]
 
 export default function Accordion() {
-	const [state, send] = useMachine(accordion.machine({ id: '1', collapsible: true }))
-	const api = accordion.connect(state, send, normalizeProps)
-
 	return (
-		<div
-			{...api.rootProps}
-			className="flex flex-col gap-4"
+		<accordion.Root
+			type={'single'}
+			defaultValue="item-1"
+			collapsible
 		>
-			{accordionStructure.map((item) => {
-				const { isOpen } = api.getItemState({ value: item.title })
-
-				const buttonStyles = clsx(
-					'text-emvr-gray-400 font-poppins bg-emvr-gray-100 hover:bg-emvr-gray-50 transition-colors relative w-full rounded-full px-6 py-4 text-xl font-semibold uppercase tracking-widest focus-within:outline-none',
-					isOpen ? 'shadow-emvr-inner-shadow' : 'shadow-emvr-box-shadow'
-				)
+			{accordionStructure.map((item, index) => {
 				return (
-					<div
+					<AccordionItem
 						key={item.title}
-						{...api.getItemProps({ value: item.title })}
-						className="accordion-child flex flex-col gap-4"
+						value={`item-${index + 1}`}
 					>
-						<h3 className="relative">
-							<button
-								{...api.getTriggerProps({ value: item.title })}
-								className={buttonStyles}
-							>
-								{item.title}
-								<span className="absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400">
-									{isOpen ? '-' : '+'}
-								</span>
-							</button>
-						</h3>
-						<div {...api.getContentProps({ value: item.title })}>
-							<div>{item.content}</div>
-						</div>
-					</div>
+						<AccordionTrigger>{item.title}</AccordionTrigger>
+						<AccordionContent>{item.content}</AccordionContent>
+					</AccordionItem>
 				)
 			})}
-		</div>
+		</accordion.Root>
 	)
 }
+
+const AccordionItem = forwardRef(function AccordionItem(
+	{ children, className, ...props }: AccordionItemProps,
+	forwardedRef: ItemRefDefinition
+) {
+	return (
+		<accordion.Item
+			{...props}
+			ref={forwardedRef}
+		>
+			{children}
+		</accordion.Item>
+	)
+})
+
+const AccordionTrigger = forwardRef(function AccordionTrigger(
+	{ children, className, ...props }: AccordionTriggerProps,
+	forwardedRef: TriggerRefDefinition
+) {
+	return (
+		<accordion.Header className="flex">
+			<accordion.Trigger
+				{...props}
+				ref={forwardedRef}
+				className="group relative mb-4 w-full rounded-full bg-emvr-gray-100 px-6 py-4 font-poppins text-xl font-semibold uppercase tracking-widest text-emvr-gray-400 shadow-emvr-box-shadow transition-colors focus-within:outline-none hover:bg-emvr-gray-50 data-[state=open]:shadow-emvr-inner-shadow"
+			>
+				{children}
+				<span className="trasition-all absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400 duration-1000 group-data-[state=open]:hidden">
+					+
+				</span>
+				<span className="trasition-all absolute right-0 top-1/2 mr-6 hidden -translate-y-2/4 text-2xl font-bold text-emvr-green-400 duration-1000 group-data-[state=open]:block">
+					-
+				</span>
+			</accordion.Trigger>
+		</accordion.Header>
+	)
+})
+
+const AccordionContent = forwardRef(function AccordionContent(
+	{ children, className, ...props }: AccordionContentProps,
+	forwardedRef: ItemRefDefinition
+) {
+	return (
+		<accordion.Content
+			{...props}
+			ref={forwardedRef}
+			className="mb-4 overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown"
+		>
+			<div>{children}</div>
+		</accordion.Content>
+	)
+})
