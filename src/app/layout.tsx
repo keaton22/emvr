@@ -1,7 +1,5 @@
 import '~/app/global.css'
-import Image from 'next/image'
 import { Poppins } from 'next/font/google'
-import bgImage from '~/../public/images/bg_lines.svg'
 
 export const metadata = {
 	title: {

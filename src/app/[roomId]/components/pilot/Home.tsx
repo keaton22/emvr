@@ -6,8 +6,8 @@ import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
 import SpeedControlPanel from './SpeedControlPanel'
-import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
+import { defaultSpeedDefinition } from '~/definitions/stimuli/speed'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
