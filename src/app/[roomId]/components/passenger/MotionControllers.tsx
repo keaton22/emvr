@@ -8,7 +8,7 @@ import {
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useEffect, useState } from 'react'
 import { Controllers, useController, XRController } from '@react-three/xr'
-import { pusherClient } from '~/lib/pusher'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
 	roomId: string
