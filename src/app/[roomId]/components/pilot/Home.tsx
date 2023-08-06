@@ -142,31 +142,31 @@ export default function PilotHome() {
 				<VisualControlPanel
 					roomId={params.roomId}
 					isPaused={isPaused}
-					isConnected={isConnected}
 					isInitialRender={isInitialRender}
+					pusherConnectionChannel={pusherConnectionChannel}
 				/>
 			</div>
 			<div>
 				<AudioControlPanel
 					roomId={params.roomId}
 					isPaused={isPaused}
-					isConnected={isConnected}
 					isInitialRender={isInitialRender}
+					pusherConnectionChannel={pusherConnectionChannel}
 				/>
 			</div>
 			<div>
 				<HapticControlPanel
 					roomId={params.roomId}
 					isPaused={isPaused}
-					isConnected={isConnected}
 					isInitialRender={isInitialRender}
+					pusherConnectionChannel={pusherConnectionChannel}
 				/>
 			</div>
 			<div>
 				<SpeedControlPanel
 					roomId={params.roomId}
-					isConnected={isConnected}
 					isInitialRender={isInitialRender}
+					pusherConnectionChannel={pusherConnectionChannel}
 				/>
 			</div>
 		</div>
