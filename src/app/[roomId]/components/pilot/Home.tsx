@@ -22,51 +22,28 @@ export default function PilotHome() {
 	const [pusherOccpancyChannel, setPusherOccpancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 
+	// watch for updates to the 'params.roomId'
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
-		// initialize a new pusher client instance with the params updated to the user type PILOT
-		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-			forceTLS: true,
-			enabledTransports: ['ws'],
-			authEndpoint: `api/pusher/auth`,
-			auth: { params: { sender: 'PILOT', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
-		})
 
-		// subscribe to the presence channel via 'api/pusher/auth'
-		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
-
-		// if the authorization succeeds, set the state of connection to true so that the PILOT is allowed to view the page & send messages
-		presenceChannel.bind('pusher:subscription_succeeded', () => {
-			if (params.roomId === undefined) {
-                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
-			}
-
-			setIsConnected(true)
-			const pilotChannel = pusherClient.subscribe(params.roomId)
-
-			// listen for updates to pause events
-			pilotChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-				setIsPaused(message.payload.data.isPaused)
-			})
-		})
-
-		// unsubscribe from the presence channel when you leave or disconnect from the page
-		return () => {
-			if (params.roomId === undefined) {
-                throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
-			}
-			pusherClient.unsubscribe(`presence-occupancy`)
-			pusherClient.unsubscribe(params.roomId)
-		}
+		// create a variable of the full name of the room channel and
+		// asset that it's somewhere between "private-1" and "private-4"
+		setConnectionChannelName(`private-${params.roomId}` as ConnectionChannelKeyDefinition)
 	}, [params.roomId])
+
+			}
+
+
+
+		return () => {
+			}
+		}
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
-	} else if (!isConnected) {
 		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 
