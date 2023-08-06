@@ -24,18 +24,14 @@ export default function VirtualHeadphones(props: Props) {
 
 	// listen for new 'audio' Pusher messages
 	useEffect(() => {
-		const passengerChannel = pusherClient.subscribe(props.roomId)
-
 		// update the state of the haptic options with the new data
-		passengerChannel.bind(AudioKey, function (message: MessageDefinition<AudioKeyDefinition>) {
-			console.log(`${message.payload.stimuliKey} message received`)
-			setOptions(message.payload.data)
-		})
-
-		// unsubscribe from the channel to prevent duplicate connections
-		return () => {
-			pusherClient.unsubscribe(props.roomId)
-		}
+		props.pusherConnectionChannel.bind(
+			`client-${AudioKey}`,
+			function (message: MessageDefinition<AudioKeyDefinition>) {
+				console.log(`${message.payload.stimuliKey} message received`)
+				setOptions(message.payload.data)
+			}
+		)
 	}, [props.roomId])
 
 	// listen for updates to 'isLeftOscillation' to know when
