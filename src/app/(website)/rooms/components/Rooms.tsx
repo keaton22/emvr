@@ -23,57 +23,67 @@ export default function Rooms() {
 	])
 
 	// filter through each of the members on the channel and set state accordingly
-	function setPresenceData(memberType: ClientNounDefinition, roomIndex: string, action: string) {
-		// if the member joining is on the home page, re-render the rooms on the basis of any updated state changes
-		if (roomIndex === 'HOME') {
-			setRooms((previousRooms) => {
-				return [...previousRooms]
-			})
+	function updateOccupancy(
+		userType: ClientNounDefinition,
+		roomChannel: OccupancyChannelKeyDefinition,
+		isUserConnecting: boolean
+	) {
+		// if the member joining is on the home page, bail (because we don't need to update any state in this case)
+		if (roomChannel === OccupancyHomeChannelKey) {
 			return
 		}
 
-		const currentRoomIndex: number = Number(roomIndex) - 1
+		// get the last character
+		const roomChannelLastCharacter = roomChannel.slice(-1)
+		const roomIndex = parseInt(roomChannelLastCharacter) - 1
 
-		// create a boolean to show if the member joining or disconnecting from a room is a Pilot or Passenger
-		const isMemberPassenger = memberType === 'PASSENGER'
-		const isMemberPilot = memberType === 'PILOT'
-
+		// update the room occupancy data based on the whether the incoming / outgoing userType and
+		// whether or not there's already a user of that same type currently in that room
 		setRooms((previousRooms) => {
 			// if the room index is not valid or undefined
-			if (previousRooms[currentRoomIndex] === undefined) {
+			if (previousRooms[roomIndex] === undefined) {
 				throw new Error(`the current room index is not a valid number or is missing`)
 			}
 
-			// create a boolean on the basis of if a user was previously connected to a room, or if the incoming user is a Pilot or Passenger
-			const isPassengerConnected = previousRooms[currentRoomIndex]!.isPassengerConnected || isMemberPassenger
-			const isPilotConnected = previousRooms[currentRoomIndex]!.isPilotConnected || isMemberPilot
+			// create a new array (as not to pollute the old one)
+			const updatedRooms: RoomOccupancyDefinition[] = [...previousRooms]
 
-			console.log('is a passenger already connected', previousRooms[currentRoomIndex]!.isPassengerConnected)
-			console.log('is the new member a passenger', isMemberPassenger)
-			console.log('is a pilot already connected', previousRooms[currentRoomIndex]!.isPilotConnected)
-			console.log('is the new member a pilot', isMemberPilot)
+			// create a boolean to show if the member connecting to (or disconnecting from) this room is a pilot or passenger
+			const isUserPassenger = userType === 'PASSENGER'
+			const isUserPilot = userType === 'PILOT'
 
-			// create a switch case depending on if the user is trying to connect or disconnect from a room
-			switch (action) {
-				case 'CONNECT':
-					previousRooms[currentRoomIndex] = {
-						isPilotConnected: isPilotConnected,
-						isPassengerConnected: isPassengerConnected,
-					}
-					break
-				case 'DISCONNECT':
-					previousRooms[currentRoomIndex] = {
-						isPilotConnected: !isPilotConnected,
-						isPassengerConnected: !isPassengerConnected,
-					}
-					break
-				default:
-					break
+			// create some helper variables to track whether or not there's already a pilot or passenger in this room
+			const isSomePassengerAlreadyConnected = updatedRooms[roomIndex]!.isPassengerConnected
+			const isSomePilotAlreadyConnected = updatedRooms[roomIndex]!.isPilotConnected
+
+			// log various things to the console to make it easier to understand the overall state of the operation
+			console.log(
+				"is the user 'connecting' or 'disconnecting'?",
+				isUserConnecting ? 'connecting' : 'disconnecting'
+			)
+			console.log('is this user a passenger?', isUserPassenger)
+			console.log('is this user a pilot?', isUserPilot)
+			console.log('is a passenger already connected?', isSomePassengerAlreadyConnected)
+			console.log('is a pilot already connected?', isSomePilotAlreadyConnected)
+
+			// if the incoming / outgoing user is a passenger, determine if they're connecting or disconnecting:
+			// - if they're connecting, then 'isPassengerConnected' will implicitly become true (since 'isUserConnecting' is true)
+			// - if they're disconnecting, then set 'isPassengerConnected' to true or false (acording to the value of 'isSomePassengerAlreadyConnected')
+			const isPassengerConnected = isUserPassenger ? isUserConnecting : isSomePassengerAlreadyConnected
+
+			// if the incoming / outgoing user is a pilot, determine if they're connecting or disconnecting:
+			// - if they're connecting, then 'isPilotConnected' will implicitly become true (since 'isUserConnecting' is true)
+			// - if they're disconnecting, then set 'isPilotConnected' to true or false (acording to the value of 'isSomePilotAlreadyConnected')
+			const isPilotConnected = isUserPilot ? isUserConnecting : isSomePilotAlreadyConnected
+
+			// update the room occupancy data (at the given roomIndex) based on all the logic we performed above
+			updatedRooms[roomIndex] = {
+				isPassengerConnected: isPassengerConnected,
+				isPilotConnected: isPilotConnected,
 			}
 
-			console.log('presence data:', previousRooms)
-			//
-			return [...previousRooms]
+			console.log('occupancy data updated!', updatedRooms)
+			return updatedRooms
 		})
 	}
 
