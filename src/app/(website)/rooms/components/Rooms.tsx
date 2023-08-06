@@ -108,44 +108,36 @@ export default function Rooms() {
 			})
 	}, [])
 
+	// handle Pusher 'occupancy' channel connectivity
 	useEffect(() => {
-		// initialize a new pusher client instance with the params of USER for room home page access to presence-channel
-		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-			forceTLS: true,
-			enabledTransports: ['ws'],
-			channelAuthorization: {
-				endpoint: 'api/pusher/auth',
-				transport: 'ajax',
-				params: { sender: 'USER', roomId: 'HOME', action: 'CONNECT', recipient: 'SERVER' },
-			},
-		})
+		// create the Pusher 'occupancy' client and connect to the associated channel
+		const pusherOccupancyClient = createPusherOccupancyClient(OccupancyHomeChannelKey, 'USER')
+		const pusherOccpancyChannel = pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel
 
-		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
-
-		presenceChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
+		// when the client successfully connects to the 'occupancy' channel
+		pusherOccpancyChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
 			const members = Object.values(response.members)
-			console.log('initial members after subscription succeeded', members)
+			console.log("successfully connected to pusher 'occupancy' channel!")
 			members.forEach((member) => {
-				setPresenceData(member.type, member.roomId, 'CONNECT')
+				updateOccupancy(member.userType, member.roomId, true)
 			})
 		})
 
-		// when a new member joins the chat
-		presenceChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
-			console.log('member added', response)
-			setPresenceData(response.info.type, response.info.roomId, 'CONNECT')
+		// when a new member joins the 'occupancy' channel
+		pusherOccpancyChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log(`member added to '${response.info.roomId}'!`, response)
+			updateOccupancy(response.info.userType, response.info.roomId, true)
 		})
 
-		// when a member leaves the chat
-		presenceChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
-			console.log('member removed', response)
-			setPresenceData(response.info.type, response.info.roomId, 'DISCONNECT')
+		// when a member leaves the 'occupancy' channel
+		pusherOccpancyChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
+			console.log(`member removed from '${response.info.roomId}'!`, response)
+			updateOccupancy(response.info.userType, response.info.roomId, false)
 		})
 
 		// unsubscribe from this channel upon leaving the page to ensure multiple connections don't occur for the same client
 		return () => {
-			pusherClient.unsubscribe('presence-occupancy')
+			pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
 		}
 	}, [])
 
