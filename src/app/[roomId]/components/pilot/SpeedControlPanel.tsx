@@ -22,8 +22,10 @@ export default function SpeedControlPanel(props: Props) {
 		setSpeed(value)
 	}
 
-	function handlePauseEvent(isPaused: boolean) {
-		setIsPaused(!isPaused)
+	function handlePauseEvent() {
+		setIsPaused((previousIsPaused) => {
+			return !previousIsPaused
+		})
 	}
 
 	// when any 'settings' are changed
@@ -67,7 +69,7 @@ export default function SpeedControlPanel(props: Props) {
 			<div className="grid w-80 grid-cols-6 flex-col items-center justify-between font-poppins">
 				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
 					<button
-						onClick={() => handlePauseEvent(isPaused)}
+						onClick={() => handlePauseEvent()}
 						className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
 					>
 						{isPaused ? PauseIcon : UnpauseIcon}
