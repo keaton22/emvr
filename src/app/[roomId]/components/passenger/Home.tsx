@@ -10,8 +10,12 @@ import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
+import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definitions/connection/_connection'
+import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
+import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
