@@ -128,6 +128,10 @@ export default function PilotHome() {
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
+	}
+
+	// if one or both channel types aren't yet connected
+	if (pusherConnectionChannel === undefined || pusherOccpancyChannel === undefined) {
 		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 
