@@ -11,7 +11,6 @@ import { useEffect, useState, MutableRefObject } from 'react'
 import { useDebounce } from 'usehooks-ts'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
-import { stimuliHandler } from '~/utils'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
@@ -42,18 +41,21 @@ export default function HapticControlPanel(props: Props) {
 		setIntensity(newHapticIntensityOption as HapticIntensityOptionsDefinition)
 	}
 
-	// when  settings are changed
+	// when any 'settings' are changed
 	useEffect(() => {
-		if (!props.isInitialRender.current) {
-			// if the roomId is undefined, throw an error
-			if (props.roomId === undefined) {
-				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
-			}
-			// if the connection to the room is not established, throw an error
-			if (!props.isConnected) {
-				throw new Error(`client is not connected to the room yet`)
-			}
-			const hapticPusherMessage: MessageDefinition<HapticKeyDefinition> = {
+		// update the 'initial render' state ref
+		if (props.isInitialRender.current) {
+			props.isInitialRender.current = false
+		}
+		// if the room is invalid
+		else if (props.roomId === undefined) {
+			console.error("the roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+		}
+		// if all is good
+		else {
+			console.log('haptic settings updated!')
+			// create a pusher message to send to the passenger whenever the settings are changed
+			const pusherMessage: MessageDefinition<HapticKeyDefinition> = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
@@ -67,14 +69,11 @@ export default function HapticControlPanel(props: Props) {
 					},
 				},
 			}
-			// call the stimuliHandler in the `utils` directory to make a POST request
-			stimuliHandler(hapticPusherMessage).catch((error) => {
-				console.error(`error in sending stimuli message`, error)
-			})
-		} else {
-			props.isInitialRender.current = false
+			// trigger a 'haptic' message to any clients listening on this 'connection' channel
+			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
+			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedIntensity, intensity, props.isConnected, props.roomId, props.isInitialRender])
+	}, [isDisabled, debouncedIntensity, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
