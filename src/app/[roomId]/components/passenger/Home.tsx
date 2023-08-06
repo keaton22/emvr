@@ -181,6 +181,7 @@ export default function PassengerHome() {
 							isLeftOscillation={isLeftOscillation}
 							roomId={params.roomId}
 							isPaused={isPaused}
+							pusherConnectionChannel={pusherConnectionChannel}
 						/>
 					) : null}
 					<Sphere
@@ -189,12 +190,14 @@ export default function PassengerHome() {
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 						isPaused={isPaused}
+						pusherConnectionChannel={pusherConnectionChannel}
 					/>
 					<MotionControllers
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 						isPaused={isPaused}
+						pusherConnectionChannel={pusherConnectionChannel}
 					/>
 					<Environment
 						background={true}
