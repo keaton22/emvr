@@ -1,13 +1,16 @@
 'use client'
-import PusherClient, { PresenceChannel } from 'pusher-js'
 import { useState, useEffect, useRef } from 'react'
 import { useParams } from 'next/navigation'
 import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
 import SpeedControlPanel from './SpeedControlPanel'
-import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { defaultSpeedDefinition } from '~/definitions/stimuli/speed'
+import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definitions/connection/_connection'
+import PusherClient, { PresenceChannel } from 'pusher-js'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
+import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
+import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
