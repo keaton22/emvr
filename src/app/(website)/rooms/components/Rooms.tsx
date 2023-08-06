@@ -6,6 +6,12 @@ import { RoomOccupancyDefinition, defaultRoomOccupancyDefinition } from '~/defin
 import { useEffect } from 'react'
 import { PresenceChannel } from 'pusher-js'
 import { ClientNounDefinition } from '~/definitions/pusherApi/message'
+import {
+	PresenceChannelMemberUpdateDefinition,
+	PresenceChannelResponseDefinition,
+} from '~/definitions/pusherApi/request'
+import { OccupancyChannelKeyDefinition, OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
+import { createPusherOccupancyClient } from '~/lib/pusher'
 
 export default function Rooms() {
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
