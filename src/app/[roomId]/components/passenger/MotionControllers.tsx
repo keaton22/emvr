@@ -15,6 +15,7 @@ interface Props {
 	isLeftOscillation: boolean
 	oscillationDuration: number
 	isPaused: boolean
+	pusherConnectionChannel: PrivateChannel
 }
 
 interface GamepadHapticActuatorDefinition {
