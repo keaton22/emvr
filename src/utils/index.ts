@@ -57,22 +57,6 @@ export function createStimuliMessage(
 	return outgoingMessage
 }
 
-export async function stimuliHandler(pusherMessage: MessageDefinition<StimuliKeyDefinition>) {
-	try {
-		const response = await fetch('/api/pusher/stimuli', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(pusherMessage),
-		})
-		const responseMessage = (await response.json()) as MessageDefinition<StimuliKeyDefinition>
-		return responseMessage
-	} catch {
-		console.error(`error in POST request to update ${pusherMessage.payload.stimuliKey}`)
-	}
-}
-
 // create a 200 or 500 connection message for all responses from the server
 export function createResponseMessage(incomingMessage: MessageDefinition<ConnectionKeyDefinition>, status: number) {
 	let action: ConnectionVerbDefinition | DefaultVerbsDefinition
