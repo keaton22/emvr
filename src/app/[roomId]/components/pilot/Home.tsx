@@ -33,7 +33,26 @@ export default function PilotHome() {
 		setConnectionChannelName(`private-${params.roomId}` as ConnectionChannelKeyDefinition)
 	}, [params.roomId])
 
+	// watch for updates to 'connectionChannelName'
+	useEffect(() => {
+		// if we're not connected to a valid channel, bail
+		if (connectionChannelName !== undefined) {
+			console.log(`connection channel changed to '${connectionChannelName}'!`)
+			// determine if we're in a valid 'connection' channel / room based on whether
+			// or not the 'connectionChannelName' is one of the 'validRoomChannels'
+			const validRoomChannels = ConnectionChannelKeys
+			const isRoomChannelValid = validRoomChannels.indexOf(connectionChannelName) !== -1
+			// if we're in an invalid channel, log an error
+			if (!isRoomChannelValid) {
+				console.error(`Connection channel '${connectionChannelName}' is invalid!`)
 			}
+			// if we're in a valid channel, connect to the 'connection' and 'occupancy' Pusher clients
+			else {
+				setPusherConnectionClient(createPusherConnectionClient())
+				setPusherOccupancyClient(createPusherOccupancyClient(connectionChannelName, 'PILOT'))
+			}
+		}
+	}, [connectionChannelName])
 
 
 
