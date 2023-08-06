@@ -43,18 +43,26 @@ export default function PassengerHome() {
 		setConnectionChannelName(`private-${params.roomId}` as ConnectionChannelKeyDefinition)
 	}, [params.roomId])
 
+	// watch for updates to 'connectionChannelName'
+	useEffect(() => {
+		// if we're not connected to a valid channel, bail
+		if (connectionChannelName !== undefined) {
+			console.log(`connection channel changed to '${connectionChannelName}'!`)
+			// determine if we're in a valid 'connection' channel / room based on whether
+			// or not the 'connectionChannelName' is one of the 'validRoomChannels'
+			const validRoomChannels = ConnectionChannelKeys
+			const isRoomChannelValid = validRoomChannels.indexOf(connectionChannelName) !== -1
+			// if we're in an invalid channel, log an error
+			if (!isRoomChannelValid) {
+				console.error(`Connection channel '${connectionChannelName}' is invalid!`)
 			}
-			// open up the room because the connection was authorized
-			setIsConnected(true)
-			// subscribe to the specified channel designated by the roomId to receive stimuli messages
-			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
-			// listen for updates to 'speed' stimuli
-			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-				const incomingSpeedOptions = message.payload.data
-				setIsPaused(message.payload.data.isPaused)
-				setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
-			})
-		})
+			// if we're in a valid channel, connect to the 'connection' and 'occupancy' Pusher clients
+			else {
+				setPusherConnectionClient(createPusherConnectionClient())
+				setPusherOccupancyClient(createPusherOccupancyClient(connectionChannelName, 'PASSENGER'))
+			}
+		}
+	}, [connectionChannelName])
 
 		// unsubscribe from the presence channel when you leave or disconnect from the page
 		return () => {
