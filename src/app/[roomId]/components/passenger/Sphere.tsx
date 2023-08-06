@@ -3,7 +3,7 @@ import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefiniti
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useSpring, SpringValue, animated } from '@react-spring/three'
 import { makeAnimatableVector3 } from '~/utils'
-import { pusherClient } from '~/lib/pusher'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string
 	position: SpringValue<THREE.Vector3> | null
