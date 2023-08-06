@@ -100,6 +100,56 @@ export default function PassengerHome() {
 		}
 	}, [pusherOccupancyClient])
 
+	// watch for updates to the 'connection' channel
+	useEffect(() => {
+		// if we're attempting to connect to the 'connection' / room channel
+		if (pusherConnectionChannel !== undefined) {
+			// if the connection succeeds
+			pusherConnectionChannel.bind('pusher:subscription_succeeded', () => {
+				console.log("successfully connected to pusher 'connection' channel!")
+
+				// listen for updates to 'pause' events
+				pusherConnectionChannel.bind(`client-${SpeedKey}`, (message: MessageDefinition<SpeedKeyDefinition>) => {
+					console.log(`${message.payload.stimuliKey} message received`)
+					// update the 'paused' state based on the incoming message data
+					setIsPaused(message.payload.data.isPaused)
+					// update the 'speed' options based on the incoming message data
+					const incomingSpeedOptions = message.payload.data
+					setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+				})
+			})
+
+			// if this connection fails
+			pusherConnectionChannel.bind('pusher:subscription_error', () => {
+				console.error(`Failed to connect to the 'connection' channel!`)
+				// if we were connected to the 'occupancy' channel
+				if (pusherOccupancyClient !== undefined) {
+					// also disconnect from the 'occupancy' channel to prevent desychronization between 'connection' and 'occpuancy'
+					pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
+				}
+			})
+		}
+	}, [pusherConnectionChannel])
+
+	// manage updates to the 'occupancy' channel
+	useEffect(() => {
+		// if we're attempting to connect to the 'occupancy' channel
+		if (pusherOccpancyChannel !== undefined) {
+			// if this connection succeeds
+			pusherOccpancyChannel.bind('pusher:subscription_succeeded', () => {
+				console.log("successfully connected to pusher 'occupancy' channel!")
+			})
+
+			// if this connection fails
+			pusherOccpancyChannel.bind('pusher:subscription_error', () => {
+				console.error(`Failed to connect to the 'connection' channel!`)
+				if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+					// also disconnect from the 'connection' channel to prevent desychronization between 'occpuancy' and 'connection'
+					pusherConnectionClient.unsubscribe(connectionChannelName)
+				}
+			})
+		}
+	}, [pusherOccpancyChannel])
 
 	// control the pace of oscillation for all stimuli
 	useInterval(
