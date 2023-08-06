@@ -57,18 +57,14 @@ export default function MotionControllers(props: Props) {
 
 	// listen for new 'haptic' Pusher messages
 	useEffect(() => {
-		const passengerChannel = pusherClient.subscribe(props.roomId)
-
 		// update the state of the haptic options with the new data
-		passengerChannel.bind(HapticKey, function (message: MessageDefinition<HapticKeyDefinition>) {
-			console.log(`${message.payload.stimuliKey} message received`)
-			setOptions(message.payload.data)
-		})
-
-		// unsubscribe from the channel to prevent duplicate connections
-		return () => {
-			pusherClient.unsubscribe(props.roomId)
-		}
+		props.pusherConnectionChannel.bind(
+			`client-${HapticKey}`,
+			function (message: MessageDefinition<HapticKeyDefinition>) {
+				console.log(`${message.payload.stimuliKey} message received`)
+				setOptions(message.payload.data)
+			}
+		)
 	}, [props.roomId])
 
 	// listen for updates to 'isLeftOscillation' to know when
