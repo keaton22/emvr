@@ -32,27 +32,17 @@ export default function PassengerHome() {
 	const [pusherOccpancyChannel, setPusherOccpancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 
-	// when the page loads, initialize a pusher instance and update the connection
+	// watch for updates to the 'params.roomId'
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
-		// otherwise, initialize a new pusher client instance with the params updated to the user type PASSENGER
-		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-			forceTLS: true,
-			enabledTransports: ['ws'],
-			authEndpoint: `api/pusher/auth`,
-			auth: { params: { sender: 'PASSENGER', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
-		})
 
-		// subscribe to the presence channel via 'api/pusher/auth'
-		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
+		// create a variable of the full name of the room channel and
+		// asset that it's somewhere between "private-1" and "private-4"
+		setConnectionChannelName(`private-${params.roomId}` as ConnectionChannelKeyDefinition)
+	}, [params.roomId])
 
-		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
-		presenceChannel.bind('pusher:subscription_succeeded', () => {
-			if (params.roomId === undefined) {
-				throw new Error('')
 			}
 			// open up the room because the connection was authorized
 			setIsConnected(true)
