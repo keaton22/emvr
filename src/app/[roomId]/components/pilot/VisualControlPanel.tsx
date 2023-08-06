@@ -9,7 +9,6 @@ import {
 } from '~/definitions/stimuli/visual'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
@@ -40,18 +39,21 @@ export default function VisualControlPanel(props: Props) {
 		setColor(newColorOption as ColorOptionsDefinition)
 	}
 
-	// when  settings are changed
+	// when any 'settings' are changed
 	useEffect(() => {
-		if (!props.isInitialRender.current) {
-			// if the roomId is undefined, throw an error
-			if (props.roomId === undefined) {
-				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
-			}
-			// if the connection to the room is not established
-			if (!props.isConnected) {
-				throw new Error(`the client is not connected to the room yet`)
-			}
-			const visualPusherMessage: MessageDefinition<VisualKeyDefinition> = {
+		// update the 'initial render' state ref
+		if (props.isInitialRender.current) {
+			props.isInitialRender.current = false
+		}
+		// if the room is invalid
+		else if (props.roomId === undefined) {
+			console.error("the roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+		}
+		// if all is good
+		else {
+			console.log('visual settings updated!')
+			// create a pusher message to send to the passenger whenever the settings are changed
+			const pusherMessage: MessageDefinition<VisualKeyDefinition> = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
@@ -65,14 +67,11 @@ export default function VisualControlPanel(props: Props) {
 					},
 				},
 			}
-			// call the stimuliHandler in the `actions` directory to make a POST request
-			stimuliHandler(visualPusherMessage).catch((error) => {
-				console.error(`error in sending stimuli message`, error)
-			})
-		} else {
-			props.isInitialRender.current = false
+			// trigger a 'visual' message to any clients listening on this 'connection' channel
+			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
+			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedColor, props.isConnected, props.roomId, props.isInitialRender])
+	}, [isDisabled, debouncedColor, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
