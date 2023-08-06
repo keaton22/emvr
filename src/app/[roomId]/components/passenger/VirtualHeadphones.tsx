@@ -9,6 +9,7 @@ interface Props {
 	isImmersionStarted: boolean
 	isLeftOscillation: boolean
 	isPaused: boolean
+	pusherConnectionChannel: PrivateChannel
 }
 
 const toneAsset = '/assets/sounds/tone/tone.mp3'
