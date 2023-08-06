@@ -7,23 +7,6 @@ import { useEffect } from 'react'
 import { PresenceChannel } from 'pusher-js'
 import { ClientNounDefinition } from '~/definitions/pusherApi/message'
 
-interface PresenceChannelMemberUpdateDefinition {
-	info: PresenceChannelMemberInfoDefinition
-}
-
-interface PresenceChannelMemberInfoDefinition {
-	type: ClientNounDefinition
-	roomId: string
-}
-
-interface PresenceChannelMemberDefinition {
-	[id: string]: PresenceChannelMemberInfoDefinition
-}
-
-interface PresenceChannelResponseDefinition {
-	members: Record<string, PresenceChannelMemberInfoDefinition>
-}
-
 export default function Rooms() {
 	const [isXrDevice, setIsXrDevice] = useState<boolean | null>()
 	const [rooms, setRooms] = useState<RoomOccupancyDefinition[]>([
