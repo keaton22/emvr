@@ -20,13 +20,17 @@ import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [isConnected, setIsConnected] = useState<boolean>(false)
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
+	const [pusherConnectionClient, setPusherConnectionClient] = useState<PusherClient>()
+	const [pusherOccupancyClient, setPusherOccupancyClient] = useState<PusherClient>()
+	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
+	const [pusherOccpancyChannel, setPusherOccpancyChannel] = useState<PresenceChannel>()
+	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 
 	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
