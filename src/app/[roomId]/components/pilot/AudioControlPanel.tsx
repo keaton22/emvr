@@ -10,9 +10,9 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
 	roomId: string | undefined
-	isConnected: boolean
 	isPaused: boolean
 	isInitialRender: MutableRefObject<boolean>
+	pusherConnectionChannel: PrivateChannel
 }
 
 export default function AudioControlPanel(props: Props) {
