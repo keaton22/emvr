@@ -64,15 +64,42 @@ export default function PassengerHome() {
 		}
 	}, [connectionChannelName])
 
-		// unsubscribe from the presence channel when you leave or disconnect from the page
-		return () => {
-			if (params.roomId === undefined) {
-				throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
-			}
-			pusherClient.unsubscribe(`presence-occupancy`)
-			pusherClient.unsubscribe(`${params.roomId}`)
+	// watch for updates to the 'connection' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'connection' channel yet, go ahead and connect
+		if (connectionChannelName !== undefined && pusherConnectionClient !== undefined) {
+			console.log("attempting to subscribe to the pusher 'connection' channel...")
+			setPusherConnectionChannel(pusherConnectionClient.subscribe(connectionChannelName) as PrivateChannel)
 		}
-	}, [params.roomId])
+
+		// on lifecycle end
+		return () => {
+			// if we're connected to a Pusher 'connection' channel, disconnect
+			if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+				pusherConnectionClient.unsubscribe(connectionChannelName)
+				console.log(`passenger undsubscribed from '${connectionChannelName}'!`)
+			}
+		}
+	}, [pusherConnectionClient])
+
+	// watch for updates to the 'occupancy' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'occupancy' channel yet, go ahead and connect
+		if (pusherOccupancyClient !== undefined) {
+			console.log("attempting to subscribe to the pusher 'occupancy' channel...")
+			setPusherOccpancyChannel(pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel)
+		}
+
+		// on lifecycle end
+		return () => {
+			// if we're connected to a Pusher 'occupancy' channel, disconnect
+			if (pusherOccupancyClient !== undefined) {
+				pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
+				console.log(`passenger undsubscribed from '${OccupancyHomeChannelKey}'!`)
+			}
+		}
+	}, [pusherOccupancyClient])
+
 
 	// control the pace of oscillation for all stimuli
 	useInterval(
