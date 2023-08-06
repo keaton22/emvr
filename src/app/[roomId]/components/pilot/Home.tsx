@@ -54,11 +54,36 @@ export default function PilotHome() {
 		}
 	}, [connectionChannelName])
 
-
+	// watch for updates to the 'connection' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'connection' channel yet, go ahead and connect
+		if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+			console.log("attempting to subscribe to the pusher 'connection' channel...")
+			setPusherConnectionChannel(pusherConnectionClient.subscribe(connectionChannelName) as PrivateChannel)
+		}
 
 		return () => {
+			if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+				pusherConnectionClient.unsubscribe(connectionChannelName)
 			}
 		}
+	}, [pusherConnectionClient])
+
+	// watch for updates to the 'occupancy' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'occupancy' channel yet, go ahead and connect
+		if (pusherOccupancyClient !== undefined) {
+			console.log("attempting to subscribe to the pusher 'occupancy' channel...")
+			setPusherOccpancyChannel(pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel)
+		}
+
+		return () => {
+			if (pusherOccupancyClient !== undefined) {
+				pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
+			}
+		}
+	}, [pusherOccupancyClient])
+
 
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
