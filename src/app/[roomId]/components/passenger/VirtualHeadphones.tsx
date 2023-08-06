@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { AudioKey, AudioDefinition } from '~/definitions/stimuli/audio'
-import { pusherClient } from '~/lib/pusher'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string
 	isImmersionStarted: boolean
