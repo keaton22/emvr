@@ -12,6 +12,7 @@ import { useDebounce } from 'usehooks-ts'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
 import { stimuliHandler } from '~/utils'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
 	roomId: string | undefined
