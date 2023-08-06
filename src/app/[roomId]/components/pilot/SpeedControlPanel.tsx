@@ -10,8 +10,8 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
 	roomId: string | undefined
-	isConnected: boolean
 	isInitialRender: MutableRefObject<boolean>
+	pusherConnectionChannel: PrivateChannel
 }
 
 export default function SpeedControlPanel(props: Props) {
