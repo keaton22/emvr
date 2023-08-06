@@ -29,9 +29,9 @@ export function SpaceRoomFloor(props: JSX.IntrinsicElements['group']) {
 					receiveShadow
 					geometry={nodes.Cone.geometry}
 					material={materials['CheckerPlate.001']}
-					position={[0, -15, 0]}
+					position={[0, -5, 0]}
 					rotation={[-Math.PI, 0, 0]}
-					scale={[7.5, 15, 7.5]}
+					scale={[7.5, 5, 7.5]}
 					userData={{ name: 'Cone' }}
 				/>
 			</group>
