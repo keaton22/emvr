@@ -11,7 +11,7 @@ type GLTFResult = GLTF & {
 	nodes: {
 		Cone: THREE.Mesh
 	}
-	materials: {}
+	materials: object
 }
 
 type ActionName = 'Cone|Cone|ConeAction'

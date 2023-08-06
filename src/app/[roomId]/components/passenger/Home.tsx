@@ -24,7 +24,7 @@ export default function PassengerHome() {
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
 	// Room options: (Beach, Mountains, Outer Space, Forest)
-	const rooms = [, , <OuterSpaceSpace01 />]
+	const rooms = [Object, Object, <OuterSpaceSpace01 key={3} />, Object]
 
 	// when the page loads, initialize a pusher instance and update the connection
 	useEffect(() => {
