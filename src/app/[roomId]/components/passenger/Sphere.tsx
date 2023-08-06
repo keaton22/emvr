@@ -10,6 +10,7 @@ interface Props {
 	isLeftOscillation: boolean
 	oscillationDuration: number
 	isPaused: boolean
+	pusherConnectionChannel: PrivateChannel
 }
 
 export default function Sphere(props: Props) {
