@@ -162,7 +162,11 @@ export default function PassengerHome() {
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
-	} else if (!isConnected) {
+	}
+
+	// if one or both channel types aren't yet connected
+	// if (!isPusherConnectionChannelConnected || !isPusherOccupancyChannelConnected) {
+	if (pusherConnectionChannel === undefined || pusherOccpancyChannel === undefined) {
 		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 
