@@ -15,8 +15,12 @@ import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
 	const params = useParams() as Record<string, string>
-	const [isConnected, setIsConnected] = useState<boolean>(false)
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
+	const [pusherConnectionClient, setPusherConnectionClient] = useState<PusherClient>()
+	const [pusherOccupancyClient, setPusherOccupancyClient] = useState<PusherClient>()
+	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
+	const [pusherOccpancyChannel, setPusherOccpancyChannel] = useState<PresenceChannel>()
+	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 
 	useEffect(() => {
 		if (params.roomId === undefined) {
