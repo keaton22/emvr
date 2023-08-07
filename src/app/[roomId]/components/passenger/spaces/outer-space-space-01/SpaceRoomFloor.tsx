@@ -12,7 +12,7 @@ type GLTFResult = GLTF & {
 		Cone: THREE.Mesh
 	}
 	materials: {
-		['CheckerPlate.001']: THREE.MeshStandardMaterial
+		['Tile.001']: THREE.MeshStandardMaterial
 	}
 }
 
@@ -28,7 +28,7 @@ export function SpaceRoomFloor(props: JSX.IntrinsicElements['group']) {
 					castShadow
 					receiveShadow
 					geometry={nodes.Cone.geometry}
-					material={materials['CheckerPlate.001']}
+					material={materials['Tile.001']}
 					position={[0, -5, 0]}
 					rotation={[-Math.PI, 0, 0]}
 					scale={[7.5, 5, 7.5]}
