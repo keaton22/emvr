@@ -49,9 +49,8 @@ export default function PassengerHome() {
 		if (connectionChannelName !== undefined) {
 			console.log(`connection channel changed to '${connectionChannelName}'!`)
 			// determine if we're in a valid 'connection' channel / room based on whether
-			// or not the 'connectionChannelName' is one of the 'validRoomChannels'
-			const validRoomChannels = ConnectionChannelKeys
-			const isRoomChannelValid = validRoomChannels.indexOf(connectionChannelName) !== -1
+			// or not the 'connectionChannelName' is one of the valid room channels
+			const isRoomChannelValid = ConnectionChannelKeys.indexOf(connectionChannelName) !== -1
 			// if we're in an invalid channel, log an error
 			if (!isRoomChannelValid) {
 				console.error(`Connection channel '${connectionChannelName}' is invalid!`)

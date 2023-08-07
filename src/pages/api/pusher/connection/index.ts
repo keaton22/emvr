@@ -8,10 +8,9 @@ export default function handler(request: NextApiRequest, response: NextApiRespon
 	// coerce the 'request.body' into a 'ConnectionRequestBodyDefinition' to make ESLint happy
 	const requestBody: ConnectionRequestBodyDefinition = request.body as ConnectionRequestBodyDefinition
 	let outgoingResponse: ChannelAuthResponse | string = 'ERROR!'
-	const validRoomIds = ConnectionChannelKeys
 
 	// if the current roomId (i.e. the 'channel_name') isn't one of the expected roomIds, then throw an error
-	const isRoomIdValid = validRoomIds.indexOf(requestBody.channel_name) !== -1
+	const isRoomIdValid = ConnectionChannelKeys.indexOf(requestBody.channel_name) !== -1
 	if (!isRoomIdValid) {
 		throw new Error("Invalid 'roomId'!")
 	}
