@@ -7,18 +7,18 @@ export interface RequestBodyDefinition {
 	socket_id: string
 	channel_name: ConnectionChannelKeyDefinition
 }
-export interface OccpuancyRequestPayloadDefinition {
+export interface OccupancyRequestPayloadDefinition {
 	roomId: OccupancyChannelKeyDefinition
 	userType: ClientNounDefinition
 }
-export interface OccupancyRequestBodyDefinition extends RequestBodyDefinition, OccpuancyRequestPayloadDefinition {}
+export interface OccupancyRequestBodyDefinition extends RequestBodyDefinition, OccupancyRequestPayloadDefinition {}
 export interface ConnectionRequestBodyDefinition extends RequestBodyDefinition {}
 export interface PresenceChannelMemberUpdateDefinition {
-	info: OccpuancyRequestPayloadDefinition
+	info: OccupancyRequestPayloadDefinition
 }
 
 export interface PresenceChannelResponseDefinition {
-	members: Record<string, OccpuancyRequestPayloadDefinition>
+	members: Record<string, OccupancyRequestPayloadDefinition>
 }
 
 // DEFAULTS

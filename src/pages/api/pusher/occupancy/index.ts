@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 import { ChannelAuthResponse, PresenceChannelData } from 'pusher'
-import { OccpuancyRequestPayloadDefinition, OccupancyRequestBodyDefinition } from '~/definitions/pusherApi/request'
+import { OccupancyRequestPayloadDefinition, OccupancyRequestBodyDefinition } from '~/definitions/pusherApi/request'
 import { pusherServer } from '~/lib/pusher'
 
 export default function handler(request: NextApiRequest, response: NextApiResponse) {
@@ -15,7 +15,7 @@ export default function handler(request: NextApiRequest, response: NextApiRespon
 			user_info: {
 				roomId: requestBody.roomId,
 				userType: requestBody.userType,
-			} satisfies OccpuancyRequestPayloadDefinition,
+			} satisfies OccupancyRequestPayloadDefinition,
 		} satisfies PresenceChannelData)
 		console.log(
 			`new user with user_id '${requestBody.socket_id}' connecting to the 'occupancy' channel!`,

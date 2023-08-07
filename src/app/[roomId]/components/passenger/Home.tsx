@@ -29,7 +29,7 @@ export default function PassengerHome() {
 	const [pusherConnectionClient, setPusherConnectionClient] = useState<PusherClient>()
 	const [pusherOccupancyClient, setPusherOccupancyClient] = useState<PusherClient>()
 	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
-	const [pusherOccpancyChannel, setPusherOccpancyChannel] = useState<PresenceChannel>()
+	const [pusherOccupancyChannel, setPusherOccupancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 
 	// watch for updates to the 'params.roomId'
@@ -87,7 +87,7 @@ export default function PassengerHome() {
 		// if we're not connected to the Pusher 'occupancy' channel yet, go ahead and connect
 		if (pusherOccupancyClient !== undefined) {
 			console.log("attempting to subscribe to the pusher 'occupancy' channel...")
-			setPusherOccpancyChannel(pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel)
+			setPusherOccupancyChannel(pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel)
 		}
 
 		// on lifecycle end
@@ -95,7 +95,7 @@ export default function PassengerHome() {
 			// if we're connected to a Pusher 'occupancy' channel, disconnect
 			if (pusherOccupancyClient !== undefined) {
 				pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
-				console.log(`passenger undsubscribed from '${OccupancyHomeChannelKey}'!`)
+				console.log(`passenger unsubscribed from '${OccupancyHomeChannelKey}'!`)
 			}
 		}
 	}, [pusherOccupancyClient])
@@ -124,7 +124,7 @@ export default function PassengerHome() {
 				console.error(`Failed to connect to the 'connection' channel!`)
 				// if we were connected to the 'occupancy' channel
 				if (pusherOccupancyClient !== undefined) {
-					// also disconnect from the 'occupancy' channel to prevent desychronization between 'connection' and 'occpuancy'
+					// also disconnect from the 'occupancy' channel to prevent desychronization between 'connection' and 'occupancy'
 					pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
 				}
 			})
@@ -134,22 +134,22 @@ export default function PassengerHome() {
 	// manage updates to the 'occupancy' channel
 	useEffect(() => {
 		// if we're attempting to connect to the 'occupancy' channel
-		if (pusherOccpancyChannel !== undefined) {
+		if (pusherOccupancyChannel !== undefined) {
 			// if this connection succeeds
-			pusherOccpancyChannel.bind('pusher:subscription_succeeded', () => {
+			pusherOccupancyChannel.bind('pusher:subscription_succeeded', () => {
 				console.log("successfully connected to pusher 'occupancy' channel!")
 			})
 
 			// if this connection fails
-			pusherOccpancyChannel.bind('pusher:subscription_error', () => {
+			pusherOccupancyChannel.bind('pusher:subscription_error', () => {
 				console.error(`Failed to connect to the 'connection' channel!`)
 				if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
-					// also disconnect from the 'connection' channel to prevent desychronization between 'occpuancy' and 'connection'
+					// also disconnect from the 'connection' channel to prevent desychronization between 'occupancy' and 'connection'
 					pusherConnectionClient.unsubscribe(connectionChannelName)
 				}
 			})
 		}
-	}, [pusherOccpancyChannel])
+	}, [pusherOccupancyChannel])
 
 	// control the pace of oscillation for all stimuli
 	useInterval(
@@ -166,7 +166,7 @@ export default function PassengerHome() {
 
 	// if one or both channel types aren't yet connected
 	// if (!isPusherConnectionChannelConnected || !isPusherOccupancyChannelConnected) {
-	if (pusherConnectionChannel === undefined || pusherOccpancyChannel === undefined) {
+	if (pusherConnectionChannel === undefined || pusherOccupancyChannel === undefined) {
 		return <h1>Your connection has not been approved! 🛑 </h1>
 	}
 

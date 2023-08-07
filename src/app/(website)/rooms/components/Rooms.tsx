@@ -112,10 +112,10 @@ export default function Rooms() {
 	useEffect(() => {
 		// create the Pusher 'occupancy' client and connect to the associated channel
 		const pusherOccupancyClient = createPusherOccupancyClient(OccupancyHomeChannelKey, 'USER')
-		const pusherOccpancyChannel = pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel
+		const pusherOccupancyChannel = pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel
 
 		// when the client successfully connects to the 'occupancy' channel
-		pusherOccpancyChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
+		pusherOccupancyChannel.bind('pusher:subscription_succeeded', (response: PresenceChannelResponseDefinition) => {
 			const members = Object.values(response.members)
 			console.log("successfully connected to pusher 'occupancy' channel!")
 			members.forEach((member) => {
@@ -124,13 +124,13 @@ export default function Rooms() {
 		})
 
 		// when a new member joins the 'occupancy' channel
-		pusherOccpancyChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
+		pusherOccupancyChannel.bind('pusher:member_added', (response: PresenceChannelMemberUpdateDefinition) => {
 			console.log(`member added to '${response.info.roomId}'!`, response)
 			updateOccupancy(response.info.userType, response.info.roomId, true)
 		})
 
 		// when a member leaves the 'occupancy' channel
-		pusherOccpancyChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
+		pusherOccupancyChannel.bind('pusher:member_removed', (response: PresenceChannelMemberUpdateDefinition) => {
 			console.log(`member removed from '${response.info.roomId}'!`, response)
 			updateOccupancy(response.info.userType, response.info.roomId, false)
 		})

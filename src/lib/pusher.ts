@@ -2,7 +2,7 @@ import PusherServer from 'pusher'
 import PusherClient from 'pusher-js'
 import { OccupancyChannelKeyDefinition } from '~/definitions/occupancy/_occupancy'
 import { ClientNounDefinition } from '~/definitions/pusherApi/message'
-import { OccpuancyRequestPayloadDefinition } from '~/definitions/pusherApi/request'
+import { OccupancyRequestPayloadDefinition } from '~/definitions/pusherApi/request'
 
 // pusher server configuration
 export const pusherServer = new PusherServer({
@@ -41,7 +41,7 @@ export function createPusherOccupancyClient(
 			params: {
 				roomId: roomId,
 				userType: userType,
-			} satisfies OccpuancyRequestPayloadDefinition,
+			} satisfies OccupancyRequestPayloadDefinition,
 		},
 	})
 }
