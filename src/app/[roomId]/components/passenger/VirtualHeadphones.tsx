@@ -3,12 +3,13 @@ import { useState, useEffect } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { AudioKey, AudioDefinition } from '~/definitions/stimuli/audio'
-import { pusherClient } from '~/lib/pusher'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string
 	isImmersionStarted: boolean
 	isLeftOscillation: boolean
 	isPaused: boolean
+	pusherConnectionChannel: PrivateChannel
 }
 
 const toneAsset = '/assets/sounds/tone/tone.mp3'
@@ -23,18 +24,14 @@ export default function VirtualHeadphones(props: Props) {
 
 	// listen for new 'audio' Pusher messages
 	useEffect(() => {
-		const passengerChannel = pusherClient.subscribe(props.roomId)
-
 		// update the state of the haptic options with the new data
-		passengerChannel.bind(AudioKey, function (message: MessageDefinition<AudioKeyDefinition>) {
-			console.log(`${message.payload.stimuliKey} message received`)
-			setOptions(message.payload.data)
-		})
-
-		// unsubscribe from the channel to prevent duplicate connections
-		return () => {
-			pusherClient.unsubscribe(props.roomId)
-		}
+		props.pusherConnectionChannel.bind(
+			`client-${AudioKey}`,
+			function (message: MessageDefinition<AudioKeyDefinition>) {
+				console.log(`${message.payload.stimuliKey} message received`)
+				setOptions(message.payload.data)
+			}
+		)
 	}, [props.roomId])
 
 	// listen for updates to 'isLeftOscillation' to know when
