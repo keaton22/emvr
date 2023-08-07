@@ -31,6 +31,7 @@ export default function PassengerHome() {
 	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
 	const [pusherOccupancyChannel, setPusherOccupancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
+	const [hasConnectionErrorOccurred, setHasConnectionErrorOccurred] = useState(false)
 
 	// watch for updates to the 'params.roomId'
 	useEffect(() => {
@@ -121,6 +122,7 @@ export default function PassengerHome() {
 			// if this connection fails
 			pusherConnectionChannel.bind('pusher:subscription_error', () => {
 				console.error(`Failed to connect to the 'connection' channel!`)
+				setHasConnectionErrorOccurred(true)
 				// if we were connected to the 'occupancy' channel
 				if (pusherOccupancyClient !== undefined) {
 					// also disconnect from the 'occupancy' channel to prevent desychronization between 'connection' and 'occupancy'
@@ -163,10 +165,14 @@ export default function PassengerHome() {
 		return <span>Invalid Room</span>
 	}
 
+	// if we failed to connect to the 'connection' channel
+	if (hasConnectionErrorOccurred) {
+		return <h1>⛔ Error connecting to this room. Please reload and try again. </h1>
+	}
+
 	// if one or both channel types aren't yet connected
-	// if (!isPusherConnectionChannelConnected || !isPusherOccupancyChannelConnected) {
 	if (pusherConnectionChannel === undefined || pusherOccupancyChannel === undefined) {
-		return <h1>Your connection has not been approved! 🛑 </h1>
+		return <h1>Connecting to the room... </h1>
 	}
 
 	return (
