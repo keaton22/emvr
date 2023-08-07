@@ -61,7 +61,7 @@ export default function AudioControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId])
+	}, [isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<div>
