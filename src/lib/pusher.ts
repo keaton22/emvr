@@ -1,6 +1,10 @@
 import PusherServer from 'pusher'
 import PusherClient from 'pusher-js'
+import { OccupancyChannelKeyDefinition } from '~/definitions/occupancy/_occupancy'
+import { ClientNounDefinition } from '~/definitions/pusherApi/message'
+import { OccupancyRequestPayloadDefinition } from '~/definitions/pusherApi/request'
 
+// pusher server configuration
 export const pusherServer = new PusherServer({
 	appId: process.env.APP_ID!,
 	key: process.env.NEXT_PUBLIC_KEY!,
@@ -9,9 +13,35 @@ export const pusherServer = new PusherServer({
 	useTLS: true,
 })
 
-// this is being used within Passenger stimuli components after `auth` occurs
-export const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-	cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-	forceTLS: true,
-	enabledTransports: ['ws'],
-})
+// pusher 'connection' client
+export function createPusherConnectionClient(): PusherClient {
+	return new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+		cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+		forceTLS: true,
+		enabledTransports: ['ws'],
+		channelAuthorization: {
+			endpoint: 'api/pusher/connection',
+			transport: 'ajax',
+		},
+	})
+}
+
+// pusher 'occupancy' client
+export function createPusherOccupancyClient(
+	roomId: OccupancyChannelKeyDefinition,
+	userType: ClientNounDefinition
+): PusherClient {
+	return new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
+		cluster: process.env.NEXT_PUBLIC_CLUSTER!,
+		forceTLS: true,
+		enabledTransports: ['ws'],
+		channelAuthorization: {
+			endpoint: 'api/pusher/occupancy',
+			transport: 'ajax',
+			params: {
+				roomId: roomId,
+				userType: userType,
+			} satisfies OccupancyRequestPayloadDefinition,
+		},
+	})
+}

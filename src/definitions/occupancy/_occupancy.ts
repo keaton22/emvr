@@ -1,8 +1,12 @@
-import { ClientNounDefinition } from './../pusherApi/message';
+import { ConnectionChannelKeyDefinition } from '~/definitions/connection/_connection'
+import { ClientNounDefinition } from './../pusherApi/message'
 
 // TYPES
 export const OccupancyKey = 'OCCUPANCY'
 export type OccupancyKeyDefinition = typeof OccupancyKey
+export const OccupancyHomeChannelKey = 'presence-occupancy'
+// create a type union of all possible occupancy / room channel names
+export type OccupancyChannelKeyDefinition = typeof OccupancyHomeChannelKey | ConnectionChannelKeyDefinition
 export interface OccupancyDefinition {
 	id: string
 	isPilotConnected: boolean
@@ -11,7 +15,7 @@ export interface OccupancyDefinition {
 export interface User {
 	id: string
 	type: ClientNounDefinition
-    socket_id: string
+	socket_id: string
 }
 
 // DEFAULTS

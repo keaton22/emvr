@@ -3,13 +3,14 @@ import { VisualDefinition, VisualKey, VisualKeyDefinition, defaultVisualDefiniti
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useSpring, SpringValue, animated } from '@react-spring/three'
 import { makeAnimatableVector3 } from '~/utils'
-import { pusherClient } from '~/lib/pusher'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string
 	position: SpringValue<THREE.Vector3> | null
 	isLeftOscillation: boolean
 	oscillationDuration: number
 	isPaused: boolean
+	pusherConnectionChannel: PrivateChannel
 }
 
 export default function Sphere(props: Props) {
@@ -42,17 +43,14 @@ export default function Sphere(props: Props) {
 
 	// listen for new 'visual' Pusher messages
 	useEffect(() => {
-		const passengerChannel = pusherClient.subscribe(props.roomId)
-
 		// update the state of the haptic options with the new data
-		passengerChannel.bind(VisualKey, function (message: MessageDefinition<VisualKeyDefinition>) {
-			setOptions(message.payload.data)
-		})
-
-		// unsubscribe from the channel to prevent duplicate connections
-		return () => {
-			pusherClient.unsubscribe(props.roomId)
-		}
+		props.pusherConnectionChannel.bind(
+			`client-${VisualKey}`,
+			function (message: MessageDefinition<VisualKeyDefinition>) {
+				console.log(`${message.payload.stimuliKey} message received`)
+				setOptions(message.payload.data)
+			}
+		)
 	}, [props.roomId])
 
 	// listen for the stimuli to be enabled or disabled

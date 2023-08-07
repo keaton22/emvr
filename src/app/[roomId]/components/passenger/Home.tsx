@@ -10,63 +10,147 @@ import MotionControllers from './MotionControllers'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
+import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definitions/connection/_connection'
+import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
+import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
 	const [isImmersionStarted, setIsImmersionStarted] = useState(false)
-	const [isConnected, setIsConnected] = useState<boolean>(false)
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const maxDuration = 3000
 	const [oscillationDuration, setOscillationDuration] = useState<number>(
 		calculateDuration(defaultSpeedDefinition.speed, maxDuration)
 	)
 	const [isLeftOscillation, setIsLeftOscillation] = useState(true)
+	const [pusherConnectionClient, setPusherConnectionClient] = useState<PusherClient>()
+	const [pusherOccupancyClient, setPusherOccupancyClient] = useState<PusherClient>()
+	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
+	const [pusherOccupancyChannel, setPusherOccupancyChannel] = useState<PresenceChannel>()
+	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
+	const [hasConnectionErrorOccurred, setHasConnectionErrorOccurred] = useState(false)
 
-	// when the page loads, initialize a pusher instance and update the connection
+	// watch for updates to the 'params.roomId'
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
-		// otherwise, initialize a new pusher client instance with the params updated to the user type PASSENGER
-		const pusherClient = new PusherClient(process.env.NEXT_PUBLIC_KEY!, {
-			cluster: process.env.NEXT_PUBLIC_CLUSTER!,
-			forceTLS: true,
-			enabledTransports: ['ws'],
-			authEndpoint: `api/pusher/auth`,
-			auth: { params: { sender: 'PASSENGER', roomId: params.roomId, action: 'CONNECT', recipient: 'SERVER' } },
-		})
 
-		// subscribe to the presence channel via 'api/pusher/auth'
-		const presenceChannel = pusherClient.subscribe('presence-occupancy') as PresenceChannel
-
-		// if the authorization to the presence channel succeeds, set the state of connection to true so that the client can view the page and receive messages
-		presenceChannel.bind('pusher:subscription_succeeded', () => {
-			if (params.roomId === undefined) {
-				throw new Error('')
-			}
-			// open up the room because the connection was authorized
-			setIsConnected(true)
-			// subscribe to the specified channel designated by the roomId to receive stimuli messages
-			const passengerChannel = pusherClient.subscribe(`${params.roomId}`)
-			// listen for updates to 'speed' stimuli
-			passengerChannel.bind(SpeedKey, function (message: MessageDefinition<SpeedKeyDefinition>) {
-				const incomingSpeedOptions = message.payload.data
-				setIsPaused(message.payload.data.isPaused)
-				setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
-			})
-		})
-
-		// unsubscribe from the presence channel when you leave or disconnect from the page
-		return () => {
-			if (params.roomId === undefined) {
-				throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
-			}
-			pusherClient.unsubscribe(`presence-occupancy`)
-			pusherClient.unsubscribe(`${params.roomId}`)
-		}
+		// create a variable of the full name of the room channel and
+		// asset that it's somewhere between "private-1" and "private-4"
+		setConnectionChannelName(`private-${params.roomId}` as ConnectionChannelKeyDefinition)
 	}, [params.roomId])
+
+	// watch for updates to 'connectionChannelName'
+	useEffect(() => {
+		// if we're not connected to a valid channel, bail
+		if (connectionChannelName !== undefined) {
+			console.log(`connection channel changed to '${connectionChannelName}'!`)
+			// determine if we're in a valid 'connection' channel / room based on whether
+			// or not the 'connectionChannelName' is one of the valid room channels
+			const isRoomChannelValid = ConnectionChannelKeys.indexOf(connectionChannelName) !== -1
+			// if we're in an invalid channel, log an error
+			if (!isRoomChannelValid) {
+				console.error(`Connection channel '${connectionChannelName}' is invalid!`)
+			}
+			// if we're in a valid channel, connect to the 'connection' and 'occupancy' Pusher clients
+			else {
+				setPusherConnectionClient(createPusherConnectionClient())
+				setPusherOccupancyClient(createPusherOccupancyClient(connectionChannelName, 'PASSENGER'))
+			}
+		}
+	}, [connectionChannelName])
+
+	// watch for updates to the 'connection' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'connection' channel yet, go ahead and connect
+		if (connectionChannelName !== undefined && pusherConnectionClient !== undefined) {
+			console.log("attempting to subscribe to the pusher 'connection' channel...")
+			setPusherConnectionChannel(pusherConnectionClient.subscribe(connectionChannelName) as PrivateChannel)
+		}
+
+		// on lifecycle end
+		return () => {
+			// if we're connected to a Pusher 'connection' channel, disconnect
+			if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+				pusherConnectionClient.unsubscribe(connectionChannelName)
+				console.log(`passenger unsubscribed from '${connectionChannelName}'!`)
+			}
+		}
+	}, [pusherConnectionClient])
+
+	// watch for updates to the 'occupancy' client
+	useEffect(() => {
+		// if we're not connected to the Pusher 'occupancy' channel yet, go ahead and connect
+		if (pusherOccupancyClient !== undefined) {
+			console.log("attempting to subscribe to the pusher 'occupancy' channel...")
+			setPusherOccupancyChannel(pusherOccupancyClient.subscribe(OccupancyHomeChannelKey) as PresenceChannel)
+		}
+
+		// on lifecycle end
+		return () => {
+			// if we're connected to a Pusher 'occupancy' channel, disconnect
+			if (pusherOccupancyClient !== undefined) {
+				pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
+				console.log(`passenger unsubscribed from '${OccupancyHomeChannelKey}'!`)
+			}
+		}
+	}, [pusherOccupancyClient])
+
+	// watch for updates to the 'connection' channel
+	useEffect(() => {
+		// if we're attempting to connect to the 'connection' / room channel
+		if (pusherConnectionChannel !== undefined) {
+			// if the connection succeeds
+			pusherConnectionChannel.bind('pusher:subscription_succeeded', () => {
+				console.log("successfully connected to pusher 'connection' channel!")
+
+				// listen for updates to 'pause' events
+				pusherConnectionChannel.bind(`client-${SpeedKey}`, (message: MessageDefinition<SpeedKeyDefinition>) => {
+					console.log(`${message.payload.stimuliKey} message received`)
+					// update the 'paused' state based on the incoming message data
+					setIsPaused(message.payload.data.isPaused)
+					// update the 'speed' options based on the incoming message data
+					const incomingSpeedOptions = message.payload.data
+					setOscillationDuration(calculateDuration(incomingSpeedOptions.speed, maxDuration))
+				})
+			})
+
+			// if this connection fails
+			pusherConnectionChannel.bind('pusher:subscription_error', () => {
+				console.error(`Failed to connect to the 'connection' channel!`)
+				setHasConnectionErrorOccurred(true)
+				// if we were connected to the 'occupancy' channel
+				if (pusherOccupancyClient !== undefined) {
+					// also disconnect from the 'occupancy' channel to prevent desychronization between 'connection' and 'occupancy'
+					pusherOccupancyClient.unsubscribe(OccupancyHomeChannelKey)
+				}
+			})
+		}
+	}, [pusherConnectionChannel])
+
+	// manage updates to the 'occupancy' channel
+	useEffect(() => {
+		// if we're attempting to connect to the 'occupancy' channel
+		if (pusherOccupancyChannel !== undefined) {
+			// if this connection succeeds
+			pusherOccupancyChannel.bind('pusher:subscription_succeeded', () => {
+				console.log("successfully connected to pusher 'occupancy' channel!")
+			})
+
+			// if this connection fails
+			pusherOccupancyChannel.bind('pusher:subscription_error', () => {
+				console.error(`Failed to connect to the 'connection' channel!`)
+				if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
+					// also disconnect from the 'connection' channel to prevent desychronization between 'occupancy' and 'connection'
+					pusherConnectionClient.unsubscribe(connectionChannelName)
+				}
+			})
+		}
+	}, [pusherOccupancyChannel])
 
 	// control the pace of oscillation for all stimuli
 	useInterval(
@@ -79,8 +163,16 @@ export default function PassengerHome() {
 	// if the roomId is invalid, show the equivalent of a 404 page
 	if (params.roomId === undefined) {
 		return <span>Invalid Room</span>
-	} else if (!isConnected) {
-		return <h1>Your connection has not been approved! 🛑 </h1>
+	}
+
+	// if we failed to connect to the 'connection' channel
+	if (hasConnectionErrorOccurred) {
+		return <h1>⛔ Error connecting to this room. Please reload and try again. </h1>
+	}
+
+	// if one or both channel types aren't yet connected
+	if (pusherConnectionChannel === undefined || pusherOccupancyChannel === undefined) {
+		return <h1>Connecting to the room... </h1>
 	}
 
 	return (
@@ -94,6 +186,7 @@ export default function PassengerHome() {
 							isLeftOscillation={isLeftOscillation}
 							roomId={params.roomId}
 							isPaused={isPaused}
+							pusherConnectionChannel={pusherConnectionChannel}
 						/>
 					) : null}
 					<Sphere
@@ -102,12 +195,14 @@ export default function PassengerHome() {
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 						isPaused={isPaused}
+						pusherConnectionChannel={pusherConnectionChannel}
 					/>
 					<MotionControllers
 						isLeftOscillation={isLeftOscillation}
 						oscillationDuration={oscillationDuration}
 						roomId={params.roomId}
 						isPaused={isPaused}
+						pusherConnectionChannel={pusherConnectionChannel}
 					/>
 					<Environment
 						background={true}
