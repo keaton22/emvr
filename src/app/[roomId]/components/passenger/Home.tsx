@@ -77,7 +77,7 @@ export default function PassengerHome() {
 			// if we're connected to a Pusher 'connection' channel, disconnect
 			if (pusherConnectionClient !== undefined && connectionChannelName !== undefined) {
 				pusherConnectionClient.unsubscribe(connectionChannelName)
-				console.log(`passenger undsubscribed from '${connectionChannelName}'!`)
+				console.log(`passenger unsubscribed from '${connectionChannelName}'!`)
 			}
 		}
 	}, [pusherConnectionClient])
