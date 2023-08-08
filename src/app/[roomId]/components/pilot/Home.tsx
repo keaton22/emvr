@@ -12,6 +12,9 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 import BackgroundImage from '~/components/BackgroundImage'
+import Image from 'next/image'
+import Button from '~/components/Button'
+import MenuButton from './MenuButton'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
@@ -143,39 +146,64 @@ export default function PilotHome() {
 	}
 
 	return (
-		<div className="flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat">
+		<div className="relative flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat p-8">
 			<BackgroundImage />
-			<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
-			<div>
-				<VisualControlPanel
-					roomId={params.roomId}
-					isPaused={isPaused}
-					isInitialRender={isInitialRender}
-					pusherConnectionChannel={pusherConnectionChannel}
-				/>
-			</div>
-			<div>
-				<AudioControlPanel
-					roomId={params.roomId}
-					isPaused={isPaused}
-					isInitialRender={isInitialRender}
-					pusherConnectionChannel={pusherConnectionChannel}
-				/>
-			</div>
-			<div>
-				<HapticControlPanel
-					roomId={params.roomId}
-					isPaused={isPaused}
-					isInitialRender={isInitialRender}
-					pusherConnectionChannel={pusherConnectionChannel}
-				/>
-			</div>
-			<div>
-				<SpeedControlPanel
-					roomId={params.roomId}
-					isInitialRender={isInitialRender}
-					pusherConnectionChannel={pusherConnectionChannel}
-				/>
+			<div className="relative w-full">
+				<div className="flex w-full items-center gap-4">
+					<div className="grow-[2]">
+						<Image
+							src={'/images/emvr-logo.png'}
+							alt="emVR logo"
+							width={125}
+							height={37}
+						/>
+					</div>
+					<div className="shrink">
+						<Button
+							intent={'secondary'}
+							size={'none'}
+							className="h-[30px] w-[101px] text-[9px] shadow-[4px_4px_15px_0_#A7CABB,-3px_-3px_10px_0_#E1E6E2]"
+						>
+							End Session
+						</Button>
+					</div>
+					<button className="">
+						<MenuButton />
+					</button>
+				</div>
+				<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
+
+				<div>
+					<VisualControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+				</div>
+				<div>
+					<AudioControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+				</div>
+				<div>
+					<HapticControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+				</div>
+				<div>
+					<SpeedControlPanel
+						roomId={params.roomId}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+				</div>
 			</div>
 		</div>
 	)
