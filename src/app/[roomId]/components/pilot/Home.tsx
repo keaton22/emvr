@@ -11,6 +11,7 @@ import PusherClient, { PresenceChannel } from 'pusher-js'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
+import BackgroundImage from '~/components/BackgroundImage'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
@@ -142,7 +143,8 @@ export default function PilotHome() {
 	}
 
 	return (
-		<div className="flex flex-col items-center gap-6">
+		<div className="flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat">
+			<BackgroundImage />
 			<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
 			<div>
 				<VisualControlPanel
