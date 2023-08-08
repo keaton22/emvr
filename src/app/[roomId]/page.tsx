@@ -10,7 +10,11 @@ export default function SingleRoomPage() {
 
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
-		function checkXrSessionSupport(): Promise<boolean> {
+		async function checkXrSessionSupport(): Promise<boolean> {
+			// if webXR is not supported on the users browser (safari or firefox), return false
+			if (navigator.xr === undefined) {
+				return false
+			}
 			return new Promise<boolean>((resolve, reject) => {
 				if (navigator.xr) {
 					resolve(navigator.xr.isSessionSupported('immersive-vr'))
