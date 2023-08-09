@@ -5,10 +5,6 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 export type ButtonVariantProps = VariantProps<typeof cvaButton>
 
-const tstbtn = (
-	<button className="cursor-pointer bg-emvr-green-150 font-semibold text-[#555555] hover:bg-emvr-green-100"></button>
-)
-
 const cvaButton = cva('button font-poppins rounded-full uppercase', {
 	variants: {
 		intent: {
@@ -24,7 +20,7 @@ const cvaButton = cva('button font-poppins rounded-full uppercase', {
 				'bg-emvr-green-150',
 				'font-semibold',
 				'text-emvr-gray-400',
-				'hover:bg-emvr-green-100',
+				'hover:brightness-95',
 			],
 		},
 		size: {
