@@ -13,8 +13,7 @@ export default function Toggle(props: ToggleDefintion) {
 
 	return (
 		<>
-			<label className="flex h-28 w-20 flex-col items-center justify-between font-poppins">
-				{props.children}
+			<label className="flex h-20 w-10 flex-col items-center justify-between font-poppins">
 				<VisuallyHidden>
 					<input
 						{...inputProps}

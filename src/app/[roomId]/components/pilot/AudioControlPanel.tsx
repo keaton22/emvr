@@ -64,23 +64,21 @@ export default function AudioControlPanel(props: Props) {
 	}, [isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
-		<div>
-			<ControlPanel
-				name={'AUDIO'}
-				isToggleSelected={!isDisabled}
-				isTogglePaused={props.isPaused}
-				onIsToggledChanged={handleIsToggledChange}
-				settings={[
-					<SmoothSlider
-						name="volume"
-						key={'VOLUME'}
-						aria-label="volume"
-						value={volume}
-						onChange={(value) => handleVolumeChange(value)}
-						isDisabled={isDisabled || props.isPaused}
-					/>,
-				]}
-			/>
-		</div>
+		<ControlPanel
+			name={'AUDIO'}
+			isToggleSelected={!isDisabled}
+			isTogglePaused={props.isPaused}
+			onIsToggledChanged={handleIsToggledChange}
+			settings={[
+				<SmoothSlider
+					name="volume"
+					key={'VOLUME'}
+					aria-label="volume"
+					value={volume}
+					onChange={(value) => handleVolumeChange(value)}
+					isDisabled={isDisabled || props.isPaused}
+				/>,
+			]}
+		/>
 	)
 }

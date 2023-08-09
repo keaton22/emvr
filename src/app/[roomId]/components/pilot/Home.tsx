@@ -148,9 +148,9 @@ export default function PilotHome() {
 	return (
 		<div className="relative flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat p-8">
 			<BackgroundImage />
-			<div className="relative flex w-full flex-col gap-12 outline outline-red-400">
+			<div className="relative flex w-full flex-col gap-12">
 				<div className="flex w-full items-center gap-4">
-					<div className="grow-[2]">
+					<div className="grow">
 						<Image
 							src={'/images/emvr-logo.png'}
 							alt="emVR logo"
@@ -172,39 +172,33 @@ export default function PilotHome() {
 					</button>
 				</div>
 
-				<div className="flex flex-col items-center">
-					<div>
-						<AudioControlPanel
-							roomId={params.roomId}
-							isPaused={isPaused}
-							isInitialRender={isInitialRender}
-							pusherConnectionChannel={pusherConnectionChannel}
-						/>
-					</div>
-					<div>
-						<VisualControlPanel
-							roomId={params.roomId}
-							isPaused={isPaused}
-							isInitialRender={isInitialRender}
-							pusherConnectionChannel={pusherConnectionChannel}
-						/>
-					</div>
+				<div className="flex w-full flex-col items-center p-2 ">
+					<AudioControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
 
-					<div>
-						<HapticControlPanel
-							roomId={params.roomId}
-							isPaused={isPaused}
-							isInitialRender={isInitialRender}
-							pusherConnectionChannel={pusherConnectionChannel}
-						/>
-					</div>
-					<div>
-						<SpeedControlPanel
-							roomId={params.roomId}
-							isInitialRender={isInitialRender}
-							pusherConnectionChannel={pusherConnectionChannel}
-						/>
-					</div>
+					<VisualControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+
+					<HapticControlPanel
+						roomId={params.roomId}
+						isPaused={isPaused}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
+
+					<SpeedControlPanel
+						roomId={params.roomId}
+						isInitialRender={isInitialRender}
+						pusherConnectionChannel={pusherConnectionChannel}
+					/>
 				</div>
 			</div>
 		</div>
