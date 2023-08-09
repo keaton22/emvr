@@ -148,7 +148,7 @@ export default function PilotHome() {
 	return (
 		<div className="relative flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat p-8">
 			<BackgroundImage />
-			<div className="relative w-full">
+			<div className="relative flex w-full flex-col gap-12 outline outline-red-400">
 				<div className="flex w-full items-center gap-4">
 					<div className="grow-[2]">
 						<Image
@@ -171,38 +171,40 @@ export default function PilotHome() {
 						<MenuButton />
 					</button>
 				</div>
-				<h2 className="mb-4 text-center font-poppins">PILOT CONTROLS</h2>
 
-				<div>
-					<VisualControlPanel
-						roomId={params.roomId}
-						isPaused={isPaused}
-						isInitialRender={isInitialRender}
-						pusherConnectionChannel={pusherConnectionChannel}
-					/>
-				</div>
-				<div>
-					<AudioControlPanel
-						roomId={params.roomId}
-						isPaused={isPaused}
-						isInitialRender={isInitialRender}
-						pusherConnectionChannel={pusherConnectionChannel}
-					/>
-				</div>
-				<div>
-					<HapticControlPanel
-						roomId={params.roomId}
-						isPaused={isPaused}
-						isInitialRender={isInitialRender}
-						pusherConnectionChannel={pusherConnectionChannel}
-					/>
-				</div>
-				<div>
-					<SpeedControlPanel
-						roomId={params.roomId}
-						isInitialRender={isInitialRender}
-						pusherConnectionChannel={pusherConnectionChannel}
-					/>
+				<div className="flex flex-col items-center">
+					<div>
+						<AudioControlPanel
+							roomId={params.roomId}
+							isPaused={isPaused}
+							isInitialRender={isInitialRender}
+							pusherConnectionChannel={pusherConnectionChannel}
+						/>
+					</div>
+					<div>
+						<VisualControlPanel
+							roomId={params.roomId}
+							isPaused={isPaused}
+							isInitialRender={isInitialRender}
+							pusherConnectionChannel={pusherConnectionChannel}
+						/>
+					</div>
+
+					<div>
+						<HapticControlPanel
+							roomId={params.roomId}
+							isPaused={isPaused}
+							isInitialRender={isInitialRender}
+							pusherConnectionChannel={pusherConnectionChannel}
+						/>
+					</div>
+					<div>
+						<SpeedControlPanel
+							roomId={params.roomId}
+							isInitialRender={isInitialRender}
+							pusherConnectionChannel={pusherConnectionChannel}
+						/>
+					</div>
 				</div>
 			</div>
 		</div>
