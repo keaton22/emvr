@@ -90,14 +90,17 @@ export default function Rooms() {
 	// detect if the user is using an XR device vs. using a "normal" device
 	useEffect(() => {
 		async function checkXrSessionSupport(): Promise<boolean> {
-			// if webXR is not supported on the users browser (safari or firefox), return false and exit out of the function
+			// if webXR is not supported on the users browser (safari or firefox), return false
 			if (navigator.xr === undefined) {
+				console.warn('this device does not support the WebXR specifications')
 				return false
 			}
+
 			return new Promise<boolean>((resolve, reject) => {
 				if (navigator.xr) {
 					resolve(navigator.xr.isSessionSupported('immersive-vr'))
 				} else {
+					console.warn(`this device does not support the 'immersive-vr' session specifications `)
 					reject(false)
 				}
 			})
