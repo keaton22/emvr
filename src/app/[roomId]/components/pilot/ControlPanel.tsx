@@ -13,7 +13,6 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 	return (
 		<>
 			<div className="mb-8 w-full font-poppins font-semibold text-emvr-gray-400">
-				{/* <span className="normal-case">{props.name}</span> */}
 				<div className="text-sm tracking-[1.5px]">{props.name}</div>
 				<div className="mb-4 h-[3px] w-full bg-white"></div>
 
@@ -25,7 +24,6 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 						isPaused={props.isTogglePaused}
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
 					/>
-					{/* {props.name} */}
 
 					<div className="col-span-4 flex flex-col items-center gap-5">
 						{props.settings.map((setting) => (
@@ -33,8 +31,10 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 								key={setting.key}
 								className="flex w-48 flex-col items-center gap-4"
 							>
-								<span>{setting.key}</span>
 								{setting}
+								<div>
+									<span className="text-xs">{setting.key}</span>
+								</div>
 							</div>
 						))}
 					</div>
