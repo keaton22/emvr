@@ -16,7 +16,7 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 				<div className="text-sm tracking-[1.5px]">{props.name}</div>
 				<div className="mb-4 h-[3px] w-full bg-white"></div>
 
-				<div className="ml-4 flex justify-between">
+				<div className="ml-4 flex justify-between gap-[38px]">
 					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}
@@ -25,11 +25,11 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
 					/>
 
-					<div className="col-span-4 flex flex-col items-center gap-5">
+					<div className="col-span-4 flex flex-grow flex-col items-center gap-5">
 						{props.settings.map((setting) => (
 							<div
 								key={setting.key}
-								className="flex w-48 flex-col items-center gap-4"
+								className="flex w-full flex-col items-center gap-4"
 							>
 								{setting}
 								<div>
