@@ -40,7 +40,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 		`slider relative mb-1.5 flex h-8 w-full items-center justify-center rounded-full bg-emvr-gray-50 p-5 shadow-emvr-inner-shadow ${state.orientation}`
 	)
 	const trackStyles = clsx('track absolute h-1 w-full rounded-full bg-emvr-gray-400', [
-		state.isDisabled ? 'disabled' : '',
+		state.isDisabled ? 'disabled bg-emvr-gray-400' : 'bg-emvr-green-400',
 	])
 	const thumbStyles = clsx(
 		'thumb absolute h-8 w-8 rounded-full bg-gradient-to-br shadow-md after:relative after:left-2/4 after:top-2/4 after:block after:h-1.5 after:w-1.5 after:-translate-x-2/4 after:-translate-y-2/4 after:rounded-full hover:shadow-lg focus:shadow-lg',
@@ -48,8 +48,8 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 		[isDragging ? 'dragging' : ''],
 		[
 			state.isDisabled
-				? 'from-[#8D8D8D] to-[#B5B5B5] after:bg-[#EBECEB]'
-				: 'cursor-pointer from-[#6B6B6B] to-[#898989] after:bg-[#B7B7B7]',
+				? 'from-[#6B6B6B] to-[#898989] after:bg-[#B7B7B7]'
+				: 'cursor-pointer from-[#61A594] to-[#61A594] shadow-[inset_5px_5px_10px_0_rgba(0,0,0,0.25),-1px_1px_2px_0_rgba(0,0,0,0.25)]',
 		]
 	)
 

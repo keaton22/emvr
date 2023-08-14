@@ -36,8 +36,8 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 	const groupStyles = clsx(
 		`slider relative mb-1.5 flex h-8 w-48 w-full items-center justify-center rounded-full bg-emvr-gray-50 p-5 shadow-emvr-inner-shadow ${state.orientation}`
 	)
-	const trackStyles = clsx('track absolute h-1 w-full rounded-full bg-emvr-gray-400', [
-		state.isDisabled ? 'disabled' : '',
+	const trackStyles = clsx('track absolute h-1 w-full rounded-full ', [
+		state.isDisabled ? 'disabled bg-emvr-gray-400' : 'bg-emvr-green-400',
 	])
 	// const progressStyles = clsx('h-full rounded-full', [
 	// 	state.isDisabled ? 'bg-gray-400 shadow-progress-inactive' : 'bg-emvr-green-200 shadow-progress-active',
@@ -48,8 +48,8 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 		[isDragging ? 'dragging' : ''],
 		[
 			state.isDisabled
-				? 'from-[#8D8D8D] to-[#B5B5B5] after:bg-[#EBECEB]'
-				: 'cursor-pointer from-[#6B6B6B] to-[#898989] after:bg-[#B7B7B7]',
+				? 'from-[#6B6B6B] to-[#898989] after:bg-[#B7B7B7]'
+				: 'cursor-pointer from-[#61A594] to-[#61A594] shadow-[inset_5px_5px_10px_0_rgba(0,0,0,0.25),-1px_1px_2px_0_rgba(0,0,0,0.25)]',
 		]
 	)
 
