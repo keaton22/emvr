@@ -34,7 +34,7 @@ export default function SmoothSlider(publicProps: PublicSmoothSliderDefinition) 
 	)
 	const { focusProps, isFocusVisible } = useFocusRing()
 	const groupStyles = clsx(
-		`slider relative mb-1.5 flex h-8 w-48 items-center justify-center rounded-full bg-emvr-gray-50 p-5 shadow-emvr-inner-shadow ${state.orientation}`
+		`slider relative mb-1.5 flex h-8 w-48 w-full items-center justify-center rounded-full bg-emvr-gray-50 p-5 shadow-emvr-inner-shadow ${state.orientation}`
 	)
 	const trackStyles = clsx('track absolute h-1 w-full rounded-full bg-emvr-gray-400', [
 		state.isDisabled ? 'disabled' : '',

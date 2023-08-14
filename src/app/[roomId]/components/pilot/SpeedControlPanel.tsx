@@ -64,26 +64,25 @@ export default function SpeedControlPanel(props: Props) {
 	}, [debouncedSpeed, isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
 
 	return (
-		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
-			<span className="">SPEED</span>
-			<div className="grid w-80 grid-cols-6 flex-col items-center justify-between font-poppins">
-				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					<button
-						onClick={() => handlePauseEvent()}
-						className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
-					>
-						{isPaused ? PauseIcon : UnpauseIcon}
-					</button>
-				</div>
-				<div className="col-span-4 flex flex-col">
-					<SmoothSlider
-						name="speed"
-						key={'SPEED'}
-						aria-label="speed"
-						value={speed}
-						onChange={(value) => handleSpeedChange(value)}
-					/>
-				</div>
+		<div className="flex w-full items-end justify-between gap-[38px] font-poppins">
+			<div className="ml-4">
+				<button
+					onClick={() => handlePauseEvent()}
+					className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
+				>
+					{isPaused ? PauseIcon : UnpauseIcon}
+				</button>
+			</div>
+			<div className="flex-grow">
+				<div className="text-sm uppercase tracking-[1.5px]">speed</div>
+				<div className="mb-4 h-[3px] w-full bg-white"></div>
+				<SmoothSlider
+					name="speed"
+					key={'SPEED'}
+					aria-label="speed"
+					value={speed}
+					onChange={(value) => handleSpeedChange(value)}
+				/>
 			</div>
 		</div>
 	)
