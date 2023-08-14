@@ -64,7 +64,7 @@ export default function SpeedControlPanel(props: Props) {
 	}, [debouncedSpeed, isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
 
 	return (
-		<div className="flex w-full items-end justify-between gap-[38px] font-poppins">
+		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins md:col-span-full">
 			<div className="ml-4">
 				<button
 					onClick={() => handlePauseEvent()}

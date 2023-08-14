@@ -22,7 +22,7 @@ export default function Toggle(props: ToggleDefintion) {
 
 	return (
 		<>
-			<label className="flex h-20 w-10 flex-col items-center justify-between font-poppins">
+			<label className="flex h-20 w-10 origin-center flex-col items-center justify-between font-poppins md:rotate-90">
 				<VisuallyHidden>
 					<input
 						{...inputProps}

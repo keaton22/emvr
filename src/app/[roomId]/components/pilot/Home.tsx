@@ -148,7 +148,7 @@ export default function PilotHome() {
 	return (
 		<div className="relative flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat p-8">
 			<BackgroundImage />
-			<div className="relative flex w-full flex-col gap-12">
+			<div className="relative flex w-full max-w-6xl flex-col gap-12">
 				<div className="flex w-full items-center gap-4">
 					<div className="grow">
 						<Image
@@ -172,7 +172,7 @@ export default function PilotHome() {
 					</button>
 				</div>
 
-				<div className="flex w-full flex-col items-center p-2 ">
+				<div className="grid w-full gap-y-14 pb-6 md:mt-24 md:grid-cols-3 md:gap-x-28 md:gap-y-10">
 					<AudioControlPanel
 						roomId={params.roomId}
 						isPaused={isPaused}

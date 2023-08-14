@@ -12,11 +12,11 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 
 	return (
 		<>
-			<div className="mb-8 w-full font-poppins font-semibold text-emvr-gray-400">
-				<div className="text-sm tracking-[1.5px]">{props.name}</div>
+			<div className="w-full font-poppins font-semibold text-emvr-gray-400 md:flex md:flex-grow md:basis-2/6 md:flex-col">
+				<div className="text-sm tracking-[1.5px] md:text-center">{props.name}</div>
 				<div className="mb-4 h-[3px] w-full bg-white"></div>
 
-				<div className="ml-4 flex justify-between gap-[38px]">
+				<div className="ml-4 flex justify-between gap-[38px] md:ml-0 md:flex-col md:items-center">
 					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}
@@ -25,19 +25,17 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
 					/>
 
-					<div className="col-span-4 flex flex-grow flex-col items-center gap-5">
-						{props.settings.map((setting) => (
-							<div
-								key={setting.key}
-								className="flex w-full flex-col items-center gap-4"
-							>
-								{setting}
-								<div>
-									<span className="text-xs">{setting.key}</span>
-								</div>
+					{props.settings.map((setting) => (
+						<div
+							key={setting.key}
+							className="flex w-full flex-col items-center gap-4"
+						>
+							{setting}
+							<div>
+								<span className="text-xs">{setting.key}</span>
 							</div>
-						))}
-					</div>
+						</div>
+					))}
 				</div>
 			</div>
 		</>
