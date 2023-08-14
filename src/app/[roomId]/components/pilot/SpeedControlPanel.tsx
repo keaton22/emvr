@@ -64,7 +64,7 @@ export default function SpeedControlPanel(props: Props) {
 	}, [debouncedSpeed, isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
 
 	return (
-		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins md:col-span-full">
+		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins text-emvr-gray-400 md:col-span-full">
 			<div className="ml-4">
 				<button
 					onClick={() => handlePauseEvent()}
@@ -74,7 +74,7 @@ export default function SpeedControlPanel(props: Props) {
 				</button>
 			</div>
 			<div className="flex-grow">
-				<div className="text-sm uppercase tracking-[1.5px]">speed</div>
+				<div className="text-sm font-semibold uppercase tracking-[1.5px]">speed</div>
 				<div className="mb-4 h-[3px] w-full bg-white"></div>
 				<SmoothSlider
 					name="speed"
