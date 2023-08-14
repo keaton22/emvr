@@ -82,6 +82,7 @@ export default function SpeedControlPanel(props: Props) {
 					aria-label="speed"
 					value={speed}
 					onChange={(value) => handleSpeedChange(value)}
+					isDisabled={!isPaused}
 				/>
 			</div>
 		</div>
