@@ -113,7 +113,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 				>
 					{/* start Tick Mark */}
 					{/* function:  */}
-					{publicProps.name === 'intensity'
+					{publicProps.hasMinMax
 						? privateProps.options.map((option, index, arr) => {
 								if (index === 0) {
 									return (

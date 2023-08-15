@@ -85,6 +85,7 @@ export default function VisualControlPanel(props: Props) {
 					key={'COLOR'}
 					aria-label="color"
 					value={ColorOptionIndex}
+					hasMinMax={true}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
 					isDisabled={isDisabled || props.isPaused}
