@@ -12,11 +12,11 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 
 	return (
 		<>
-			<div className="w-full font-poppins font-semibold text-emvr-gray-400 md:flex md:flex-grow md:basis-2/6 md:flex-col">
-				<div className="text-sm tracking-[1.5px] md:text-center">{props.name}</div>
+			<div className="w-full font-poppins font-semibold text-emvr-gray-400 lg:flex lg:flex-grow lg:basis-2/6 lg:flex-col">
+				<div className="text-sm tracking-[1.5px] lg:text-center">{props.name}</div>
 				<div className="mb-4 h-[3px] w-full bg-white"></div>
 
-				<div className="ml-4 flex justify-between gap-[38px] md:ml-0 md:flex-col md:items-center">
+				<div className="ml-4 flex justify-between gap-[38px] lg:ml-0 lg:flex-col lg:items-center">
 					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}

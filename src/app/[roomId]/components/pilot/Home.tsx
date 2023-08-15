@@ -181,7 +181,7 @@ export default function PilotHome() {
 					<span>then press &lsquo;Play&rsquo;</span>
 				</div>
 
-				<div className="grid w-full gap-y-14 pb-6 md:mt-24 md:grid-cols-3 md:gap-x-28 md:gap-y-10">
+				<div className="grid w-full gap-y-14 pb-6 lg:mt-24 lg:grid-cols-3 lg:gap-x-28 lg:gap-y-10">
 					<AudioControlPanel
 						roomId={params.roomId}
 						isPaused={isPaused}
