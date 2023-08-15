@@ -167,7 +167,8 @@ export default function PilotHome() {
 							End Session
 						</Button>
 					</div>
-					<button className="">
+					{/* menu button is hidden until work can be completed to make this component funcitonal */}
+					<button className="hidden">
 						<MenuButton />
 					</button>
 				</div>
