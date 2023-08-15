@@ -40,8 +40,10 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 		`slider relative mb-1.5 flex h-8 w-full items-center justify-center rounded-full bg-emvr-gray-50 p-5 shadow-emvr-inner-shadow ${state.orientation}`
 	)
 	const trackStyles = clsx('track absolute h-1 w-full rounded-full bg-emvr-gray-400', [
-		state.isDisabled ? 'disabled bg-emvr-gray-400' : 'bg-emvr-green-400',
+		state.isDisabled ? 'disabled' : '',
 	])
+	const progressStyles = clsx('h-full rounded-full', [state.isDisabled ? 'bg-emvr-gray-400' : 'bg-emvr-green-400'])
+
 	const thumbStyles = clsx(
 		'thumb absolute h-8 w-8 rounded-full bg-gradient-to-br shadow-md after:relative after:left-2/4 after:top-2/4 after:block after:h-1.5 after:w-1.5 after:-translate-x-2/4 after:-translate-y-2/4 after:rounded-full hover:shadow-lg focus:shadow-lg',
 		[isFocusVisible ? 'focus' : ''],
@@ -75,6 +77,17 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 					ref={trackRef}
 					className={trackStyles}
 				>
+					{/* start Progress Bar */}
+					<div
+						className={progressStyles}
+						/**
+						 * Putting this in a ternary expression fixes the error, but is having this set to auto a problem?
+						 * Error: Invalid type "Left<string | number> | undefined" of template literal expression.
+						 */
+						style={{ width: thumbProps.style?.left ? `${thumbProps.style.left}` : '0' }}
+					></div>
+					{/* end Progress Bar */}
+
 					{/* start Thumb */}
 					<div className="absolute top-1/2 h-full w-full">
 						<div
