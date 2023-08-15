@@ -146,9 +146,9 @@ export default function PilotHome() {
 	}
 
 	return (
-		<div className="relative flex h-screen flex-col items-center gap-6 bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat p-8">
+		<div className="relative min-h-screen bg-gradient-to-bl from-emvr-green-200 via-emvr-green-100 to-emvr-green-50 bg-cover bg-no-repeat pt-10">
 			<BackgroundImage />
-			<div className="relative flex w-full max-w-6xl flex-col gap-4">
+			<div className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-8">
 				<div className="flex w-full items-center gap-4">
 					<div className="grow">
 						<Image
