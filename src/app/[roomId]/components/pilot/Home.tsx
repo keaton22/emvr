@@ -178,7 +178,7 @@ export default function PilotHome() {
 				<div className="text-center font-poppins text-[15px] font-semibold tracking-[1.5px] text-emvr-gray-400">
 					<span>Choose stimulus options,</span>
 					<br />
-					<span>then press 'Play'</span>
+					<span>then press &lsquo;Play&rsquo;</span>
 				</div>
 
 				<div className="grid w-full gap-y-14 pb-6 md:mt-24 md:grid-cols-3 md:gap-x-28 md:gap-y-10">
