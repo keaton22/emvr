@@ -70,7 +70,7 @@ export default function SpeedControlPanel(props: Props) {
 					onClick={() => handlePauseEvent()}
 					className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
 				>
-					{isPaused ? PauseIcon : UnpauseIcon}
+					{isPaused ? UnpauseIcon : PauseIcon}
 				</button>
 			</div>
 			<div className="flex-grow">
