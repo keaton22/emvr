@@ -2,6 +2,7 @@
 import { AriaButtonProps, useButton } from 'react-aria'
 import { useRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import Link from 'next/link'
 
 export type ButtonVariantProps = VariantProps<typeof cvaButton>
 
@@ -35,24 +36,40 @@ const cvaButton = cva('button font-poppins rounded-full uppercase', {
 type intentProps = Required<Pick<ButtonVariantProps, 'intent'>>
 type sizeProps = Required<Pick<ButtonVariantProps, 'size'>>
 
-interface ButtonProps extends AriaButtonProps, intentProps, sizeProps {
+interface ButtonDefinition extends AriaButtonProps, intentProps, sizeProps {
 	className: string
+	element: 'button' | 'div' | 'a'
+	href?: string
 }
 
-function Button({ intent, size, ...props }: ButtonProps) {
+function Button({ intent, size, element, ...props }: ButtonDefinition) {
 	const ref = useRef(null)
-	const { buttonProps } = useButton(props, ref)
+	const { buttonProps } = useButton({ ...props, elementType: element }, ref)
 	const { children } = props
 
-	return (
-		<button
-			{...buttonProps}
-			ref={ref}
-			className={cvaButton({ intent, size, ...props })}
-		>
-			{children}
-		</button>
-	)
+	switch (element) {
+		case 'button':
+			return (
+				<button
+					{...buttonProps}
+					ref={ref}
+					className={cvaButton({ intent, size, ...props })}
+				>
+					{children}
+				</button>
+			)
+		case 'a':
+			return (
+				<a
+					href={props.href}
+					{...buttonProps}
+					ref={ref}
+					className={cvaButton({ intent, size, ...props })}
+				>
+					{children}
+				</a>
+			)
+	}
 }
 
 // const Button: React.FC<ButtonProps> = ({ intent, size, ...props }: ButtonProps) => {
