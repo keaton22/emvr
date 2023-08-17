@@ -16,6 +16,7 @@ import { useInterval } from 'usehooks-ts'
 import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definitions/connection/_connection'
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
+import Button from '~/components/Button'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
@@ -177,7 +178,20 @@ export default function PassengerHome() {
 
 	return (
 		<>
-			<VRButton onClick={() => setIsImmersionStarted(true)} />
+			{/* start 'Enter VR' wrapper <Button> */}
+			<Button
+				intent="primary"
+				size="large"
+				className="absolute bottom-0 left-1/2 z-10 mb-[10vh] translate-x-[-50%] shadow-[none]"
+			>
+				<VRButton
+					onClick={() => setIsImmersionStarted(true)}
+					// include the 'style' attribute here to force certain (otherwise-uninherited)
+					// CSS properties to be inherited from the <Button> component
+					style={{ textTransform: 'inherit', fontWeight: 'inherit', letterSpacing: 'inherit' }}
+				/>
+			</Button>
+			{/* end 'Enter VR' wrapper <Button> */}
 			<Canvas style={{ height: '100vh' }}>
 				<XR foveation={0}>
 					{isImmersionStarted ? (
