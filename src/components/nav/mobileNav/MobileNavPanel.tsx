@@ -39,6 +39,13 @@ export default function MobileNavPanel({ isOpen, handleClose }: Prop) {
 				>
 					About
 				</MobileNavLink>
+				<MobileNavLink
+					href="/contact"
+					pathname={pathname}
+					handleClose={handleClose}
+				>
+					Contact
+				</MobileNavLink>
 			</ul>
 		</nav>
 	)
