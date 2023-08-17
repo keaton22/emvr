@@ -5,7 +5,6 @@ import { useTabListState, Item } from 'react-stately'
 import { emvrData, emdrData } from '../data'
 import InfoCard from './InfoCard'
 import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
-import Contact from './Contact'
 
 function Tab({ item, state }: TabDefinition) {
 	const { key, rendered } = item
@@ -117,11 +116,11 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				<Item title="Contact">
+				{/* <Item title="Contact">
 					<div className="rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						<Contact />
 					</div>
-				</Item>
+				</Item> */}
 			</Tabs>
 			{/* </SSRProvider> */}
 		</div>
