@@ -27,9 +27,11 @@ const cvaButton = cva('button font-poppins rounded-full uppercase', {
 type intentProps = Required<Pick<ButtonVariantProps, 'intent'>>
 type sizeProps = Required<Pick<ButtonVariantProps, 'size'>>
 
-interface ButtonProps extends AriaButtonProps, intentProps, sizeProps {}
+interface ButtonProps extends AriaButtonProps, intentProps, sizeProps {
+	className?: string
+}
 
-function Button({ intent, size, ...props }: ButtonProps) {
+function Button({ intent, size, className, ...props }: ButtonProps) {
 	const ref = useRef(null)
 	const { buttonProps } = useButton(props, ref)
 	const { children } = props
@@ -38,7 +40,7 @@ function Button({ intent, size, ...props }: ButtonProps) {
 		<button
 			{...buttonProps}
 			ref={ref}
-			className={cvaButton({ intent, size })}
+			className={cvaButton({ intent, size, className })}
 		>
 			{children}
 		</button>
