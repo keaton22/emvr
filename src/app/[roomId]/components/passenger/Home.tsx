@@ -178,7 +178,7 @@ export default function PassengerHome() {
 	return (
 		<>
 			<VRButton onClick={() => setIsImmersionStarted(true)} />
-			<Canvas>
+			<Canvas style={{ height: '100vh' }}>
 				<XR foveation={0}>
 					{isImmersionStarted ? (
 						<VirtualHeadphones
