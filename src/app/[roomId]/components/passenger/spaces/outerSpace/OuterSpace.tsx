@@ -6,7 +6,7 @@ import { FloorModel } from './FloorModel'
 const pointLightPosition: [number, number, number] = [15, 15, 15]
 const floorPosition: [number, number, number] = [0, 0, 0]
 
-export function OuterSpaceSpace01(): JSX.Element {
+export function OuterSpace() {
 	return (
 		<>
 			<Environment
