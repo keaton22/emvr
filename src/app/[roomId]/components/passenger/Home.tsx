@@ -11,7 +11,7 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
 import { calculateDuration } from '~/utils'
 import { useInterval } from 'usehooks-ts'
-import { OuterSpaceSpace01 } from './spaces/outer-space-space-01/OuterSpaceSpace01'
+import { OuterSpaceSpace01 } from './spaces/outerSpace/OuterSpaceSpace01'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>

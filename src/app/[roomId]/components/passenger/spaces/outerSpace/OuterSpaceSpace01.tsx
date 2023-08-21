@@ -12,7 +12,7 @@ export function OuterSpaceSpace01(): JSX.Element {
 			<Environment
 				background={true}
 				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
-				path="/environments/space/"
+				path="/environments/outerSpace/"
 			/>
 			{/* <Button /> */}
 			{/* mip mapping issue with stars? */}

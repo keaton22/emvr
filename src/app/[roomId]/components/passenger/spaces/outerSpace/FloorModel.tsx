@@ -17,7 +17,7 @@ type GLTFResult = GLTF & {
 }
 
 export function FloorModel(props: JSX.IntrinsicElements['group']) {
-	const { nodes, materials } = useGLTF('/environments/space/floor.glb') as GLTFResult
+	const { nodes, materials } = useGLTF('/environments/outerSpace/floor.glb') as GLTFResult
 	return (
 		<group
 			{...props}
@@ -36,4 +36,4 @@ export function FloorModel(props: JSX.IntrinsicElements['group']) {
 	)
 }
 
-useGLTF.preload('/environments/space/floor.glb')
+useGLTF.preload('/environments/outerSpace/floor.glb')
