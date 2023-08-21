@@ -16,7 +16,7 @@ type GLTFResult = GLTF & {
 	}
 }
 
-export function SpaceRoomFloor(props: JSX.IntrinsicElements['group']) {
+export function FloorModel(props: JSX.IntrinsicElements['group']) {
 	const { nodes, materials } = useGLTF('/environments/space/floor.glb') as GLTFResult
 	return (
 		<group

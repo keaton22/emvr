@@ -1,6 +1,6 @@
 import React from 'react'
 import { Environment, Stars } from '@react-three/drei'
-import { SpaceRoomFloor } from './SpaceRoomFloor'
+import { FloorModel } from './FloorModel'
 
 // 3D asset positioning
 const pointLightPosition: [number, number, number] = [15, 15, 15]
@@ -16,7 +16,7 @@ export function OuterSpaceSpace01(): JSX.Element {
 			/>
 			{/* <Button /> */}
 			{/* mip mapping issue with stars? */}
-			<SpaceRoomFloor position={floorPosition} />
+			<FloorModel position={floorPosition} />
 			<Stars
 				radius={0}
 				count={2000}
