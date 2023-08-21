@@ -11,8 +11,6 @@ export function OuterSpace() {
 				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
 				path="/environments/outerSpace/"
 			/>
-			{/* <Button /> */}
-			{/* mip mapping issue with stars? */}
 			<FloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
