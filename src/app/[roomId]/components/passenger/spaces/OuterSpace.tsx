@@ -1,10 +1,7 @@
 import React from 'react'
 import { Environment, Stars } from '@react-three/drei'
 import { FloorModel } from '../../../../../../public/models/outerSpace/FloorModel'
-
-// 3D asset positioning
-const pointLightPosition: [number, number, number] = [15, 15, 15]
-const floorPosition: [number, number, number] = [0, 0, 0]
+import { Vector3 } from 'three'
 
 export function OuterSpace() {
 	return (
@@ -16,8 +13,8 @@ export function OuterSpace() {
 			/>
 			{/* <Button /> */}
 			{/* mip mapping issue with stars? */}
-			<FloorModel position={floorPosition} />
-			<pointLight position={pointLightPosition} />
+			<FloorModel />
+			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
 		</>
 	)
