@@ -1,6 +1,6 @@
 import React from 'react'
 import { Environment, Stars } from '@react-three/drei'
-import { FloorModel } from './FloorModel'
+import { FloorModel } from '../../../../../../public/models/outerSpace/FloorModel'
 
 // 3D asset positioning
 const pointLightPosition: [number, number, number] = [15, 15, 15]
