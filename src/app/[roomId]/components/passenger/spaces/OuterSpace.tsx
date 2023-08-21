@@ -17,13 +17,6 @@ export function OuterSpace() {
 			{/* <Button /> */}
 			{/* mip mapping issue with stars? */}
 			<FloorModel position={floorPosition} />
-			<Stars
-				radius={0}
-				count={2000}
-				factor={0}
-				speed={0}
-				fade={false}
-			/>
 			<pointLight position={pointLightPosition} />
 			<ambientLight />
 		</>
