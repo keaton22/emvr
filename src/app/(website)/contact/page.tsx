@@ -1,12 +1,11 @@
-import Button from '~/components/Button'
 import Link from 'next/link'
 import Image from 'next/image'
 import envelopes from '~/../public/images/envelopes.png'
 import aktigaShapes from '~/../public/images/aktiga_3d-shapes_grayscale.png'
 
-export default function Contact() {
+export default function ContactPage() {
 	return (
-		<div className="grid grid-rows-4 justify-items-center gap-4 rounded-3xl bg-white py-8 shadow-emvr-inner-shadow lg:grid-cols-2 lg:grid-rows-3 lg:gap-x-8 lg:bg-transparent lg:px-8 lg:shadow-none">
+		<div className="grid grid-rows-4 justify-items-center gap-4 rounded-3xl bg-white p-12 shadow-emvr-inner-shadow lg:grid-cols-2 lg:grid-rows-3 lg:gap-x-8">
 			<h3 className="self-center font-poppins text-2xl font-semibold uppercase text-emvr-gray-500 lg:justify-self-start lg:text-3xl">
 				We&apos;d love to connect
 			</h3>
