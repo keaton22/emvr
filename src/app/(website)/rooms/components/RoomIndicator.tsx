@@ -1,5 +1,4 @@
 import Image from 'next/image'
-
 import { RoomIndicatorDefinition } from '~/definitions/layout/room'
 
 export default function RoomIndicator({ isOccupied }: RoomIndicatorDefinition) {

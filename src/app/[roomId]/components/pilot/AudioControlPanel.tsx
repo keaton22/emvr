@@ -3,15 +3,15 @@ import { useEffect, useState, MutableRefObject } from 'react'
 import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
-import { stimuliHandler } from '~/utils'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
+import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 
 interface Props {
 	roomId: string | undefined
-	isConnected: boolean
 	isPaused: boolean
 	isInitialRender: MutableRefObject<boolean>
+	pusherConnectionChannel: PrivateChannel
 }
 
 export default function AudioControlPanel(props: Props) {
@@ -28,18 +28,22 @@ export default function AudioControlPanel(props: Props) {
 	function handleVolumeChange(value: number) {
 		setVolume(value)
 	}
+
 	// when any 'settings' are changed
 	useEffect(() => {
-		if (!props.isInitialRender.current) {
-			if (props.roomId === undefined) {
-				throw new Error(`the roomId is invalid (it is currently 'undefined' but needs to be a string)!`)
-			}
-			// if the connection to the room is not established
-			if (!props.isConnected) {
-				throw new Error(`client is not connected to the room yet`)
-			}
-			// otherwise, create a pusher message to send to the passenger whenever the settings are changed
-			const audioPusherMessage: MessageDefinition<AudioKeyDefinition> = {
+		// update the 'initial render' state ref
+		if (props.isInitialRender.current) {
+			props.isInitialRender.current = false
+		}
+		// if the room is invalid
+		else if (props.roomId === undefined) {
+			console.error("the roomId is invalid (it is currently 'undefined' but needs to be a string)!")
+		}
+		// if all is good
+		else {
+			console.log('audio settings updated!')
+			// create a pusher message to send to the passenger whenever the settings are changed
+			const pusherMessage: MessageDefinition<AudioKeyDefinition> = {
 				sender: 'PILOT',
 				recipient: 'SERVER',
 				action: 'REQUEST',
@@ -53,14 +57,11 @@ export default function AudioControlPanel(props: Props) {
 					},
 				},
 			}
-			// call the stimuliHandler in the `actions` directory to make a POST request
-			stimuliHandler(audioPusherMessage).catch((error) => {
-				console.error(`error in sending stimuli message`, error)
-			})
-		} else {
-			props.isInitialRender.current = false
+			// trigger an 'audio' message to any clients listening on this 'connection' channel
+			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
+			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedVolume, props.isConnected, props.roomId])
+	}, [isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<div>

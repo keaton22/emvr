@@ -7,7 +7,9 @@ import { HapticDefinition, HapticKeyDefinition } from '~/definitions/stimuli/hap
 import { SpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 
 // TYPES
-export type ClientNounDefinition = 'PILOT' | 'PASSENGER' | 'USER' | string
+export const ClientNouns = ['PILOT', 'PASSENGER', 'USER'] as const
+// create a type union of 'client nouns' dynamically using the array above
+export type ClientNounDefinition = (typeof ClientNouns)[number]
 export type SenderNounDefinition = ClientNounDefinition | 'SERVER' | 'ALL_CLIENTS'
 export type DefaultVerbsDefinition = 'ERROR'
 export type StimuliVerbDefinition = 'REQUEST' | 'RESPOND' | DefaultVerbsDefinition
