@@ -42,7 +42,7 @@ interface ButtonDefinition extends AriaButtonProps, intentProps, sizeProps {
 	href?: string
 }
 
-function Button({ intent, size, element, ...props }: ButtonDefinition) {
+export default function Button({ intent, size, element, ...props }: ButtonDefinition) {
 	const ref = useRef(null)
 	const { buttonProps } = useButton({ ...props, elementType: element }, ref)
 	const { children } = props
@@ -87,5 +87,3 @@ function Button({ intent, size, element, ...props }: ButtonDefinition) {
 // 		</button>
 // 	)
 // }
-
-export default Button
