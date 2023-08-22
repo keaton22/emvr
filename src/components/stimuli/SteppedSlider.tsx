@@ -112,9 +112,10 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 					className="absolute top-[47px] flex h-2 w-full flex-row flex-nowrap items-center justify-between px-5"
 				>
 					{/* start Tick Mark */}
-					{/* function:  */}
+					{/* function: this handles showing the minus, plus, and tick marks in the stepped slider  */}
 					{publicProps.hasMinMax
 						? privateProps.options.map((option, index, arr) => {
+								// if index is 0, show a minus icon
 								if (index === 0) {
 									return (
 										<>
@@ -126,6 +127,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 											<div className="h-[3px] w-3 rounded-full bg-white shadow-[inset_0.5px_0.5px_0.5px_0_rgba(0,0,0,0.20)]"></div>
 										</>
 									)
+									// if index is the last in the array, show a plus icon
 								} else if (arr.length - 1 === index) {
 									return (
 										<>
@@ -137,6 +139,7 @@ export default function SteppedSlider(publicProps: PublicSteppedSliderDefinition
 											<PlusIcon />
 										</>
 									)
+									// otherwise, show a tick mark
 								} else {
 									return (
 										<option
