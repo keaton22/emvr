@@ -183,6 +183,7 @@ export default function PassengerHome() {
 				intent="primary"
 				size="large"
 				className="absolute bottom-0 left-1/2 z-10 mb-[10vh] translate-x-[-50%] shadow-[none]"
+				element={'button'}
 			>
 				<VRButton
 					onClick={() => setIsImmersionStarted(true)}
