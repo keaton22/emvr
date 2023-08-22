@@ -71,19 +71,3 @@ export default function Button({ intent, size, element, ...props }: ButtonDefini
 			)
 	}
 }
-
-// const Button: React.FC<ButtonProps> = ({ intent, size, ...props }: ButtonProps) => {
-// 	let ref = useRef(null)
-// 	let { buttonProps } = useButton(props, ref)
-// 	let { children } = props
-
-// 	return (
-// 		<button
-// 			{...buttonProps}
-// 			ref={ref}
-// 			className={cvaButton({ intent, size })}
-// 		>
-// 			{children}
-// 		</button>
-// 	)
-// }
