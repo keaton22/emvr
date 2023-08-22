@@ -33,14 +33,19 @@ export default function PassengerHome() {
 	const [pusherOccupancyChannel, setPusherOccupancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 	const [hasConnectionErrorOccurred, setHasConnectionErrorOccurred] = useState(false)
+
+	const [roomId, setRoomId] = useState<number>()
+
 	// Room options: (Beach, Mountains, Outer Space, Forest)
-	const rooms = [Object, Object, <OuterSpace key={3} />, Object]
+	const rooms = [<OuterSpace key={1} />, <OuterSpace key={2} />, <OuterSpace key={3} />, <OuterSpace key={4} />]
 
 	// watch for updates to the 'params.roomId'
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
+
+		setRoomId(Number(params.roomId) - 1)
 
 		// create a variable of the full name of the room channel and
 		// asset that it's somewhere between "private-1" and "private-4"
@@ -164,7 +169,7 @@ export default function PassengerHome() {
 	)
 
 	// if the roomId is invalid, show the equivalent of a 404 page
-	if (params.roomId === undefined) {
+	if (params.roomId === undefined || roomId === undefined) {
 		return <span>Invalid Room</span>
 	}
 
@@ -220,7 +225,7 @@ export default function PassengerHome() {
 						isPaused={isPaused}
 						pusherConnectionChannel={pusherConnectionChannel}
 					/>
-					{rooms[Number(params.roomId) - 1]}
+					{rooms[roomId]}
 				</XR>
 			</Canvas>
 		</>
