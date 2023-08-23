@@ -7,6 +7,7 @@ export default function DesktopNav() {
 				<StandardNavLink href="/">Home</StandardNavLink>
 				<StandardNavLink href="/rooms">Rooms</StandardNavLink>
 				<StandardNavLink href="/about">About</StandardNavLink>
+				<StandardNavLink href="/contact">Contact</StandardNavLink>
 			</ul>
 		</div>
 	)

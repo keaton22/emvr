@@ -87,6 +87,7 @@ export default function HapticControlPanel(props: Props) {
 					key={'INTENSITY'}
 					aria-label="intensity"
 					value={intensityOptionIndex}
+					hasMinMax={false}
 					options={defaultHapticIntensityOptions}
 					onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
 					isDisabled={isDisabled || props.isPaused}

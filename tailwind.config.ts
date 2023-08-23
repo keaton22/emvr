@@ -41,6 +41,7 @@ module.exports = {
 						// emvr-green-400 is 'primary green'
 						'50': '#E7EFEC',
 						'100': '#DEEBE5',
+						'150': '#CDDFD7',
 						'200': '#9CCFC3',
 						'300': '#4BA38D',
 						'400': '#048565',

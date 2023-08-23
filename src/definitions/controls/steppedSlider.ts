@@ -10,6 +10,7 @@ type CustomAriaSliderProps = Omit<AriaSliderProps<number>, OmitTheseAriaSliderPr
 // create a "public" definition that doesn't expose certain properties
 export interface PublicSteppedSliderDefinition extends ControlDefinition, CustomAriaSliderProps {
 	value: number
+	hasMinMax: boolean
 	onChange: (value: number) => void
 	options: SteppedSliderOptionDefinition[]
 }
@@ -25,6 +26,7 @@ export const defaultPublicSteppedSliderDefinition: PublicSteppedSliderDefinition
 	name: '',
 	'aria-label': '',
 	value: 0,
+	hasMinMax: false,
 	options: [],
 	onChange: (value = 0) => {},
 	isDisabled: false,
