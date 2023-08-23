@@ -8,8 +8,15 @@ export function Mountains() {
 		<>
 			<Environment
 				background={true}
-				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
-				path="/environments/mountains/"
+				files={[
+					'mountains-px.jpg',
+					'mountains-nx.jpg',
+					'mountains-py.jpg',
+					'mountains-ny.jpg',
+					'mountains-pz.jpg',
+					'mountains-nz.jpg',
+				]}
+				path="/environments/"
 			/>
 			<FloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />

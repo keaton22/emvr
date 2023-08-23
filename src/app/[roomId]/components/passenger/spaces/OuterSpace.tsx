@@ -8,8 +8,15 @@ export function OuterSpace() {
 		<>
 			<Environment
 				background={true}
-				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
-				path="/environments/outerSpace/"
+				files={[
+					'outerSpace-px.jpg',
+					'outerSpace-nx.jpg',
+					'outerSpace-py.jpg',
+					'outerSpace-ny.jpg',
+					'outerSpace-pz.jpg',
+					'outerSpace-nz.jpg',
+				]}
+				path="/environments/"
 			/>
 			<FloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />

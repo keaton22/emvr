@@ -8,8 +8,8 @@ export function Beach() {
 		<>
 			<Environment
 				background={true}
-				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
-				path="/environments/beach/"
+				files={['beach-px.jpg', 'beach-nx.jpg', 'beach-py.jpg', 'beach-ny.jpg', 'beach-pz.jpg', 'beach-nz.jpg']}
+				path={'/environments/'}
 			/>
 			<FloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />

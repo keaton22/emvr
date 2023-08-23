@@ -8,8 +8,15 @@ export function Forest() {
 		<>
 			<Environment
 				background={true}
-				files={['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg']}
-				path="/environments/forest/"
+				files={[
+					'forest-px.jpg',
+					'forest-nx.jpg',
+					'forest-py.jpg',
+					'forest-ny.jpg',
+					'forest-pz.jpg',
+					'forest-nz.jpg',
+				]}
+				path="/environments/"
 			/>
 			<FloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
