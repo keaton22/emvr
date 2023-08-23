@@ -16,7 +16,10 @@ import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definit
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 import Button from '~/components/Button'
+import { Beach } from './spaces/Beach'
+import { Mountains } from './spaces/Mountains'
 import { OuterSpace } from './spaces/OuterSpace'
+import { Forest } from './spaces/Forest'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
@@ -37,7 +40,7 @@ export default function PassengerHome() {
 	const [roomId, setRoomId] = useState<number>()
 
 	// Room options: (Beach, Mountains, Outer Space, Forest)
-	const rooms = [<OuterSpace key={1} />, <OuterSpace key={2} />, <OuterSpace key={3} />, <OuterSpace key={4} />]
+	const rooms = [<Beach key={1} />, <Mountains key={2} />, <OuterSpace key={3} />, <Forest key={4} />]
 
 	// watch for updates to the 'params.roomId'
 	useEffect(() => {
