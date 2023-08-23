@@ -28,7 +28,7 @@ export default function MobileNav() {
 	return (
 		<>
 			<div className={backdropStyles}></div>
-			<FocusTrap>
+			<FocusTrap focusTrapOptions={{ escapeDeactivates: false }}>
 				<div
 					className="outer-div"
 					tabIndex={0}
