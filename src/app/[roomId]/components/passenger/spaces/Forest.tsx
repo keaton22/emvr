@@ -1,5 +1,5 @@
 import React from 'react'
-import { Environment, Stars } from '@react-three/drei'
+import { Environment } from '@react-three/drei'
 import { FloorModel } from '../../../../../../public/models/forest/FloorModel'
 import { Vector3 } from 'three'
 
