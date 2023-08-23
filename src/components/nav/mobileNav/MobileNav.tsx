@@ -1,15 +1,16 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { clsx } from 'clsx'
 import FocusTrap from 'focus-trap-react'
+import { useWindowSize } from 'usehooks-ts'
 
 import MobileNavTrigger from './MobileNavTrigger'
 import MobileNavPanel from './MobileNavPanel'
 
 export default function MobileNav() {
 	const [open, setOpen] = useState(false)
-	const navRef = useRef<HTMLElement>()
+	const { width: windowWidth } = useWindowSize()
 
 	const handlePress = () => {
 		open ? (document.body.style.overflow = 'auto') : (document.body.style.overflow = 'hidden')
