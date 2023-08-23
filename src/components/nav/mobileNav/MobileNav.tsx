@@ -1,14 +1,16 @@
 'use client'
 
-import { useState } from 'react'
-
+import { useState, useRef } from 'react'
 import { clsx } from 'clsx'
+import FocusTrap from 'focus-trap-react'
 
 import MobileNavTrigger from './MobileNavTrigger'
 import MobileNavPanel from './MobileNavPanel'
 
 export default function MobileNav() {
 	const [open, setOpen] = useState(false)
+	const navRef = useRef<HTMLElement>()
+
 	const handlePress = () => {
 		open ? (document.body.style.overflow = 'auto') : (document.body.style.overflow = 'hidden')
 		setOpen((prevOpen) => {
@@ -25,15 +27,21 @@ export default function MobileNav() {
 	return (
 		<>
 			<div className={backdropStyles}></div>
-			<MobileNavTrigger
-				isOpen={open}
-				handleOpen={handlePress}
-			/>
-
-			<MobileNavPanel
-				isOpen={open}
-				handleClose={handlePress}
-			/>
+			<FocusTrap>
+				<div
+					className="outer-div"
+					tabIndex={0}
+				>
+					<MobileNavTrigger
+						isOpen={open}
+						handleOpen={handlePress}
+					/>
+					<MobileNavPanel
+						isOpen={open}
+						handleClose={handlePress}
+					/>
+				</div>
+			</FocusTrap>
 		</>
 	)
 }
