@@ -160,8 +160,8 @@ export default function PilotHome() {
 					</div>
 					<div className="shrink">
 						<Button
-							intent={'secondary'}
-							size={'none'}
+							intent="secondary"
+							size="none"
 							className="flex h-[30px] w-[101px] items-center justify-center text-[9px] shadow-[4px_4px_15px_0_#A7CABB,-3px_-3px_10px_0_#E1E6E2]"
 							element="a"
 							href="/rooms"

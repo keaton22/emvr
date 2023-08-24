@@ -4,8 +4,9 @@ import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
-import { PauseIcon, UnpauseIcon } from '~/components/stimuli/PauseButton'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
+import Button from '~/components/Button'
+import { PauseIcon, PlayIcon } from '~/components/stimuli/PlayPauseIcons'
 
 interface Props {
 	roomId: string | undefined
@@ -66,12 +67,17 @@ export default function SpeedControlPanel(props: Props) {
 	return (
 		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins text-emvr-gray-400 md:col-span-full">
 			<div className="ml-4">
-				<button
-					onClick={() => handlePauseEvent()}
-					className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
+				{/* start Play / Pause button */}
+				<Button
+					element="button"
+					intent="icon"
+					size="none"
+					isDisabled={props.isEveryStimuliDisabled}
+					onPress={() => handlePauseEvent()}
 				>
-					{isPaused ? UnpauseIcon : PauseIcon}
-				</button>
+					{props.isPaused ? PlayIcon : PauseIcon}
+				</Button>
+				{/* end Play / Pause button */}
 			</div>
 			<div className="flex-grow">
 				<div className="text-sm font-semibold uppercase tracking-[1.5px]">speed</div>
