@@ -7,7 +7,7 @@ import {
 	HapticKeyDefinition,
 } from '~/definitions/stimuli/haptic'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject, Dispatch, SetStateAction } from 'react'
 import { useDebounce } from 'usehooks-ts'
 import ControlPanel from '~/app/[roomId]/components/pilot/ControlPanel'
 import SteppedSlider from '~/components/stimuli/SteppedSlider'
@@ -16,6 +16,8 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string | undefined
 	isPaused: boolean
+	isDisabled: boolean
+	setIsDisabled: Dispatch<SetStateAction<boolean>>
 	isInitialRender: MutableRefObject<boolean>
 	pusherConnectionChannel: PrivateChannel
 }
@@ -23,7 +25,6 @@ interface Props {
 export default function HapticControlPanel(props: Props) {
 	// in the array of default intensities, find the index of the item (intensity) in that array that matches the 'default (selected) intensity' (i.e. the defaultHapticDefinition.intensity)
 	const defaultIntensityOptionIndex = defaultHapticIntensityOptions.indexOf(defaultHapticDefinition.intensity)
-	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	// make a state variable to track the index of the selected intensity (we will need this when working with the SteppedSlider)
 	const [intensityOptionIndex, setIntensityOptionIndex] = useState<number>(defaultIntensityOptionIndex)
 	const [intensity, setIntensity] = useState<HapticIntensityOptionsDefinition>(defaultHapticDefinition.intensity)
@@ -31,7 +32,7 @@ export default function HapticControlPanel(props: Props) {
 
 	// handle toggled (on/off)
 	function handleIsToggledChange(isSelected: boolean) {
-		setIsDisabled(!isSelected)
+		props.setIsDisabled(!isSelected)
 	}
 
 	// handle intensity
@@ -64,7 +65,7 @@ export default function HapticControlPanel(props: Props) {
 					roomId: props.roomId,
 					data: {
 						...defaultHapticDefinition,
-						isDisabled: isDisabled,
+						isDisabled: props.isDisabled,
 						intensity: debouncedIntensity,
 					},
 				},
@@ -73,12 +74,12 @@ export default function HapticControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedIntensity, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
+	}, [props.isDisabled, debouncedIntensity, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
 			name={HapticKey}
-			isToggleSelected={!isDisabled}
+			isToggleSelected={!props.isDisabled}
 			isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
@@ -90,7 +91,7 @@ export default function HapticControlPanel(props: Props) {
 					hasMinMax={false}
 					options={defaultHapticIntensityOptions}
 					onChange={(value) => handleIntensityChange(defaultHapticIntensityOptions, value)}
-					isDisabled={isDisabled || props.isPaused}
+					isDisabled={props.isDisabled}
 				/>,
 			]}
 		/>

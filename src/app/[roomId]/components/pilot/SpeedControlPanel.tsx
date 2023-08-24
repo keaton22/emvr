@@ -1,5 +1,5 @@
 'use client'
-import { MutableRefObject, useEffect, useState } from 'react'
+import { Dispatch, MutableRefObject, SetStateAction, useEffect, useState } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
@@ -10,13 +10,15 @@ import { PauseIcon, PlayIcon } from '~/components/stimuli/PlayPauseIcons'
 
 interface Props {
 	roomId: string | undefined
+	isPaused: boolean
+	setIsPaused: Dispatch<SetStateAction<boolean>>
 	isInitialRender: MutableRefObject<boolean>
 	pusherConnectionChannel: PrivateChannel
+	isEveryStimuliDisabled: boolean
 }
 
 export default function SpeedControlPanel(props: Props) {
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
-	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const debouncedSpeed = useDebounce(speed, 200)
 
 	function handleSpeedChange(value: number) {
@@ -24,9 +26,12 @@ export default function SpeedControlPanel(props: Props) {
 	}
 
 	function handlePauseEvent() {
-		setIsPaused((previousIsPaused) => {
-			return !previousIsPaused
-		})
+		// only allow changes to the the play / pause state if at least one 'stimuli' is turned on
+		if (!props.isEveryStimuliDisabled) {
+			props.setIsPaused((previousIsPaused) => {
+				return !previousIsPaused
+			})
+		}
 	}
 
 	// when any 'settings' are changed
@@ -53,7 +58,7 @@ export default function SpeedControlPanel(props: Props) {
 					data: {
 						...defaultSpeedDefinition,
 						isDisabled: defaultSpeedDefinition.isDisabled,
-						isPaused: isPaused,
+						isPaused: props.isPaused,
 						speed: debouncedSpeed,
 					},
 				},
@@ -62,7 +67,7 @@ export default function SpeedControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [debouncedSpeed, isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
+	}, [debouncedSpeed, props.isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
 
 	return (
 		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins text-emvr-gray-400 md:col-span-full">
@@ -88,7 +93,7 @@ export default function SpeedControlPanel(props: Props) {
 					aria-label="speed"
 					value={speed}
 					onChange={(value) => handleSpeedChange(value)}
-					isDisabled={!isPaused}
+					isDisabled={props.isPaused}
 				/>
 			</div>
 		</div>

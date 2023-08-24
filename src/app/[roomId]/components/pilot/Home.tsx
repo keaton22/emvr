@@ -5,7 +5,6 @@ import VisualControlPanel from './VisualControlPanel'
 import HapticControlPanel from './HapticControlPanel'
 import AudioControlPanel from './AudioControlPanel'
 import SpeedControlPanel from './SpeedControlPanel'
-import { defaultSpeedDefinition } from '~/definitions/stimuli/speed'
 import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definitions/connection/_connection'
 import PusherClient, { PresenceChannel } from 'pusher-js'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
@@ -15,17 +14,37 @@ import BackgroundImage from '~/components/BackgroundImage'
 import Image from 'next/image'
 import Button from '~/components/Button'
 import MenuButton from './MenuButton'
+import { defaultAudioDefinition } from '~/definitions/stimuli/audio'
+import { defaultVisualDefinition } from '~/definitions/stimuli/visual'
+import { defaultHapticDefinition } from '~/definitions/stimuli/haptic'
+import { defaultSpeedDefinition } from '~/definitions/stimuli/speed'
 
 export default function PilotHome() {
 	const isInitialRender = useRef(true)
 	const params = useParams() as Record<string, string>
 	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
+	const [isAudioDisabled, setIsAudioDisabled] = useState<boolean>(defaultAudioDefinition.isDisabled)
+	const [isVisualDisabled, setIsVisualDisabled] = useState<boolean>(defaultVisualDefinition.isDisabled)
+	const [isHapticDisabled, setIsHapticDisabled] = useState<boolean>(defaultHapticDefinition.isDisabled)
+	const [isEveryStimuliDisabled, setIsEveryStimuliDisabled] = useState<boolean>(true)
 	const [pusherConnectionClient, setPusherConnectionClient] = useState<PusherClient>()
 	const [pusherOccupancyClient, setPusherOccupancyClient] = useState<PusherClient>()
 	const [pusherConnectionChannel, setPusherConnectionChannel] = useState<PrivateChannel>()
 	const [pusherOccupancyChannel, setPusherOccupancyChannel] = useState<PresenceChannel>()
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 	const [hasConnectionErrorOccurred, setHasConnectionErrorOccurred] = useState(false)
+
+	// watch for updates to the stimuli disabled states
+	useEffect(() => {
+		// if every stimuli becomes disabled, set 'isEveryStimuliDisabled' to true
+		if (isAudioDisabled && isVisualDisabled && isHapticDisabled) {
+			setIsEveryStimuliDisabled(true)
+		}
+		// if at least one stimuli becomes enabled, set 'isEveryStimuliDisabled' to false
+		else {
+			setIsEveryStimuliDisabled(false)
+		}
+	}, [isAudioDisabled, isVisualDisabled, isHapticDisabled])
 
 	// watch for updates to the 'params.roomId'
 	useEffect(() => {
@@ -185,6 +204,8 @@ export default function PilotHome() {
 					<AudioControlPanel
 						roomId={params.roomId}
 						isPaused={isPaused}
+						isDisabled={isAudioDisabled}
+						setIsDisabled={setIsAudioDisabled}
 						isInitialRender={isInitialRender}
 						pusherConnectionChannel={pusherConnectionChannel}
 					/>
@@ -192,6 +213,8 @@ export default function PilotHome() {
 					<VisualControlPanel
 						roomId={params.roomId}
 						isPaused={isPaused}
+						isDisabled={isVisualDisabled}
+						setIsDisabled={setIsVisualDisabled}
 						isInitialRender={isInitialRender}
 						pusherConnectionChannel={pusherConnectionChannel}
 					/>
@@ -199,14 +222,19 @@ export default function PilotHome() {
 					<HapticControlPanel
 						roomId={params.roomId}
 						isPaused={isPaused}
+						isDisabled={isHapticDisabled}
+						setIsDisabled={setIsHapticDisabled}
 						isInitialRender={isInitialRender}
 						pusherConnectionChannel={pusherConnectionChannel}
 					/>
 
 					<SpeedControlPanel
 						roomId={params.roomId}
+						isPaused={isPaused}
+						setIsPaused={setIsPaused}
 						isInitialRender={isInitialRender}
 						pusherConnectionChannel={pusherConnectionChannel}
+						isEveryStimuliDisabled={isEveryStimuliDisabled}
 					/>
 				</div>
 			</div>
