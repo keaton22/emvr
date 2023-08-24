@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import Button from '~/components/Button'
 
 export default function HomePage() {
@@ -13,8 +12,8 @@ export default function HomePage() {
 				Begin your wellness journey today!
 			</p>
 			<Button
-				intent={'primary'}
-				size={'large'}
+				intent="primary"
+				size="large"
 				className="flex items-center justify-center"
 				element="a"
 				href="/rooms"
