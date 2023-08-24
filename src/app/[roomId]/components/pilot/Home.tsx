@@ -39,6 +39,8 @@ export default function PilotHome() {
 		// if every stimuli becomes disabled, set 'isEveryStimuliDisabled' to true
 		if (isAudioDisabled && isVisualDisabled && isHapticDisabled) {
 			setIsEveryStimuliDisabled(true)
+			// go ahead and forcibly 'pause' the 'play / pause' button too
+			setIsPaused(true)
 		}
 		// if at least one stimuli becomes enabled, set 'isEveryStimuliDisabled' to false
 		else {
