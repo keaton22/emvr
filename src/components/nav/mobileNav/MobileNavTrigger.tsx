@@ -1,13 +1,21 @@
-interface MobileNavTriggerDefinition {
+import { clsx } from 'clsx'
+
+interface MobileNavTriggerPropsDefinition {
 	isOpen: boolean
 	handleOpen: () => void
 }
 
-export default function MobileNavTrigger({ isOpen, handleOpen }: MobileNavTriggerDefinition) {
+export default function MobileNavTrigger({ isOpen, handleOpen }: MobileNavTriggerPropsDefinition) {
+	const buttonStyles = clsx(
+		`relative z-50 h-12 w-12 rounded-full bg-emvr-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1 ${
+			isOpen ? 'shadow-xl' : 'shadow-emvr-box-shadow'
+		}`
+	)
 	return (
 		<button
-			className="relative h-12 w-12 rounded-full bg-emvr-green-100 shadow-emvr-box-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1"
+			className={buttonStyles}
 			onClick={handleOpen}
+			tabIndex={0}
 		>
 			{/* screen reader only - for accessibility purposes */}
 			<span className="sr-only">`${isOpen ? 'close menu' : 'menu'}`</span>
