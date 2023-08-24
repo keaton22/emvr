@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject, SetStateAction, Dispatch } from 'react'
 import { AudioKey, AudioKeyDefinition, defaultAudioDefinition } from '~/definitions/stimuli/audio'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { useDebounce } from 'usehooks-ts'
@@ -10,18 +10,19 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string | undefined
 	isPaused: boolean
+	isDisabled: boolean
+	setIsDisabled: Dispatch<SetStateAction<boolean>>
 	isInitialRender: MutableRefObject<boolean>
 	pusherConnectionChannel: PrivateChannel
 }
 
 export default function AudioControlPanel(props: Props) {
-	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	const [volume, setVolume] = useState<number>(defaultAudioDefinition.volume)
 	const debouncedVolume = useDebounce(volume, 400)
 
 	// handle toggled (on/off)
 	function handleIsToggledChange(isSelected: boolean) {
-		setIsDisabled(!isSelected)
+		props.setIsDisabled(!isSelected)
 	}
 
 	// handle volume
@@ -52,7 +53,7 @@ export default function AudioControlPanel(props: Props) {
 					roomId: props.roomId,
 					data: {
 						...defaultAudioDefinition,
-						isDisabled: isDisabled,
+						isDisabled: props.isDisabled,
 						volume: debouncedVolume,
 					},
 				},
@@ -61,12 +62,12 @@ export default function AudioControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
+	}, [props.isDisabled, debouncedVolume, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
 			name={'AUDIO'}
-			isToggleSelected={!isDisabled}
+			isToggleSelected={!props.isDisabled}
 			isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
@@ -76,7 +77,7 @@ export default function AudioControlPanel(props: Props) {
 					aria-label="volume"
 					value={volume}
 					onChange={(value) => handleVolumeChange(value)}
-					isDisabled={isDisabled || props.isPaused}
+					isDisabled={props.isDisabled}
 				/>,
 			]}
 		/>
