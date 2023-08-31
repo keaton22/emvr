@@ -3,7 +3,7 @@ import { Environment } from '@react-three/drei'
 import { FloorModel } from '../../../../../../public/models/beach/FloorModel'
 import { Vector3 } from 'three'
 
-export function Beach() {
+export default function Beach() {
 	return (
 		<>
 			<Environment

@@ -5,7 +5,7 @@ import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
 import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
-import { defaultSpeedDefinition, SpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
@@ -16,10 +16,10 @@ import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definit
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 import Button from '~/components/Button'
-import { Beach } from './spaces/Beach'
-import { Mountains } from './spaces/Mountains'
-import { OuterSpace } from './spaces/OuterSpace'
-import { Forest } from './spaces/Forest'
+import Beach from '~/app/[roomId]/components/passenger/spaces/Beach'
+import Mountains from '~/app/[roomId]/components/passenger/spaces/Mountains'
+import OuterSpace from '~/app/[roomId]/components/passenger/spaces/OuterSpace'
+import Forest from '~/app/[roomId]/components/passenger/spaces/Forest'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>

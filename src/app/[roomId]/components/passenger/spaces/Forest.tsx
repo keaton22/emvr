@@ -3,7 +3,7 @@ import { Environment } from '@react-three/drei'
 import { FloorModel } from '../../../../../../public/models/forest/FloorModel'
 import { Vector3 } from 'three'
 
-export function Forest() {
+export default function Forest() {
 	return (
 		<>
 			<Environment

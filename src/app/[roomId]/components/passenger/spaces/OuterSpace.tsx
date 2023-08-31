@@ -3,7 +3,7 @@ import { Environment } from '@react-three/drei'
 import { FloorModel } from '../../../../../../public/models/outerSpace/FloorModel'
 import { Vector3 } from 'three'
 
-export function OuterSpace() {
+export default function OuterSpace() {
 	return (
 		<>
 			<Environment
