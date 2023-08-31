@@ -12,7 +12,7 @@ interface Props {
 	pusherConnectionChannel: PrivateChannel
 }
 
-const toneAsset = '/assets/sounds/tone/tone.mp3'
+const toneAsset = '/sounds/tone/tone.mp3'
 
 export default function VirtualHeadphones(props: Props) {
 	const audioListener = new THREE.AudioListener()
