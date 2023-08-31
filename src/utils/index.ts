@@ -11,3 +11,9 @@ export function calculateDuration(speed: number, maxDuration: number) {
 export function makeAnimatableVector3(x: number, y: number, z: number): Vector3 {
 	return [x, y, z] as any as Vector3
 }
+
+const environmentTextureFileNames = ['px', 'nx', 'py', 'ny', 'pz', 'nz']
+export function makeEnvironmentTextureFiles(environmentName: string, fileExtension: string) {
+	// include the parent folder in each file name to prevent image caching
+	return environmentTextureFileNames.map((file) => `/${environmentName}/${file}.${fileExtension}`)
+}
