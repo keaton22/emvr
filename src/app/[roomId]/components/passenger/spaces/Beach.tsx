@@ -1,6 +1,6 @@
 import { Environment } from '@react-three/drei'
-import { FloorModel } from '../../../../../../public/models/beach/FloorModel'
 import { Vector3 } from 'three'
+import PavementFloorModel from '~/models/floors/pavementFloorModel'
 import { makeEnvironmentTextureFiles } from '~/utils'
 
 export default function Beach() {
@@ -11,7 +11,7 @@ export default function Beach() {
 				files={makeEnvironmentTextureFiles('beach', 'jpg')}
 				path="/environments"
 			/>
-			<FloorModel />
+			<PavementFloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
 		</>

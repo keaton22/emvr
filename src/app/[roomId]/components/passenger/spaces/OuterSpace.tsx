@@ -1,6 +1,6 @@
 import { Environment } from '@react-three/drei'
-import { FloorModel } from '../../../../../../public/models/outerSpace/FloorModel'
 import { Vector3 } from 'three'
+import SlateFloorModel from '~/models/floors/slateFloorModel'
 import { makeEnvironmentTextureFiles } from '~/utils'
 
 export default function OuterSpace() {
@@ -11,7 +11,7 @@ export default function OuterSpace() {
 				files={makeEnvironmentTextureFiles('outerSpace', 'jpg')}
 				path="/environments"
 			/>
-			<FloorModel />
+			<SlateFloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
 		</>

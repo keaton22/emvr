@@ -1,6 +1,6 @@
 import { Environment } from '@react-three/drei'
-import { FloorModel } from '../../../../../../public/models/mountains/FloorModel'
 import { Vector3 } from 'three'
+import PlanksFloorModel from '~/models/floors/plankFloorModel'
 import { makeEnvironmentTextureFiles } from '~/utils'
 
 export default function Mountains() {
@@ -11,7 +11,7 @@ export default function Mountains() {
 				files={makeEnvironmentTextureFiles('mountains', 'jpg')}
 				path="/environments"
 			/>
-			<FloorModel />
+			<PlanksFloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
 		</>
