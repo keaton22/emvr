@@ -1,17 +1,17 @@
-import React from 'react'
 import { Environment } from '@react-three/drei'
-import { FloorModel } from '../../../../../../public/models/beach/FloorModel'
 import { Vector3 } from 'three'
+import PavementFloorModel from '~/models/floors/pavementFloorModel'
+import { makeEnvironmentTextureFiles } from '~/utils'
 
-export function Beach() {
+export default function Beach() {
 	return (
 		<>
 			<Environment
 				background={true}
-				files={['beach-px.jpg', 'beach-nx.jpg', 'beach-py.jpg', 'beach-ny.jpg', 'beach-pz.jpg', 'beach-nz.jpg']}
-				path={'/environments/'}
+				files={makeEnvironmentTextureFiles('beach', 'jpg')}
+				path="/environments"
 			/>
-			<FloorModel />
+			<PavementFloorModel />
 			<pointLight position={new Vector3(15, 15, 15)} />
 			<ambientLight />
 		</>
