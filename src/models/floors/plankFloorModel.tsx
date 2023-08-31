@@ -15,7 +15,7 @@ type GLTFResult = GLTF & {
 	}
 }
 
-const modelPath: string = '/models/floors/planksFloor.glb'
+const modelPath = '/models/floors/planksFloor.glb'
 
 export default function PlanksFloorModel(props: JSX.IntrinsicElements['group']) {
 	const { nodes, materials } = useGLTF(modelPath) as GLTFResult

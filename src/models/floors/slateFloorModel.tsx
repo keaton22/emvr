@@ -15,7 +15,7 @@ type GLTFResult = GLTF & {
 	}
 }
 
-const modelPath: string = '/models/floors/slateFloor.glb'
+const modelPath = '/models/floors/slateFloor.glb'
 
 export default function SlateFloorModel(props: JSX.IntrinsicElements['group']) {
 	const { nodes, materials } = useGLTF(modelPath) as GLTFResult
