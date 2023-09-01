@@ -8,7 +8,7 @@ export default function Beach() {
 		<>
 			<Environment
 				background={true}
-				files={makeEnvironmentTextureFiles('beach', 'jpg')}
+				files={makeEnvironmentTextureFiles('beach', 'webp')}
 				path="/environments"
 			/>
 			<PavementFloorModel />

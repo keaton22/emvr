@@ -8,7 +8,7 @@ export default function Forest() {
 		<>
 			<Environment
 				background={true}
-				files={makeEnvironmentTextureFiles('forest', 'jpg')}
+				files={makeEnvironmentTextureFiles('forest', 'webp')}
 				path="/environments"
 			/>
 			<PlanksFloorModel />

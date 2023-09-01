@@ -8,7 +8,7 @@ export default function OuterSpace() {
 		<>
 			<Environment
 				background={true}
-				files={makeEnvironmentTextureFiles('outerSpace', 'jpg')}
+				files={makeEnvironmentTextureFiles('outerSpace', 'webp')}
 				path="/environments"
 			/>
 			<SlateFloorModel />
