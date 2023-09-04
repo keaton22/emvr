@@ -1,21 +1,24 @@
 'use client'
-import { MutableRefObject, useEffect, useState } from 'react'
+import { Dispatch, MutableRefObject, SetStateAction, useEffect, useState } from 'react'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import { SpeedKey, defaultSpeedDefinition, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useDebounce } from 'usehooks-ts'
 import SmoothSlider from '~/components/stimuli/SmoothSlider'
-import { PauseIcon, UnpauseIcon } from '~/components/stimuli/PauseButton'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
+import Button from '~/components/Button'
+import { PauseIcon, PlayIcon } from '~/components/stimuli/PlayPauseIcons'
 
 interface Props {
 	roomId: string | undefined
+	isPaused: boolean
+	setIsPaused: Dispatch<SetStateAction<boolean>>
 	isInitialRender: MutableRefObject<boolean>
 	pusherConnectionChannel: PrivateChannel
+	isEveryStimuliDisabled: boolean
 }
 
 export default function SpeedControlPanel(props: Props) {
 	const [speed, setSpeed] = useState<number>(defaultSpeedDefinition.speed)
-	const [isPaused, setIsPaused] = useState<boolean>(defaultSpeedDefinition.isPaused)
 	const debouncedSpeed = useDebounce(speed, 200)
 
 	function handleSpeedChange(value: number) {
@@ -23,9 +26,12 @@ export default function SpeedControlPanel(props: Props) {
 	}
 
 	function handlePauseEvent() {
-		setIsPaused((previousIsPaused) => {
-			return !previousIsPaused
-		})
+		// only allow changes to the the play / pause state if at least one 'stimuli' is turned on
+		if (!props.isEveryStimuliDisabled) {
+			props.setIsPaused((previousIsPaused) => {
+				return !previousIsPaused
+			})
+		}
 	}
 
 	// when any 'settings' are changed
@@ -52,7 +58,7 @@ export default function SpeedControlPanel(props: Props) {
 					data: {
 						...defaultSpeedDefinition,
 						isDisabled: defaultSpeedDefinition.isDisabled,
-						isPaused: isPaused,
+						isPaused: props.isPaused,
 						speed: debouncedSpeed,
 					},
 				},
@@ -61,29 +67,34 @@ export default function SpeedControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [debouncedSpeed, isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
+	}, [debouncedSpeed, props.isPaused, props.roomId, props.pusherConnectionChannel, props.isInitialRender])
 
 	return (
-		<div className="flex h-14 w-20 flex-col items-center justify-between font-poppins">
-			<span className="">SPEED</span>
-			<div className="grid w-80 grid-cols-6 flex-col items-center justify-between font-poppins">
-				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					<button
-						onClick={() => handlePauseEvent()}
-						className="relative flex h-11 w-11 items-center justify-center rounded-full bg-emvr-gray-100 p-3 shadow-emvr-box-shadow hover:bg-gray-200"
-					>
-						{isPaused ? PauseIcon : UnpauseIcon}
-					</button>
-				</div>
-				<div className="col-span-4 flex flex-col">
-					<SmoothSlider
-						name="speed"
-						key={'SPEED'}
-						aria-label="speed"
-						value={speed}
-						onChange={(value) => handleSpeedChange(value)}
-					/>
-				</div>
+		<div className="ml-auto mr-auto flex w-full max-w-4xl items-end justify-between gap-[38px] font-poppins text-emvr-gray-400 md:col-span-full">
+			<div className="ml-4">
+				{/* start Play / Pause button */}
+				<Button
+					element="button"
+					intent="icon"
+					size="none"
+					isDisabled={props.isEveryStimuliDisabled}
+					onPress={() => handlePauseEvent()}
+				>
+					{props.isPaused ? PlayIcon : PauseIcon}
+				</Button>
+				{/* end Play / Pause button */}
+			</div>
+			<div className="flex-grow">
+				<div className="text-sm font-semibold uppercase tracking-[1.5px]">speed</div>
+				<div className="mb-4 h-[3px] w-full bg-white"></div>
+				<SmoothSlider
+					name="speed"
+					key={'SPEED'}
+					aria-label="speed"
+					value={speed}
+					onChange={(value) => handleSpeedChange(value)}
+					isDisabled={props.isPaused}
+				/>
 			</div>
 		</div>
 	)

@@ -4,7 +4,6 @@ import { AccordionItemProps, AccordionTriggerProps, AccordionContentProps } from
 import { forwardRef, Ref } from 'react'
 import PanelContent from './PanelContent'
 import { emdrData, emvrData } from '../data'
-import Contact from './Contact'
 
 type ItemRefDefinition = Ref<HTMLDivElement>
 type TriggerRefDefinition = Ref<HTMLButtonElement>
@@ -12,7 +11,7 @@ type TriggerRefDefinition = Ref<HTMLButtonElement>
 const accordionStructure = [
 	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
 	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
-	{ title: 'Contact', content: <Contact /> },
+	// { title: 'Contact', content: <Contact /> },
 ]
 
 export default function Accordion() {

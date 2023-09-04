@@ -12,28 +12,28 @@ export default function ControlPanel(props: ControlPanelDefinition) {
 
 	return (
 		<>
-			<div className="grid w-80 grid-cols-6">
-				<div className="col-span-2 flex flex-col items-center justify-center gap-2">
-					{/* <span className="normal-case">{props.name}</span> */}
+			<div className="w-full font-poppins font-semibold text-emvr-gray-400 lg:flex lg:flex-grow lg:basis-2/6 lg:flex-col">
+				<div className="text-sm tracking-[1.5px] lg:text-center">{props.name}</div>
+				<div className="mb-4 h-[3px] w-full bg-white"></div>
+
+				<div className="ml-4 flex justify-between gap-[38px] lg:ml-0 lg:flex-col lg:items-center">
 					<Toggle
 						name={props.name}
 						aria-label={`${props.name} Toggle`}
 						isSelected={isToggleSelected}
 						isPaused={props.isTogglePaused}
 						onChange={(isSelected) => handleToggledChanged(isSelected)}
-					>
-						{props.name}
-					</Toggle>
-				</div>
+					/>
 
-				<div className="col-span-4 flex flex-col items-center gap-5">
 					{props.settings.map((setting) => (
 						<div
 							key={setting.key}
-							className="flex w-48 flex-col items-center gap-4"
+							className="flex w-full flex-col items-center gap-4"
 						>
-							<span>{setting.key}</span>
 							{setting}
+							<div>
+								<span className="text-xs">{setting.key}</span>
+							</div>
 						</div>
 					))}
 				</div>

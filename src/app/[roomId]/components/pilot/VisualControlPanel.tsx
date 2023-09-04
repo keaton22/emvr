@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, MutableRefObject } from 'react'
+import { useEffect, useState, MutableRefObject, Dispatch, SetStateAction } from 'react'
 import {
 	VisualKey,
 	VisualKeyDefinition,
@@ -16,6 +16,8 @@ import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
 interface Props {
 	roomId: string | undefined
 	isPaused: boolean
+	isDisabled: boolean
+	setIsDisabled: Dispatch<SetStateAction<boolean>>
 	isInitialRender: MutableRefObject<boolean>
 	pusherConnectionChannel: PrivateChannel
 }
@@ -23,14 +25,13 @@ interface Props {
 export default function VisualControlPanel(props: Props) {
 	// in the array of default colors, find the index of the item (color) in that array that matches the 'default (selected) color' (i.e. the defaultDefinition.color)
 	const defaultColorOptionIndex = defaultVisualColorOptions.indexOf(defaultVisualDefinition.color)
-	const [isDisabled, setIsDisabled] = useState<boolean>(true)
 	// make a state variable to track the index of the selected color (we will need this when working with the SteppedSlider)
 	const [ColorOptionIndex, setColorOptionIndex] = useState<number>(defaultColorOptionIndex)
 	const [Color, setColor] = useState<ColorOptionsDefinition>(defaultVisualDefinition.color)
 	const debouncedColor = useDebounce(Color, 400)
 
 	function handleIsToggledChange(isSelected: boolean) {
-		setIsDisabled(!isSelected)
+		props.setIsDisabled(!isSelected)
 	}
 
 	function handleColorChange(options: ColorOptionsDefinition[], value: number) {
@@ -62,7 +63,7 @@ export default function VisualControlPanel(props: Props) {
 					roomId: props.roomId,
 					data: {
 						...defaultVisualDefinition,
-						isDisabled: isDisabled,
+						isDisabled: props.isDisabled,
 						color: debouncedColor,
 					},
 				},
@@ -71,12 +72,12 @@ export default function VisualControlPanel(props: Props) {
 			const pusherChannel = `client-${pusherMessage.payload.stimuliKey}`
 			props.pusherConnectionChannel.trigger(pusherChannel, pusherMessage)
 		}
-	}, [isDisabled, debouncedColor, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
+	}, [props.isDisabled, debouncedColor, props.pusherConnectionChannel, props.roomId, props.isInitialRender])
 
 	return (
 		<ControlPanel
 			name={VisualKey}
-			isToggleSelected={!isDisabled}
+			isToggleSelected={!props.isDisabled}
 			isTogglePaused={props.isPaused}
 			onIsToggledChanged={handleIsToggledChange}
 			settings={[
@@ -85,9 +86,10 @@ export default function VisualControlPanel(props: Props) {
 					key={'COLOR'}
 					aria-label="color"
 					value={ColorOptionIndex}
+					hasMinMax={true}
 					options={defaultVisualColorOptions}
 					onChange={(value) => handleColorChange(defaultVisualColorOptions, value)}
-					isDisabled={isDisabled || props.isPaused}
+					isDisabled={props.isDisabled}
 				/>,
 			]}
 		/>
