@@ -5,6 +5,7 @@ import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
 import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
+import PreviewCamera from './PreviewCamera'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
 import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
@@ -204,6 +205,7 @@ export default function PassengerHome() {
 			</Button>
 			{/* end 'Enter VR' wrapper <Button> */}
 			<Canvas style={{ height: '100vh' }}>
+				<PreviewCamera />
 				<XR foveation={0}>
 					{isImmersionStarted ? (
 						<VirtualHeadphones
