@@ -2,7 +2,7 @@
 import { useRef } from 'react'
 import { useTab, useTabList, useTabPanel, useFocusRing, TabAria } from 'react-aria'
 import { useTabListState, Item } from 'react-stately'
-import { emvrData, emdrData } from '../data'
+import { emvrData, emdrData, howItWorksData } from '../data'
 import InfoCard from './InfoCard'
 import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
 
@@ -116,11 +116,22 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				{/* <Item title="Contact">
-					<div className="rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
-						<Contact />
+				<Item title="How It Works">
+					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
+						{howItWorksData.map((item) => {
+							return (
+								<InfoCard
+									key={item.id}
+									id={item.id}
+									imageUrl={item.imageUrl}
+									alt={item.alt}
+									heading={item.heading}
+									body={item.body}
+								/>
+							)
+						})}
 					</div>
-				</Item> */}
+				</Item>
 			</Tabs>
 			{/* </SSRProvider> */}
 		</div>
