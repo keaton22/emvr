@@ -84,6 +84,7 @@ export default function AboutTabs() {
 				aria-label="about emVR"
 				id="tabs-1"
 			>
+				<Item title="ABOUT emVR&trade;">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{emvrData.map((item) => {
 							return (

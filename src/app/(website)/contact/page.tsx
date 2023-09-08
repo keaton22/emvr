@@ -10,8 +10,8 @@ export default function ContactPage() {
 				We&apos;d love to connect
 			</h3>
 			<p className="px-8 text-center font-poppins text-base text-emvr-gray-500 md:px-24 lg:row-start-2 lg:self-center lg:justify-self-start lg:px-0 lg:text-left">
-				emVR is a product of Aktïga where we are building other exciting tools for the web. Vist our site to
-				learn more about us and get in touch.
+				emVR&trade; is a product of Aktïga where we are building other exciting tools for the web. Vist our site
+				to learn more about us and get in touch.
 			</p>
 			<Link
 				href={'https://aktiga.com/contact/'}
