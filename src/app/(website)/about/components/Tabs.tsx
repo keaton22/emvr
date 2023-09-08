@@ -81,7 +81,7 @@ export default function AboutTabs() {
 		<div className="hidden w-full lg:block">
 			{/* <SSRProvider> */}
 			<Tabs
-				aria-label="about emVR"
+				aria-label="about emVR&trade;"
 				id="tabs-1"
 			>
 				<Item title="ABOUT emVR&trade;">

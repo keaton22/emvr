@@ -9,7 +9,7 @@ type ItemRefDefinition = Ref<HTMLDivElement>
 type TriggerRefDefinition = Ref<HTMLButtonElement>
 
 const accordionStructure = [
-	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
+	{ title: 'About emVR™', content: <PanelContent data={emvrData} /> },
 	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
 	{ title: 'How it Works', content: <PanelContent data={howItWorksData} /> },
 ]

@@ -3,8 +3,8 @@ import { Poppins } from 'next/font/google'
 
 export const metadata = {
 	title: {
-		default: 'emVR',
-		template: '%s | emVR',
+		default: 'emVR™',
+		template: '%s | emVR™',
 	},
 	description: 'Eye Movement Desensitization and Reprocessing (EMDR) therapy in Virtual Reality',
 }

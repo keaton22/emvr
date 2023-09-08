@@ -11,7 +11,7 @@ export const emvrData = [
 		imageUrl: '/images/immersive-therapy.png',
 		alt: 'Immersive Therapy',
 		heading: 'Immersive Therapy',
-		body: 'emVR facilitates EMDR therapy sessions in VR via the web which offers an innovative and effective way to participate in immersive tele-health sessions and remote EMDR experiences',
+		body: 'emVR™ facilitates EMDR therapy sessions in VR via the web which offers an innovative and effective way to participate in immersive tele-health sessions and remote EMDR experiences',
 	},
 	{
 		id: 'engagingAdaptable',
