@@ -15,7 +15,7 @@ export default function Nav() {
 					<Link href={'/'}>
 						<Image
 							src={EmvrLogo}
-							alt="EMVR Logo"
+							alt="emVR&trade; Logo"
 							width={150}
 							priority={true}
 						/>

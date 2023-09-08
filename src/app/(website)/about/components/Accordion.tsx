@@ -3,15 +3,15 @@ import * as accordion from '@radix-ui/react-accordion'
 import { AccordionItemProps, AccordionTriggerProps, AccordionContentProps } from '@radix-ui/react-accordion'
 import { forwardRef, Ref } from 'react'
 import PanelContent from './PanelContent'
-import { emdrData, emvrData } from '../data'
+import { emdrData, emvrData, howItWorksData } from '../data'
 
 type ItemRefDefinition = Ref<HTMLDivElement>
 type TriggerRefDefinition = Ref<HTMLButtonElement>
 
 const accordionStructure = [
-	{ title: 'About EMVR', content: <PanelContent data={emvrData} /> },
+	{ title: 'About emVR™', content: <PanelContent data={emvrData} /> },
 	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
-	// { title: 'Contact', content: <Contact /> },
+	{ title: 'How it Works', content: <PanelContent data={howItWorksData} /> },
 ]
 
 export default function Accordion() {

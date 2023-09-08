@@ -2,7 +2,7 @@
 import { useRef } from 'react'
 import { useTab, useTabList, useTabPanel, useFocusRing, TabAria } from 'react-aria'
 import { useTabListState, Item } from 'react-stately'
-import { emvrData, emdrData } from '../data'
+import { emvrData, emdrData, howItWorksData } from '../data'
 import InfoCard from './InfoCard'
 import { TabDefinition, TabPanelDefinition, TabStateNode, TabsDefinition } from '~/definitions/layout/tabs'
 
@@ -18,7 +18,7 @@ function Tab({ item, state }: TabDefinition) {
 				{...tabProps}
 				{...focusProps}
 				ref={ref}
-				className={`w-full cursor-pointer rounded-full bg-emvr-gray-100 px-8 py-4 text-center font-poppins text-base font-semibold uppercase tracking-widest text-emvr-gray-400 focus:outline-none 
+				className={`w-full cursor-pointer rounded-full bg-emvr-gray-100 px-8 py-4 text-center font-poppins text-base font-semibold tracking-widest text-emvr-gray-400 focus:outline-none 
 				${isSelected ? 'text-emvr-green-500 shadow-emvr-inner-shadow' : 'shadow-emvr-box-shadow hover:text-emvr-green-300'}`}
 			>
 				{isFocusVisible ? (
@@ -81,10 +81,10 @@ export default function AboutTabs() {
 		<div className="hidden w-full lg:block">
 			{/* <SSRProvider> */}
 			<Tabs
-				aria-label="about emVR"
+				aria-label="about emVR&trade;"
 				id="tabs-1"
 			>
-				<Item title="About EMVR">
+				<Item title="ABOUT emVR&trade;">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{emvrData.map((item) => {
 							return (
@@ -100,7 +100,7 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				<Item title="What Is EMDR">
+				<Item title="WHAT IS EMDR">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{emdrData.map((item) => {
 							return (
@@ -116,11 +116,22 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				{/* <Item title="Contact">
-					<div className="rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
-						<Contact />
+				<Item title="HOW IT WORKS">
+					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
+						{howItWorksData.map((item) => {
+							return (
+								<InfoCard
+									key={item.id}
+									id={item.id}
+									imageUrl={item.imageUrl}
+									alt={item.alt}
+									heading={item.heading}
+									body={item.body}
+								/>
+							)
+						})}
 					</div>
-				</Item> */}
+				</Item>
 			</Tabs>
 			{/* </SSRProvider> */}
 		</div>
