@@ -18,7 +18,7 @@ function Tab({ item, state }: TabDefinition) {
 				{...tabProps}
 				{...focusProps}
 				ref={ref}
-				className={`w-full cursor-pointer rounded-full bg-emvr-gray-100 px-8 py-4 text-center font-poppins text-base font-semibold uppercase tracking-widest text-emvr-gray-400 focus:outline-none 
+				className={`w-full cursor-pointer rounded-full bg-emvr-gray-100 px-8 py-4 text-center font-poppins text-base font-semibold tracking-widest text-emvr-gray-400 focus:outline-none 
 				${isSelected ? 'text-emvr-green-500 shadow-emvr-inner-shadow' : 'shadow-emvr-box-shadow hover:text-emvr-green-300'}`}
 			>
 				{isFocusVisible ? (
@@ -84,7 +84,6 @@ export default function AboutTabs() {
 				aria-label="about emVR"
 				id="tabs-1"
 			>
-				<Item title="About EMVR">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{emvrData.map((item) => {
 							return (
@@ -100,7 +99,7 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				<Item title="What Is EMDR">
+				<Item title="WHAT IS EMDR">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{emdrData.map((item) => {
 							return (
@@ -116,7 +115,7 @@ export default function AboutTabs() {
 						})}
 					</div>
 				</Item>
-				<Item title="How It Works">
+				<Item title="HOW IT WORKS">
 					<div className="mt-8 grid grid-cols-3 gap-7 rounded-3xl bg-emvr-gray-100 p-7 shadow-emvr-box-shadow">
 						{howItWorksData.map((item) => {
 							return (
