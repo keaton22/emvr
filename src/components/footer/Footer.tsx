@@ -11,7 +11,7 @@ export default function Footer() {
 			<div className="mt-3.5 flex flex-row-reverse items-center justify-between md:flex-row md:justify-end md:gap-10">
 				{/* aktiga logo container */}
 				<div className="grid grid-rows-2 gap-1 font-poppins text-xs font-semibold text-emvr-gray-400">
-					<div className="self-end">emVR is powered</div>
+					<div className="self-end">emVR&trade; is powered</div>
 					<div className="flex gap-1">
 						<span className="self-end">by</span>
 						<Link
