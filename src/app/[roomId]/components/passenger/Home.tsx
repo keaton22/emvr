@@ -1,13 +1,13 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
 import { Canvas } from '@react-three/fiber'
-import { Environment, Stars } from '@react-three/drei'
 import { VRButton, XR } from '@react-three/xr'
 import VirtualHeadphones from './VirtualHeadphones'
 import Sphere from './Sphere'
 import MotionControllers from './MotionControllers'
+import PreviewCamera from './PreviewCamera'
 import { defaultSpeedDefinition, SpeedKey, SpeedKeyDefinition } from '~/definitions/stimuli/speed'
+import { useParams } from 'next/navigation'
 import { MessageDefinition } from '~/definitions/pusherApi/message'
 import PusherClient, { PresenceChannel } from 'pusher-js'
 import PrivateChannel from 'pusher-js/types/src/core/channels/private_channel'
@@ -17,6 +17,10 @@ import { ConnectionChannelKeyDefinition, ConnectionChannelKeys } from '~/definit
 import { OccupancyHomeChannelKey } from '~/definitions/occupancy/_occupancy'
 import { createPusherConnectionClient, createPusherOccupancyClient } from '~/lib/pusher'
 import Button from '~/components/Button'
+import Beach from '~/app/[roomId]/components/passenger/spaces/Beach'
+import Mountains from '~/app/[roomId]/components/passenger/spaces/Mountains'
+import OuterSpace from '~/app/[roomId]/components/passenger/spaces/OuterSpace'
+import Forest from '~/app/[roomId]/components/passenger/spaces/Forest'
 
 export default function PassengerHome() {
 	const params = useParams() as Record<string, string>
@@ -34,11 +38,18 @@ export default function PassengerHome() {
 	const [connectionChannelName, setConnectionChannelName] = useState<ConnectionChannelKeyDefinition>()
 	const [hasConnectionErrorOccurred, setHasConnectionErrorOccurred] = useState(false)
 
+	const [roomId, setRoomId] = useState<number>()
+
+	// Room options: (Beach, Mountains, Outer Space, Forest)
+	const rooms = [<Beach key={1} />, <Mountains key={2} />, <OuterSpace key={3} />, <Forest key={4} />]
+
 	// watch for updates to the 'params.roomId'
 	useEffect(() => {
 		if (params.roomId === undefined) {
 			throw new Error(`the 'roomId' in the URL query parameters is missing or is not a valid string`)
 		}
+
+		setRoomId(Number(params.roomId) - 1)
 
 		// create a variable of the full name of the room channel and
 		// asset that it's somewhere between "private-1" and "private-4"
@@ -162,7 +173,7 @@ export default function PassengerHome() {
 	)
 
 	// if the roomId is invalid, show the equivalent of a 404 page
-	if (params.roomId === undefined) {
+	if (params.roomId === undefined || roomId === undefined) {
 		return <span>Invalid Room</span>
 	}
 
@@ -194,6 +205,7 @@ export default function PassengerHome() {
 			</Button>
 			{/* end 'Enter VR' wrapper <Button> */}
 			<Canvas style={{ height: '100vh' }}>
+				<PreviewCamera />
 				<XR foveation={0}>
 					{isImmersionStarted ? (
 						<VirtualHeadphones
@@ -219,22 +231,7 @@ export default function PassengerHome() {
 						isPaused={isPaused}
 						pusherConnectionChannel={pusherConnectionChannel}
 					/>
-					<Environment
-						background={true}
-						files={['left.png', 'right.png', 'top.png', 'bottom.png', 'back.png', 'front.png']}
-						path="/environments/space/"
-					/>
-					{/* <Button /> */}
-					{/* mip mapping issue with stars? */}
-					<Stars
-						radius={0}
-						count={2000}
-						factor={0}
-						speed={0}
-						fade={false}
-					/>
-					<pointLight position={[15, 15, 15]} />
-					<ambientLight />
+					{rooms[roomId]}
 				</XR>
 			</Canvas>
 		</>
