@@ -11,25 +11,17 @@ export default function Nav() {
 	return (
 		<>
 			<div className="flex items-center justify-between">
-				{windowWidth < 1024 ? (
-					<div>
-						<MobileNav />
-					</div>
-				) : (
-					<div>
-						<DesktopNav />
-					</div>
-				)}
-				<div className="order-2 lg:order-1">
+				<div className="order-first">
 					<Link href={'/'}>
 						<Image
 							src={EmvrLogo}
-							alt="EMVR Logo"
+							alt="emVR&trade; Logo"
 							width={150}
 							priority={true}
 						/>
 					</Link>
 				</div>
+				<div className="order-last">{windowWidth < 1024 ? <MobileNav /> : <DesktopNav />}</div>
 			</div>
 		</>
 	)

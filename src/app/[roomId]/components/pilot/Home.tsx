@@ -174,7 +174,7 @@ export default function PilotHome() {
 					<div className="grow">
 						<Image
 							src={'/images/emvr-logo.png'}
-							alt="emVR logo"
+							alt="emVR&trade; logo"
 							width={125}
 							height={37}
 						/>

@@ -11,7 +11,7 @@ export const emvrData = [
 		imageUrl: '/images/immersive-therapy.png',
 		alt: 'Immersive Therapy',
 		heading: 'Immersive Therapy',
-		body: 'emVR facilitates EMDR therapy sessions in VR via the web which offers an innovative and effective way to participate in immersive tele-health sessions and remote EMDR experiences',
+		body: 'emVR™ facilitates EMDR therapy sessions in VR via the web which offers an innovative and effective way to participate in immersive tele-health sessions and remote EMDR experiences',
 	},
 	{
 		id: 'engagingAdaptable',
@@ -43,5 +43,29 @@ export const emdrData = [
 		alt: 'Applications',
 		heading: 'Applications',
 		body: 'EMDR is ideally suited for people who have experienced trauma, abuse, violence, loss, grief, adjustment disorders, depression, anxiety, and acute stress disorders',
+	},
+]
+
+export const howItWorksData = [
+	{
+		id: 'pickRoom',
+		imageUrl: '/images/how-it-works_one.png',
+		alt: 'step one',
+		heading: 'Pick a Room',
+		body: "First step: Go to the 'Rooms' page and choose an unoccupied space for your session. Click the 'Start Session' button and prepare to begin managing your EMDR or BLS therapeutic session.",
+	},
+	{
+		id: 'joinVr',
+		imageUrl: '/images/how-it-works_two.png',
+		alt: 'step two',
+		heading: 'Join in VR',
+		body: 'Second step: Tell your client to open the browser on their VR headset or XR device and go to emvr.org. Let them know which room you have occupied so they can join the same space.',
+	},
+	{
+		id: 'chooseGo',
+		imageUrl: '/images/how-it-works_three.png',
+		alt: 'step three',
+		heading: 'Choose & Go',
+		body: "Third Step: Choose your preferred stimuli and press the 'Play' button. Feel free to change the visual object color, audio volume, haptic intensity, and speed at any time. Use the 'Pause' button as needed.",
 	},
 ]
