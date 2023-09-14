@@ -9,9 +9,9 @@ type ItemRefDefinition = Ref<HTMLDivElement>
 type TriggerRefDefinition = Ref<HTMLButtonElement>
 
 const accordionStructure = [
-	{ title: 'About emVR™', content: <PanelContent data={emvrData} /> },
-	{ title: 'What is EMDR?', content: <PanelContent data={emdrData} /> },
-	{ title: 'How it Works', content: <PanelContent data={howItWorksData} /> },
+	{ title: 'ABOUT emVR™', content: <PanelContent data={emvrData} /> },
+	{ title: 'WHAT IS EMDR?', content: <PanelContent data={emdrData} /> },
+	{ title: 'HOW IT WORKS', content: <PanelContent data={howItWorksData} /> },
 ]
 
 export default function Accordion() {
@@ -59,7 +59,7 @@ const AccordionTrigger = forwardRef(function AccordionTrigger(
 			<accordion.Trigger
 				{...props}
 				ref={forwardedRef}
-				className="group relative mb-4 w-full rounded-full bg-emvr-gray-100 px-6 py-4 font-poppins text-xl font-semibold uppercase tracking-widest text-emvr-gray-400 shadow-emvr-box-shadow transition-colors focus-within:outline-none hover:bg-emvr-gray-50 data-[state=open]:shadow-emvr-inner-shadow"
+				className="group relative mb-4 w-full rounded-full bg-emvr-gray-100 px-6 py-4 font-poppins text-xl font-semibold tracking-widest text-emvr-gray-400 shadow-emvr-box-shadow transition-colors focus-within:outline-none hover:bg-emvr-gray-50 data-[state=open]:shadow-emvr-inner-shadow"
 			>
 				{children}
 				<span className="trasition-all absolute right-0 top-1/2 mr-6 -translate-y-2/4 text-2xl font-bold text-emvr-green-400 duration-1000 group-data-[state=open]:hidden">
