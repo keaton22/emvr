@@ -7,6 +7,7 @@ emVR is a web-based platform from Aktiga for running **EMDR (Eye Movement Desens
 1. Both people open the same room (`/1` through `/4`). The **Rooms** page shows which rooms already have a pilot or a passenger connected.
 2. The room page checks whether the browser supports `immersive-vr` through WebXR:
    - **Headset → Passenger view.** A WebXR scene (React Three Fiber) puts the passenger in one of four environments, with a sphere that moves side to side for bilateral stimulation.
+      - Note: Chrome for desktop can be used to preview the VR (passenger) view. Download the [Immersive Web Emulator](https://chromewebstore.google.com/detail/immersive-web-emulator/cgffilbpcibhmcfbgggfhfolhkfbhmik?hl=en&pli=1) on the Chrome Web Store, open a separate tab to `localhost:3000`, navigate to `rooms -> <pick one of the rooms> -> start session`, and then click the Immersive Web Emulator icon in the Chrome extensions bar to reload the tab as a WebXR tab.
    - **Desktop or mobile → Pilot view.** A control panel for the session.
 3. The pilot's controls are sent to the passenger in real time over a private Pusher channel for that room:
 
