@@ -1,28 +1,108 @@
-# Create T3 App
+# emVR
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+emVR is a web-based platform from Aktiga for running **EMDR (Eye Movement Desensitization and Reprocessing) therapy sessions in virtual reality**. A therapist (the **pilot**) controls a session from an ordinary browser, while the client (the **passenger**) is immersed in a 3D environment on any WebXR-capable VR headset. Nothing has to be installed: both sides just open the same room URL.
 
-## What's next? How do I make an app with this?
+## How it works
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+1. Both people open the same room (`/1` through `/4`). The **Rooms** page shows which rooms already have a pilot or a passenger connected.
+2. The room page checks whether the browser supports `immersive-vr` through WebXR:
+   - **Headset → Passenger view.** A WebXR scene (React Three Fiber) puts the passenger in one of four environments, with a sphere that moves side to side for bilateral stimulation.
+   - **Desktop or mobile → Pilot view.** A control panel for the session.
+3. The pilot's controls are sent to the passenger in real time over a private Pusher channel for that room:
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+| Stimulus | Pilot control | Passenger effect |
+| --- | --- | --- |
+| **Speed** | Play / pause, oscillation speed | Sphere movement speed |
+| **Visual** | On / off, color (red, green, blue, yellow, purple) | Sphere color |
+| **Audio** | On / off, volume | Tone panned left/right through virtual headphones |
+| **Haptic** | On / off, intensity (low / medium / high) | Alternating controller vibration |
 
--   [Next.js](https://nextjs.org)
--   [NextAuth.js](https://next-auth.js.org)
--   [Prisma](https://prisma.io)
--   [Tailwind CSS](https://tailwindcss.com)
--   [tRPC](https://trpc.io)
+Each room has its own environment:
 
-## Learn More
+| Room | Environment |
+| --- | --- |
+| 1 | Beach |
+| 2 | Mountains |
+| 3 | Outer Space |
+| 4 | Forest |
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+## Tech stack
 
--   [Documentation](https://create.t3.gg/)
--   [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+- [Next.js 13](https://nextjs.org) (App Router plus a few Pages Router API routes), React 18, TypeScript
+- [React Three Fiber](https://docs.pmnd.rs/react-three-fiber), [drei](https://github.com/pmndrs/drei) and [@react-three/xr](https://github.com/pmndrs/xr) for the 3D/VR scenes (Three.js)
+- [Pusher Channels](https://pusher.com/channels) for real-time pilot ↔ passenger messaging and room occupancy
+- [Tailwind CSS](https://tailwindcss.com), [Radix](https://www.radix-ui.com), [Zag](https://zagjs.com) and [React Aria](https://react-spectrum.adobe.com/react-aria/) for the UI
+- Started from [create-t3-app](https://create.t3.gg); the MVP has no database or tRPC API.
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+## Project structure
 
-## How do I deploy this?
+```
+src/
+├── app/
+│   ├── (website)/            # Marketing site: home, about, contact, rooms (room picker with live occupancy)
+│   └── [roomId]/             # A session room; renders the pilot or passenger view
+│       └── components/
+│           ├── pilot/        # Control panels (speed, visual, audio, haptic)
+│           └── passenger/    # XR scene: sphere, virtual headphones, motion controllers, spaces/ (environments)
+├── pages/api/pusher/
+│   ├── connection/           # Authorizes private room channels (private-1 … private-4)
+│   └── occupancy/            # Authorizes the presence channel used to track who is in each room
+├── components/               # Shared UI: nav, footer, buttons, stimulus inputs (sliders, toggles)
+├── definitions/              # Shared TypeScript types and defaults (stimuli, Pusher messages, occupancy, layout)
+├── lib/pusher.ts             # Pusher server and client factories
+├── models/floors/            # Floor model components generated from the .glb files
+└── utils/
+public/
+├── environments/             # Skybox cubemaps (WebP) for each environment
+├── models/floors/            # Floor models (.glb)
+├── sounds/tone/              # Bilateral audio tone
+├── images/, fonts/           # Site imagery and the Poppins font
+assets/                       # Source art, kept out of the build (see below)
+├── environments/             # 4K source cubemap JPGs
+├── textures/                 # 4K PBR texture sets (pavement, planks, slate)
+└── models/floor.blend        # Blender source for the floor models
+```
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+### Source assets
+
+`assets/` holds the original high-resolution files that the optimized files in `public/` are made from. It is excluded from the TypeScript/Next.js build (`tsconfig.json`). Each asset folder has a `source.url` that links to where the asset came from (mostly [Poly Haven](https://polyhaven.com)). The tone sound comes from [Mixkit](https://mixkit.co) under its free sound-effects license.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18+
+- [pnpm](https://pnpm.io) 9 (`corepack enable` installs the version pinned in `package.json`)
+- Access to the Pusher Channels app secrets
+
+### Setup
+
+```bash
+pnpm install
+```
+
+Create a `.env.local` file in the project root with credentials from [Pusher Channels](https://pusher.com/channels/):
+
+```
+APP_ID=
+NEXT_PUBLIC_KEY=        # "key" in Pusher
+SECRET=
+CLUSTER=                # "cluster" in Pusher
+```
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server at http://localhost:3000 |
+| `pnpm build` | Production build |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | Run ESLint |
+
+### Testing in VR
+
+WebXR requires a secure context, so a headset on your local network can't use plain `http://<your-ip>:3000`. Use a deployed preview, an HTTPS tunnel (such as ngrok), or the headset browser's port forwarding to `localhost`. To test a session, open the same room on a desktop browser (pilot) and on the headset (passenger).
+
+## Contributing
+
+Work branches off `dev` and is merged back through pull requests. Branches are named after their issues (`<issue-number>-short-description`).
