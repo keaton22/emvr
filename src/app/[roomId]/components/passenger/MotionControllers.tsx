@@ -99,32 +99,40 @@ export default function MotionControllers(props: Props) {
 			// if the selected motion controller does exist, proceed
 			else {
 				// select the haptic actuator for the motion controller (this is what we use to activate the haptics)
-				// (note: we have to coerce the 'xrControllerHapticActuator' into being the type 'GamepadHapticActuatorDefiniton'
-				// using the 'as' keyword because the official type definition for a gamepad doesn't include the 'playEffect'
-				// method at the time of writing)
-				const xrControllerHapticActuator: GamepadHapticActuatorDefinition | undefined = xrController.inputSource
-					.gamepad?.hapticActuators[0] as GamepadHapticActuatorDefinition | undefined
+				// (note: we coerce the actuators into 'GamepadHapticActuatorDefinition' using the 'as' keyword because the
+				// official type definitions don't fully cover them. WebXR runtimes differ in what they support: most
+				// (e.g. Quest Browser) expose 'hapticActuators[]' with only 'pulse()', while browsers implementing the
+				// newer Gamepad spec expose 'vibrationActuator' with 'playEffect()'. So we feature-detect each method.)
+				const gamepad = xrController.inputSource.gamepad as
+					| (Gamepad & {
+							hapticActuators?: GamepadHapticActuatorDefinition[]
+							vibrationActuator?: GamepadHapticActuatorDefinition
+					  })
+					| undefined
+				const pulseActuator = gamepad?.hapticActuators?.[0]
+				const effectActuator = gamepad?.vibrationActuator
+				const controllerSide = isLeftOscillation ? 'left' : 'right'
+				const onHapticsError = (error: unknown) =>
+					console.error(`Error in activating haptics on the ${controllerSide} motion controller`, error)
 
-				// if the motion controller object has no haptic actuator, throw an error
-				if (xrControllerHapticActuator === undefined) {
-					console.error(
-						`The ${isLeftOscillation ? 'left' : 'right'} motion controller has no haptic actuators!`,
-						xrControllerHapticActuator
-					)
+				// prefer 'pulse' on the WebXR haptic actuator, as it is the most widely supported in XR browsers
+				if (typeof pulseActuator?.pulse === 'function') {
+					pulseActuator.pulse(intensity, duration).catch(onHapticsError)
 				}
-				// if the motion controller does have a haptic actuator, proceed
-				else {
-					// activate the motion controller haptics
-					xrControllerHapticActuator
+				// otherwise fall back to 'playEffect' on the gamepad's vibration actuator
+				else if (typeof effectActuator?.playEffect === 'function') {
+					effectActuator
 						.playEffect('dual-rumble', {
 							startDelay: 0,
 							duration: duration,
 							weakMagnitude: 0,
 							strongMagnitude: intensity,
 						})
-						.catch(() => {
-							throw new Error('error in activating haptics')
-						})
+						.catch(onHapticsError)
+				}
+				// if the motion controller supports neither, log an error
+				else {
+					console.error(`The ${controllerSide} motion controller has no supported haptic actuators!`, gamepad)
 				}
 			}
 		}
