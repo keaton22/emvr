@@ -58,5 +58,6 @@
 	},
 	"ct3aMetadata": {
 		"initVersion": "7.13.1"
-	}
+	},
+	"packageManager": "pnpm@9.4.0"
 }
