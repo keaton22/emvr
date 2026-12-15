@@ -1,5 +1,11 @@
 # emVR
 
+[Jump into a room using a VR headset](https://github.com/user-attachments/assets/98741693-3a76-4857-83ca-fe8c9663e044)
+
+[Get an EMDR therapist to control your session](https://github.com/user-attachments/assets/443a4ec3-e128-497e-b539-5f25bf77c22d)
+
+[Experience visual, auditory, and haptic stimuli](https://github.com/user-attachments/assets/fa7d0837-a80b-4ed8-b254-2c105c5128f4)
+
 emVR is a web-based platform from Aktiga for running **EMDR (Eye Movement Desensitization and Reprocessing) therapy sessions in virtual reality**. A therapist (the **pilot**) controls a session from an ordinary browser, while the client (the **passenger**) is immersed in a 3D environment on any WebXR-capable VR headset. Nothing has to be installed: both sides just open the same room URL.
 
 ## How it works
